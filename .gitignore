@@ -74,3 +74,6 @@ raw pictures/
 marketing/generated/
 marketing/video/public/audio/generated/
 marketing/metrics/raw/
+
+# Private local files
+/.private/
