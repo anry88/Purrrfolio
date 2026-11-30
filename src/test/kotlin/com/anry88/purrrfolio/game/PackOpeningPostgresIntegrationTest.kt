@@ -9,6 +9,8 @@ import com.anry88.purrrfolio.config.TelegramProperties
 import com.anry88.purrrfolio.observability.GameMetrics
 import com.anry88.purrrfolio.pack.PackOpeningService
 import com.anry88.purrrfolio.repository.CollectionCompletionRewardRepository
+import com.anry88.purrrfolio.repository.FreeCardReceipt
+import com.anry88.purrrfolio.repository.FreeCardReceiptRepository
 import com.anry88.purrrfolio.repository.GroupRaffleRepository
 import com.anry88.purrrfolio.repository.MarketRepository
 import com.anry88.purrrfolio.repository.PackLedgerRepository
@@ -46,6 +48,7 @@ import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.postgresql.PostgreSQLContainer
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -276,22 +279,41 @@ class PackOpeningPostgresIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pack_opening_receipts", Int::class.java)).isEqualTo(1)
     }
 
-    @Test
-    fun `retry after Halloween expiry restores event cards without another grant`() {
+    @ParameterizedTest
+    @CsvSource(
+        "halloween, 2026-11-15",
+        "christmas-new-year, 2027-01-15",
+        "valentines-day, 2027-02-28",
+        "st-patricks-day, 2027-03-31",
+    )
+    fun `retries after event expiry restore pack and free-card receipts without another grant`(
+        themeId: String,
+        lastDay: LocalDate,
+    ) {
         val user = registrationService.registerIfMissing(7005, "en", "direct").user
-        val cardIds = listOf("halloween-candy-sorter", "halloween-dragon-costume", "halloween-midnight-parade")
+        val cards = catalog.cardsByCollection(themeId)
+        val cardIds = cards.take(3).map { it.id }
+        val freeCardId = cards.last().id
+        val claimedAt = lastDay.atTime(12, 0).atOffset(ZoneOffset.UTC)
         packLedgerRepository.addPacks(user.id, PackOpeningTransactionService.OPENED_PACK_SOURCE, -1)
-        userCardRepository.addCards(user.id, cardIds)
+        userCardRepository.addCards(user.id, cardIds + freeCardId)
         packOpeningReceiptRepository.insert(9101, user.id, cardIds, cardIds.toSet(), emptyList())
+        FreeCardReceiptRepository(jdbc).insert(9102, FreeCardReceipt(user.id, freeCardId, true, emptyList(), claimedAt))
 
         val retry = openingService.open(
-            user.id, date = LocalDate.of(2026, 11, 16), fromGroupChat = false, updateId = 9101,
+            user.id, date = lastDay.plusDays(1), fromGroupChat = false, updateId = 9101,
         ) as PackOpeningAttempt.Opened
+        val freeRetry = freeClaims().claim(user.id, claimedAt.plusDays(1), false, 9102) as FreeCardAttempt.Claimed
 
         assertThat(retry.cards.map { it.id }).containsExactlyElementsOf(cardIds)
+        assertThat(freeRetry.card.id).isEqualTo(freeCardId)
+        assertThat(freeRetry.claimedAt).isEqualTo(claimedAt)
         assertThat(packLedgerRepository.getTotalAvailablePacks(user.id)).isZero()
-        assertThat(userCardRepository.findByUserId(user.id).sumOf { it.quantity }).isEqualTo(3)
+        val holding = userCardRepository.findByUserId(user.id)
+        assertThat(holding.map { it.cardId }).containsExactlyInAnyOrderElementsOf(cardIds + freeCardId)
+        assertThat(holding.sumOf { it.quantity }).isEqualTo(4)
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pack_opening_receipts", Int::class.java)).isEqualTo(1)
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM free_card_receipts", Int::class.java)).isEqualTo(1)
     }
 
     @Test

@@ -1,6 +1,6 @@
 # Purrrfolio — коллекции и карточки
 
-Каталог: 393 карточки в 21 коллекции. Названия на картах — английские, интерфейс бота — RU/EN.
+Каталог: 453 карточки в 24 коллекциях. Названия на картах — английские, интерфейс бота — RU/EN.
 Редкости: Common ⚪ → Uncommon 🟢 → Rare 🔵 → Epic 🟣 → Mythic 🔴 → Legendary 🟠.
 
 ## Cozy Home / Уютный дом (`cozy-home`, 10 карт)
@@ -533,3 +533,87 @@ Autumn — сентябрь, октябрь и ноябрь. При выпаде
 | rain-garden-keeper | Rain Garden / Дождевой сад | EPIC |
 | ancient-tree-keeper | Ancient Tree Keeper / Хранитель древнего древа | LEGENDARY |
 | garden-of-dreams | Garden of Dreams / Сад мечты | MYTHIC |
+
+## Christmas & New Year / Рождество и Новый год (`christmas-new-year`, 20 special-карт)
+
+Дроп с 2026-12-16 по 2027-01-15 включительно в игровом часовом поясе.
+Медальон — голубая снежинка в медальоне с радужным ободком.
+
+| ID | EN / RU | Редкость |
+| --- | --- | --- |
+| christmas-new-year-gift-ribbon | Gift Ribbon / Лента на подарке | COMMON |
+| christmas-new-year-ornament-box | Ornament Box / Коробка игрушек | COMMON |
+| christmas-new-year-first-string-of-lights | First String of Lights / Первая гирлянда | COMMON |
+| christmas-new-year-fireplace-stocking | Fireplace Stocking / Чулок у камина | COMMON |
+| christmas-new-year-doorstep-gift | Doorstep Gift / Посылка на крыльце | COMMON |
+| christmas-new-year-paper-snowflakes | Paper Snowflakes / Снежинки на стекле | COMMON |
+| christmas-new-year-treetop-star | Treetop Star / Звезда на ёлке | UNCOMMON |
+| christmas-new-year-christmas-story | Christmas Story / Рождественская сказка | UNCOMMON |
+| christmas-new-year-sooty-pawprints | Sooty Pawprints / Следы у камина | UNCOMMON |
+| christmas-new-year-tree-train | Tree Train / Ёлочный поезд | UNCOMMON |
+| christmas-new-year-wish-envelope | Wish Envelope / Конверт с желанием | UNCOMMON |
+| christmas-new-year-gift-sleigh | Gift Sleigh / Сани с подарками | RARE |
+| christmas-new-year-behind-the-christmas-curtain | Behind the Christmas Curtain / Сказка за ширмой | RARE |
+| christmas-new-year-midnight-table | Midnight Table / Стол к полуночи | RARE |
+| christmas-new-year-ten-seconds | Ten Seconds / Десять секунд | RARE |
+| christmas-new-year-snowbound-choir | Snowbound Choir / Заснеженный хор | EPIC |
+| christmas-new-year-rooftop-wish | Rooftop Wish / Желание на крыше | EPIC |
+| christmas-new-year-first-dance-of-the-year | First Dance of the Year / Первый танец года | EPIC |
+| christmas-new-year-storybook-comes-alive | Storybook Comes Alive / Сказка оживает | MYTHIC |
+| christmas-new-year-twelfth-chime | Twelfth Chime / Двенадцатый удар | LEGENDARY |
+
+## Valentine’s Day / День влюблённых (`valentines-day`, 20 special-карт)
+
+Дроп с 2027-02-01 по 2027-02-28 включительно в игровом часовом поясе.
+Медальон — розовое сердце в медальоне с радужным ободком.
+
+| ID | EN / RU | Редкость |
+| --- | --- | --- |
+| valentines-day-handmade-valentine | Handmade Valentine / Валентинка своими лапами | COMMON |
+| valentines-day-under-the-door | Under the Door / Под дверью | COMMON |
+| valentines-day-heart-bookmark | Heart Bookmark / Закладка с сердцем | COMMON |
+| valentines-day-warm-paws | Warm Paws / Тёплые лапы | COMMON |
+| valentines-day-hot-water-bottle | Hot-Water Bottle / Грелка под пледом | COMMON |
+| valentines-day-last-chocolate | Last Chocolate / Последняя конфета | COMMON |
+| valentines-day-valentine-reply | Valentine Reply / Ответная валентинка | UNCOMMON |
+| valentines-day-window-table | Window Table / Столик у окна | UNCOMMON |
+| valentines-day-scarf-for-two | Scarf for Two / Шарф на двоих | UNCOMMON |
+| valentines-day-note-bouquet | Note Bouquet / Букет из записок | UNCOMMON |
+| valentines-day-half-heart-cookies | Half-Heart Cookies / Печенье с половинками | UNCOMMON |
+| valentines-day-pillow-cinema | Pillow Cinema / Кинозал из подушек | RARE |
+| valentines-day-last-tram-date | Last Tram Date / Последний трамвай | RARE |
+| valentines-day-kitchen-slow-dance | Kitchen Slow Dance / Танец на кухне | RARE |
+| valentines-day-breakfast-tray | Breakfast Tray / Завтрак у кровати | RARE |
+| valentines-day-greenhouse-date | Greenhouse Date / Свидание в оранжерее | EPIC |
+| valentines-day-heart-in-the-lights | Heart in the Lights / Сердце из огней | EPIC |
+| valentines-day-two-letters | Two Letters / Два письма | EPIC |
+| valentines-day-constellation-of-letters | Constellation of Letters / Созвездие писем | MYTHIC |
+| valentines-day-a-window-for-two | A Window for Two / Окошко для двоих | LEGENDARY |
+
+## St. Patrick’s Day / День святого Патрика (`st-patricks-day`, 20 special-карт)
+
+Дроп с 2027-03-01 по 2027-03-31 включительно в игровом часовом поясе.
+Медальон — изумрудный трилистник с золотым контуром.
+
+| ID | EN / RU | Редкость |
+| --- | --- | --- |
+| st-patricks-day-shamrock-pin | Shamrock Pin / Трилистник на лацкане | COMMON |
+| st-patricks-day-tilted-green-hat | Tilted Green Hat / Шляпа набекрень | COMMON |
+| st-patricks-day-dewdrop-clover | Dewdrop Clover / Клевер в росе | COMMON |
+| st-patricks-day-shamrock-bunting | Shamrock Bunting / Гирлянда из трилистников | COMMON |
+| st-patricks-day-lucky-penny | Lucky Penny / Счастливая монетка | COMMON |
+| st-patricks-day-buckle-shoes | Buckle Shoes / Туфельки с пряжками | COMMON |
+| st-patricks-day-fourth-leaf | Fourth Leaf / Четвёртый листок | UNCOMMON |
+| st-patricks-day-green-drummer | Green Drummer / Зелёный барабанщик | UNCOMMON |
+| st-patricks-day-map-under-a-stone | Map Under a Stone / Карта под камнем | UNCOMMON |
+| st-patricks-day-clover-costume | Clover Costume / Клеверный костюм | UNCOMMON |
+| st-patricks-day-lucky-hop | Lucky Hop / Удачный прыжок | UNCOMMON |
+| st-patricks-day-millhouse-clue | Millhouse Clue / Подсказка в мельнице | RARE |
+| st-patricks-day-stepping-stone-trail | Stepping-Stone Trail / Переправа по камням | RARE |
+| st-patricks-day-green-parade | Green Parade / Зелёный парад | RARE |
+| st-patricks-day-hilltop-riddle | Hilltop Riddle / Загадка холмов | RARE |
+| st-patricks-day-rainbow-crossing | Rainbow Crossing / Мост под радугой | EPIC |
+| st-patricks-day-roots-of-the-treasure | Roots of the Treasure / Сундучок под корнями | EPIC |
+| st-patricks-day-emerald-ceilidh | Emerald Ceilidh / Бал в зелёном | EPIC |
+| st-patricks-day-valley-of-luck | Valley of Luck / Долина удачи | MYTHIC |
+| st-patricks-day-rainbows-end | Rainbow’s End / Горшок на краю радуги | LEGENDARY |

@@ -225,6 +225,11 @@ for every rarity in one collection. The owner requires model-only card edits;
 script overlays are not part of this art workflow. Generated results must be
 visually checked against the master rather than accepting per-card variations.
 
+The Christmas & New Year, Valentine’s Day, and St. Patrick’s Day collections
+use the same one-time date windows and receipt handling as Halloween. Their
+inclusive dates and primary marker references are recorded in the
+[implementation spec](docs/implementation-spec.md).
+
 Collection completion rewards are evaluated against this JSON catalog. A
 SHA-256 hash of each collection's sorted card ids is stored with the reward
 claim, so catalog expansion creates a new eligible version without duplicating

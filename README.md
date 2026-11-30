@@ -6,7 +6,7 @@ The repository contains a working command-only bot backend: JDBC persistence,
 pack and free-card claims, collection galleries, crafting, random trades, a
 card-for-card marketplace, Telegram Stars purchases and refunds, group raffles,
 Prometheus metrics, and a private TikTok API demo surface for marketing review.
-The JSON catalog currently contains 393 cards across 21 collections.
+The JSON catalog contains 453 cards across 24 collections.
 
 ![Starter cards](assets/cards/sleepy.png)
 
@@ -63,6 +63,19 @@ and costumes. They can drop from packs and free-card claims from October 15
 through November 15, 2026, inclusive, in the configured game timezone, in both
 private and group chats. Collected cards remain available for galleries and
 trading after the event. The 2026 window does not automatically repeat next year.
+
+Three more Special collections add 20 cards each. Drops are available from packs
+and free-card claims in private and group chats. Dates are inclusive in the
+configured game timezone.
+
+| Collection | Drop window |
+| --- | --- |
+| Christmas & New Year | Dec 16, 2026 – Jan 15, 2027 |
+| Valentine’s Day | Feb 1–28, 2027 |
+| St. Patrick’s Day | Mar 1–31, 2027 |
+
+Collected cards remain in galleries and trading after the event. These windows
+are for the listed seasons.
 
 Completing a themed collection grants one free pack. The reward is tracked per
 catalog version: if new cards are later added to that collection, completing

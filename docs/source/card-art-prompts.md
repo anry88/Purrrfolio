@@ -386,6 +386,27 @@ prompts and references are recorded as `markerEditPrompt` /
 | halloween-midnight-parade | MYTHIC | A large fluffy white cat leads a friendly Halloween lantern parade holding one glowing pumpkin lamp, tiny distant cats in costumes on a winding village street, rich amber lantern light against deep plum night. |
 
 
+## Christmas, Valentine’s Day, and St. Patrick’s Day — PUR-7
+
+The [60 scene briefs and ImageGen prompts](pur-7-holiday-prompts.json) cover
+each collection from Common through Legendary. Use the same lead character
+within a collection and vary pose, expression and scene. Keep the character's
+proportions independent of the rarity frame.
+
+- Christmas & New Year uses the ginger tabby from Gift Ribbon, with a red
+  knitted scarf. The fixed marker is `assets/special-markers/christmas-new-year.png`.
+- Valentine’s Day uses the petite smoke-gray kitten with a pink cloth bow from
+  Heart Bookmark. Its face, eye spacing and body proportions also appear in Warm
+  Paws. Keep the kitten and its cream-and-caramel companion young in A Window for
+  Two. The fixed marker is `assets/special-markers/valentines-day.png`.
+- St. Patrick’s Day uses the ivory kitten with dark ears and tail from Shamrock
+  Pin. The fixed marker is `assets/special-markers/st-patricks-day.png`; the
+  foreground clover in Fourth Leaf has four leaves while the marker has three.
+
+Use the same fixed marker for each card and check its appearance separately from
+the rarity frame. Generate one complete card at a time using the image model.
+Mirror the selected 1024×1536 PNGs byte-for-byte into the runtime assets.
+
 ## AND-12 permanent collections (2026-10-07)
 
 88 standalone model-generated cards: Fairy Tales 24, Underwater World 24,
