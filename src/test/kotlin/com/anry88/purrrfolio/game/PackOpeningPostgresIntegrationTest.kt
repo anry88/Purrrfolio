@@ -9,10 +9,13 @@ import com.anry88.purrrfolio.config.TelegramProperties
 import com.anry88.purrrfolio.observability.GameMetrics
 import com.anry88.purrrfolio.pack.PackOpeningService
 import com.anry88.purrrfolio.repository.CollectionCompletionRewardRepository
+import com.anry88.purrrfolio.repository.FreeCardReceipt
+import com.anry88.purrrfolio.repository.FreeCardReceiptRepository
 import com.anry88.purrrfolio.repository.GroupRaffleRepository
 import com.anry88.purrrfolio.repository.MarketRepository
 import com.anry88.purrrfolio.repository.PackLedgerRepository
 import com.anry88.purrrfolio.repository.PackOpeningReceiptRepository
+import com.anry88.purrrfolio.repository.PackDeliveryRepository
 import com.anry88.purrrfolio.repository.PaymentRepository
 import com.anry88.purrrfolio.repository.PaymentSupportRepository
 import com.anry88.purrrfolio.repository.ProcessedUpdateRepository
@@ -22,10 +25,13 @@ import com.anry88.purrrfolio.repository.TelegramCardFileRepository
 import com.anry88.purrrfolio.repository.UserCardRepository
 import com.anry88.purrrfolio.repository.UserRepository
 import com.anry88.purrrfolio.telegram.TelegramChat
+import com.anry88.purrrfolio.telegram.TelegramChatMember
+import com.anry88.purrrfolio.telegram.TelegramChatMemberUser
 import com.anry88.purrrfolio.telegram.TelegramClient
 import com.anry88.purrrfolio.telegram.TelegramMessage
 import com.anry88.purrrfolio.telegram.TelegramInlineQuery
 import com.anry88.purrrfolio.telegram.TelegramInlineQueryResultArticle
+import com.anry88.purrrfolio.telegram.TelegramInlineQueryResultPhoto
 import com.anry88.purrrfolio.telegram.TelegramReplyMarkup
 import com.anry88.purrrfolio.telegram.TelegramUpdate
 import com.anry88.purrrfolio.telegram.TelegramUser
@@ -42,10 +48,15 @@ import org.mockito.Mockito.mockingDetails
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.DataSourceTransactionManager
 import org.springframework.jdbc.datasource.DriverManagerDataSource
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.web.client.HttpClientErrorException
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.postgresql.PostgreSQLContainer
 import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -64,10 +75,13 @@ class PackOpeningPostgresIntegrationTest {
     private lateinit var userCardRepository: UserCardRepository
     private lateinit var packLedgerRepository: PackLedgerRepository
     private lateinit var packOpeningReceiptRepository: PackOpeningReceiptRepository
+    private lateinit var deliveries: PackDeliveryRepository
     private lateinit var referralRewardRepository: ReferralRewardRepository
     private lateinit var telegramCardFileRepository: TelegramCardFileRepository
     private lateinit var completionRewardService: CollectionCompletionRewardService
     private lateinit var processedUpdateRepository: ProcessedUpdateRepository
+    private lateinit var objectMapper: ObjectMapper
+    private lateinit var miniAppOperations: com.anry88.purrrfolio.miniapp.MiniAppOperationRepository
 
     @BeforeEach
     fun setUp() {
@@ -75,19 +89,28 @@ class PackOpeningPostgresIntegrationTest {
         Flyway.configure().dataSource(dataSource).load().migrate()
         jdbc = JdbcTemplate(dataSource)
         jdbc.execute("TRUNCATE TABLE users, processed_telegram_updates CASCADE")
+        jdbc.execute("TRUNCATE TABLE telegram_chat_delivery_state")
+        jdbc.execute("TRUNCATE TABLE group_raffles, group_chat_members CASCADE")
         transactionManager = DataSourceTransactionManager(dataSource)
         properties = PurrrfolioProperties(
             publicBaseUrl = "https://purrrfolio.example",
-            telegram = TelegramProperties(botToken = "test", botUsername = "PurrrfolioBot"),
+            telegram = TelegramProperties(
+                botToken = "test",
+                botUsername = "PurrrfolioBot",
+                paymentPayloadSecret = "test-secret",
+            ),
             economy = EconomyProperties(starterPacks = 1, cardsPerPack = 3),
         )
-        catalog = CardCatalog(ObjectMapper().registerModule(kotlinModule()))
+        objectMapper = ObjectMapper().registerModule(kotlinModule())
+        miniAppOperations = com.anry88.purrrfolio.miniapp.MiniAppOperationRepository(jdbc)
+        catalog = CardCatalog(objectMapper)
         collectionService = CollectionService(catalog)
         packOpeningService = PackOpeningService(catalog)
         userRepository = UserRepository(jdbc)
         userCardRepository = UserCardRepository(jdbc)
         packLedgerRepository = PackLedgerRepository(jdbc)
         packOpeningReceiptRepository = PackOpeningReceiptRepository(jdbc)
+        deliveries = PackDeliveryRepository(jdbc)
         referralRewardRepository = ReferralRewardRepository(jdbc)
         telegramCardFileRepository = TelegramCardFileRepository(jdbc)
         processedUpdateRepository = ProcessedUpdateRepository(jdbc)
@@ -115,6 +138,9 @@ class PackOpeningPostgresIntegrationTest {
             userCardRepository,
             packLedgerRepository,
             packOpeningReceiptRepository,
+            deliveries,
+            miniAppOperations,
+            objectMapper,
             transactionManager,
         )
     }
@@ -276,23 +302,156 @@ class PackOpeningPostgresIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pack_opening_receipts", Int::class.java)).isEqualTo(1)
     }
 
-    @Test
-    fun `retry after Halloween expiry restores event cards without another grant`() {
+    @ParameterizedTest
+    @CsvSource(
+        "halloween, 2026-11-15",
+        "christmas-new-year, 2027-01-15",
+        "valentines-day, 2027-02-28",
+        "st-patricks-day, 2027-03-31",
+    )
+    fun `retries after event expiry restore pack and free-card receipts without another grant`(
+        themeId: String,
+        lastDay: LocalDate,
+    ) {
         val user = registrationService.registerIfMissing(7005, "en", "direct").user
-        val cardIds = listOf("halloween-candy-sorter", "halloween-dragon-costume", "halloween-midnight-parade")
+        val cards = catalog.cardsByCollection(themeId)
+        val cardIds = cards.take(3).map { it.id }
+        val freeCardId = cards.last().id
+        val claimedAt = lastDay.atTime(12, 0).atOffset(ZoneOffset.UTC)
         packLedgerRepository.addPacks(user.id, PackOpeningTransactionService.OPENED_PACK_SOURCE, -1)
-        userCardRepository.addCards(user.id, cardIds)
+        userCardRepository.addCards(user.id, cardIds + freeCardId)
         packOpeningReceiptRepository.insert(9101, user.id, cardIds, cardIds.toSet(), emptyList())
+        FreeCardReceiptRepository(jdbc).insert(9102, FreeCardReceipt(user.id, freeCardId, true, emptyList(), claimedAt))
 
         val retry = openingService.open(
-            user.id, date = LocalDate.of(2026, 11, 16), fromGroupChat = false, updateId = 9101,
+            user.id, date = lastDay.plusDays(1), fromGroupChat = false, updateId = 9101,
         ) as PackOpeningAttempt.Opened
+        val freeRetry = freeClaims().claim(user.id, claimedAt.plusDays(1), false, 9102) as FreeCardAttempt.Claimed
 
         assertThat(retry.cards.map { it.id }).containsExactlyElementsOf(cardIds)
+        assertThat(freeRetry.card.id).isEqualTo(freeCardId)
+        assertThat(freeRetry.claimedAt).isEqualTo(claimedAt)
         assertThat(packLedgerRepository.getTotalAvailablePacks(user.id)).isZero()
-        assertThat(userCardRepository.findByUserId(user.id).sumOf { it.quantity }).isEqualTo(3)
+        val holding = userCardRepository.findByUserId(user.id)
+        assertThat(holding.map { it.cardId }).containsExactlyInAnyOrderElementsOf(cardIds + freeCardId)
+        assertThat(holding.sumOf { it.quantity }).isEqualTo(4)
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pack_opening_receipts", Int::class.java)).isEqualTo(1)
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM free_card_receipts", Int::class.java)).isEqualTo(1)
     }
+
+    @Test
+    fun `background delivery waits retry_after and resumes without repeating opening or earlier cards`() {
+        val user = registrationService.registerIfMissing(7702, "en", "direct").user
+        var rateLimited = true
+        var successfulPhotos = 0
+        val telegramClient = mock(TelegramClient::class.java) { call ->
+            if (call.method.name == "sendPhoto") {
+                if (successfulPhotos == 1 && rateLimited) throw telegramError(HttpStatus.TOO_MANY_REQUESTS)
+                successfulPhotos++
+            }
+            null
+        }
+        val game = createGameService(telegramClient)
+        val update = packUpdate(7702, 9702)
+        game.handle(update)
+        game.handle(update)
+        assertThat(processedUpdateRepository.isProcessed(9702)).isTrue()
+        assertThat(mockingDetails(telegramClient).invocations.filter { it.method.name.startsWith("send") }).isEmpty()
+        val receiptBefore = packOpeningReceiptRepository.findByUpdateId(9702)!!
+        val xpBefore = userRepository.findById(user.id)!!.xp
+        val now = OffsetDateTime.now().plusSeconds(1)
+        val worker = PackDeliveryWorker(deliveries, game, transactionManager)
+        try {
+            assertThat(worker.dispatchOne(now)).isTrue() // Opening a pack...
+            assertThat(worker.dispatchOne(now.plusSeconds(2))).isTrue() // First photo succeeds.
+            assertThat(worker.dispatchOne(now.plusSeconds(4))).isTrue() // Second photo gets retry_after=59.
+            val pause = jdbc.queryForObject("SELECT next_attempt_at FROM pack_delivery_jobs WHERE update_id=9702", OffsetDateTime::class.java)!!
+            assertThat(pause).isAfterOrEqualTo(now.plusSeconds(63))
+            assertThat(worker.dispatchOne(now.plusSeconds(62))).isFalse()
+            assertThat(jdbc.queryForObject("SELECT next_step FROM pack_delivery_jobs WHERE update_id=9702", Int::class.java)).isEqualTo(2)
+            rateLimited = false
+            // A fresh worker uses durable state after a process restart.
+            val restarted = PackDeliveryWorker(deliveries, game, transactionManager)
+            try { repeat(3) { assertThat(restarted.dispatchOne(now.plusSeconds(70 + it * 10L))).isTrue() } }
+            finally { restarted.destroy() }
+        } finally { worker.destroy() }
+        assertThat(packOpeningReceiptRepository.findByUpdateId(9702)).isEqualTo(receiptBefore)
+        assertThat(userCardRepository.findByUserId(user.id).sumOf { it.quantity }).isEqualTo(3)
+        assertThat(userRepository.findById(user.id)!!.xp).isEqualTo(xpBefore)
+        assertThat(packLedgerRepository.getTotalAvailablePacks(user.id)).isZero()
+        assertThat(jdbc.queryForObject("SELECT status FROM pack_delivery_jobs WHERE update_id=9702", String::class.java)).isEqualTo("COMPLETE")
+        val texts = mockingDetails(telegramClient).invocations.filter { it.method.name == "sendMessage" }.map { it.arguments[1] as String }
+        assertThat(texts).hasSize(2)
+        assertThat(texts.count { it.contains("Opening a pack") }).isEqualTo(1)
+        assertThat(successfulPhotos).isEqualTo(3)
+        assertThat(mockingDetails(telegramClient).invocations.count { it.method.name == "sendPhoto" }).isEqualTo(4)
+    }
+
+    @Test
+    fun `a paused group does not block another chat and successful steps are spaced`() {
+        val user = registrationService.registerIfMissing(7703, "en", "direct").user
+        packLedgerRepository.addPacks(user.id, "test", 1)
+        openingService.open(user.id, LocalDate.now(), true, 9703, -7703)
+        openingService.open(user.id, LocalDate.now(), false, 9704, 7703)
+        val telegram = mock(TelegramClient::class.java) { call ->
+            if (call.method.name == "sendMessage" && call.arguments[0] == -7703L) throw telegramError(HttpStatus.TOO_MANY_REQUESTS)
+            null
+        }
+        val now = OffsetDateTime.now().plusSeconds(1)
+        val worker = PackDeliveryWorker(deliveries, createGameService(telegram), transactionManager)
+        try {
+            assertThat(worker.dispatchOne(now)).isTrue() // Group paused for 59 seconds.
+            assertThat(worker.dispatchOne(now.plusNanos(1))).isTrue() // Private chat still sends.
+            assertThat(worker.dispatchOne(now.plusSeconds(1))).isFalse()
+            assertThat(worker.dispatchOne(now.plusSeconds(2))).isTrue()
+        } finally { worker.destroy() }
+        assertThat(jdbc.queryForObject("SELECT next_step FROM pack_delivery_jobs WHERE update_id=9703", Int::class.java)).isZero()
+        assertThat(jdbc.queryForObject("SELECT next_step FROM pack_delivery_jobs WHERE update_id=9704", Int::class.java)).isEqualTo(2)
+    }
+
+    @Test
+    fun `slow delivery runs off scheduler and webhook threads and does not lock the player`() {
+        val user = registrationService.registerIfMissing(7705, "en", "direct").user
+        packLedgerRepository.addPacks(user.id, "test", 2)
+        openingService.open(user.id, LocalDate.now(), true, 9705, -7705)
+        openingService.open(user.id, LocalDate.now(), true, 9706, -7705)
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val telegram = mock(TelegramClient::class.java) { call ->
+            if (call.method.name == "sendMessage") {
+                entered.countDown()
+                check(release.await(10, TimeUnit.SECONDS))
+            }
+            null
+        }
+        val worker = PackDeliveryWorker(deliveries, createGameService(telegram), transactionManager)
+        val caller = Executors.newSingleThreadExecutor()
+        try {
+            caller.submit { worker.scheduled() }.get(2, TimeUnit.SECONDS)
+            assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
+            // A command by the same player can commit while Telegram is still blocked.
+            val opening = caller.submit<PackOpeningAttempt> {
+                openingService.open(user.id, LocalDate.now(), false, 9707, 7705)
+            }.get(2, TimeUnit.SECONDS)
+            assertThat(opening).isInstanceOf(PackOpeningAttempt.Opened::class.java)
+        } finally {
+            release.countDown()
+            worker.destroy()
+            caller.shutdownNow()
+        }
+        // Concurrent workers serialize jobs for the group and preserve its quiet interval.
+        assertThat(mockingDetails(telegram).invocations.count { it.method.name == "sendMessage" }).isEqualTo(1)
+    }
+
+    private fun packUpdate(telegramId: Long, updateId: Long) = TelegramUpdate(
+        updateId = updateId,
+        message = TelegramMessage(messageId = 1, text = "/pack",
+            chat = TelegramChat(id = telegramId, type = "private"), from = TelegramUser(id = telegramId)),
+    )
+
+    private fun telegramError(status: HttpStatus) = HttpClientErrorException.create(
+        status, status.reasonPhrase, HttpHeaders.EMPTY, """{"ok":false,"parameters":{"retry_after":59}}""".toByteArray(), Charsets.UTF_8,
+    )
 
     @Test
     fun `game flow opens in PostgreSQL saves cards sends photos and completes update`() {
@@ -316,6 +475,10 @@ class PackOpeningPostgresIntegrationTest {
         assertThat(userCardRepository.findByUserId(user.id).sumOf { it.quantity }).isEqualTo(3)
         assertThat(processedUpdateRepository.isProcessed(9001)).isTrue()
 
+        val worker = PackDeliveryWorker(deliveries, gameService, transactionManager)
+        try { repeat(5) { worker.dispatchOne(OffsetDateTime.now().plusSeconds(1 + it * 10L)) } }
+        finally { worker.destroy() }
+
         val photoCalls = mockingDetails(telegramClient).invocations.filter { it.method.name == "sendPhoto" }
         assertThat(photoCalls).hasSize(3)
         val keyboards = photoCalls.mapNotNull { it.arguments[3] as? TelegramReplyMarkup }
@@ -329,6 +492,140 @@ class PackOpeningPostgresIntegrationTest {
             .filter { it.method.name == "sendMessage" }
             .mapNotNull { it.arguments.getOrNull(1) as? String }
         assertThat(sentTexts).anyMatch { it.contains("Pack opened") && it.contains("Collection progress") }
+    }
+
+    @Test
+    fun `concurrent group raffle triggers create one raffle per chat window`() {
+        val users = (1..10).map { registrationService.registerIfMissing(8100L + it, "en", "direct").user }
+        val raffles = GroupRaffleRepository(jdbc)
+        users.forEach { user ->
+            raffles.trackMember(-100L, user.id, "player-${user.id}", null)
+            raffles.trackMember(-200L, user.id, "player-${user.id}", null)
+        }
+        val telegramClient = mock(TelegramClient::class.java)
+        val gameService = createGameService(telegramClient, raffles)
+        org.mockito.Mockito.`when`(telegramClient.getChatMemberCount(org.mockito.ArgumentMatchers.anyLong()))
+            .thenReturn(10)
+        org.mockito.Mockito.`when`(
+            telegramClient.getChatMember(
+                org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong(),
+            ),
+        ).thenReturn(TelegramChatMember(user = TelegramChatMemberUser(id = 1, isBot = false), status = "member"))
+
+        val executor = Executors.newFixedThreadPool(4)
+        val start = CountDownLatch(1)
+        try {
+            val attempts = (1..4).map {
+                executor.submit {
+                    start.await()
+                    gameService.runGroupRaffleIfDue(-100L, users.first())
+                }
+            }
+            start.countDown()
+            attempts.forEach { it.get(20, TimeUnit.SECONDS) }
+        } finally {
+            executor.shutdownNow()
+        }
+
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM group_raffles WHERE chat_id = -100",
+            Int::class.java,
+        )).isEqualTo(1)
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM group_raffle_winners w JOIN group_raffles r ON r.id = w.raffle_id WHERE r.chat_id = -100",
+            Int::class.java,
+        )).isEqualTo(1)
+        assertThat(jdbc.queryForObject(
+            "SELECT COALESCE(SUM(quantity), 0) FROM pack_ledger WHERE source = 'raffle' AND user_id IN (SELECT user_id FROM group_raffle_winners)",
+            Int::class.java,
+        )).isEqualTo(1)
+
+        // A second chat gets its own raffle; neither window leaks into the other.
+        gameService.runGroupRaffleIfDue(-200L, users.first())
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM group_raffles WHERE chat_id = -200",
+            Int::class.java,
+        )).isEqualTo(1)
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM group_raffles",
+            Int::class.java,
+        )).isEqualTo(2)
+        assertThat(jdbc.queryForObject(
+            "SELECT COALESCE(SUM(quantity), 0) FROM pack_ledger WHERE source = 'raffle'",
+            Int::class.java,
+        )).isEqualTo(2)
+    }
+
+    @Test
+    fun `a bot group command racing the Mini App still produces one raffle`() {
+        val users = (1..10).map { registrationService.registerIfMissing(8200L + it, "en", "direct").user }
+        val raffles = GroupRaffleRepository(jdbc)
+        users.forEach { user -> raffles.trackMember(-300L, user.id, "player-${user.id}", null) }
+        val telegramClient = mock(TelegramClient::class.java)
+        val gameService = createGameService(telegramClient, raffles)
+        org.mockito.Mockito.`when`(telegramClient.getChatMemberCount(org.mockito.ArgumentMatchers.anyLong()))
+            .thenReturn(10)
+        org.mockito.Mockito.`when`(
+            telegramClient.getChatMember(
+                org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong(),
+            ),
+        ).thenReturn(TelegramChatMember(user = TelegramChatMemberUser(id = 1, isBot = false), status = "member"))
+
+        val executor = Executors.newFixedThreadPool(2)
+        val start = CountDownLatch(1)
+        try {
+            val bot = executor.submit {
+                start.await()
+                gameService.handle(TelegramUpdate(updateId = 9300, message = TelegramMessage(
+                    chat = TelegramChat(-300L, "supergroup"),
+                    from = TelegramUser(id = users.first().telegramUserId, languageCode = "en"),
+                    text = "/help",
+                )))
+            }
+            val app = executor.submit {
+                start.await()
+                gameService.runGroupRaffleIfDue(-300L, users.first())
+            }
+            start.countDown()
+            bot.get(20, TimeUnit.SECONDS)
+            app.get(20, TimeUnit.SECONDS)
+        } finally {
+            executor.shutdownNow()
+        }
+
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM group_raffles WHERE chat_id = -300",
+            Int::class.java,
+        )).isEqualTo(1)
+        assertThat(jdbc.queryForObject(
+            "SELECT COALESCE(SUM(quantity), 0) FROM pack_ledger WHERE source = 'raffle'",
+            Int::class.java,
+        )).isEqualTo(1)
+    }
+
+    @Test
+    fun `a paid Stars invoice emits the shared purchase metric`() {
+        val metrics = mock(GameMetrics::class.java)
+        val telegramClient = mock(TelegramClient::class.java)
+        val gameService = createGameService(telegramClient, gameMetrics = metrics)
+        val user = registrationService.registerIfMissing(8300, "en", "direct").user
+        val stars = GameService.starsForPacks(3)!!
+        val payload = GameService.starsPayload(3, stars, user.telegramUserId, "test-secret")
+
+        gameService.handle(TelegramUpdate(updateId = 9500, message = TelegramMessage(
+            chat = TelegramChat(8300, "private"),
+            from = TelegramUser(id = 8300, languageCode = "en"),
+            successfulPayment = com.anry88.purrrfolio.telegram.TelegramSuccessfulPayment(
+                currency = "XTR",
+                totalAmount = stars,
+                invoicePayload = payload,
+                telegramPaymentChargeId = "charge-observability-1",
+            ),
+        )))
+
+        org.mockito.Mockito.verify(metrics).stars("paid", "3")
     }
 
     @Test
@@ -366,6 +663,60 @@ class PackOpeningPostgresIntegrationTest {
         assertThat(result.replyMarkup?.inlineKeyboard.orEmpty().flatten().single().url)
             .isEqualTo("https://t.me/PurrrfolioBot?start=ref_${user.id}")
         assertThat(processedUpdateRepository.isProcessed(9004)).isTrue()
+    }
+
+    @Test
+    fun `inline share falls back to a url photo when the bot has no cached file id`() {
+        val user = registrationService.registerIfMissing(7011, "en", "direct").user
+        userCardRepository.addCards(user.id, listOf("tennis-kitty"))
+        val telegramClient = mock(TelegramClient::class.java)
+        val gameService = createGameService(telegramClient)
+
+        gameService.handle(
+            TelegramUpdate(
+                updateId = 9005,
+                inlineQuery = TelegramInlineQuery(
+                    id = "inline-2",
+                    from = TelegramUser(id = 7011, languageCode = "en"),
+                    query = "share:${user.id}:tennis-kitty",
+                ),
+            ),
+        )
+
+        val call = mockingDetails(telegramClient).invocations
+            .single { it.method.name == "answerInlineQuery" }
+        val result = (call.arguments[1] as List<*>).single() as TelegramInlineQueryResultPhoto
+
+        assertThat(result.photoUrl).isEqualTo("https://purrrfolio.example/assets/cards/tennis-kitty.png")
+        assertThat(result.thumbUrl).isEqualTo(result.photoUrl)
+        assertThat(result.caption).contains("https://t.me/PurrrfolioBot?start=ref_${user.id}")
+        assertThat(result.replyMarkup?.inlineKeyboard.orEmpty().flatten().single().url)
+            .isEqualTo("https://t.me/PurrrfolioBot?start=ref_${user.id}")
+    }
+
+    @Test
+    fun `inline share refuses to expose a card the querying player does not own`() {
+        val owner = registrationService.registerIfMissing(7012, "en", "direct").user
+        registrationService.registerIfMissing(7013, "en", "direct")
+        userCardRepository.addCards(owner.id, listOf("tennis-kitty"))
+        telegramCardFileRepository.upsert("tennis-kitty", "telegram-photo-file-id")
+        val telegramClient = mock(TelegramClient::class.java)
+        val gameService = createGameService(telegramClient)
+
+        gameService.handle(
+            TelegramUpdate(
+                updateId = 9006,
+                inlineQuery = TelegramInlineQuery(
+                    id = "inline-3",
+                    from = TelegramUser(id = 7013, languageCode = "en"),
+                    query = "share:${owner.id}:tennis-kitty",
+                ),
+            ),
+        )
+
+        val call = mockingDetails(telegramClient).invocations
+            .single { it.method.name == "answerInlineQuery" }
+        assertThat(call.arguments[1] as List<*>).isEmpty()
     }
 
     @Test
@@ -529,7 +880,7 @@ class PackOpeningPostgresIntegrationTest {
 
     private fun freeClaims() = FreeCardClaimTransactionService(properties, catalog, packOpeningService,
         userRepository, userCardRepository, com.anry88.purrrfolio.repository.FreeCardReceiptRepository(jdbc),
-        completionRewardService, transactionManager)
+        completionRewardService, miniAppOperations, objectMapper, transactionManager)
 
     @Test
     fun `pack XP counts every drawn card and replay and refund do not change it`() {
@@ -644,7 +995,11 @@ class PackOpeningPostgresIntegrationTest {
         } finally { jdbc.execute("DROP SCHEMA xp_upgrade CASCADE") }
     }
 
-    private fun createGameService(telegramClient: TelegramClient) =
+    private fun createGameService(
+        telegramClient: TelegramClient,
+        groupRaffleRepository: GroupRaffleRepository = mock(GroupRaffleRepository::class.java),
+        gameMetrics: GameMetrics = mock(GameMetrics::class.java),
+    ) =
         GameService(
             properties = properties,
             cardCatalog = catalog,
@@ -660,18 +1015,22 @@ class PackOpeningPostgresIntegrationTest {
             telegramCardFileRepository = telegramCardFileRepository,
             marketRepository = mock(MarketRepository::class.java),
             randomTradeRepository = mock(RandomTradeRepository::class.java),
-            groupRaffleRepository = mock(GroupRaffleRepository::class.java),
+            groupRaffleRepository = groupRaffleRepository,
             paymentRepository = mock(PaymentRepository::class.java),
             paymentSupportRepository = mock(PaymentSupportRepository::class.java),
             processedUpdateRepository = processedUpdateRepository,
             starsPurchaseService = mock(StarsPurchaseService::class.java),
             starsRefundService = mock(StarsRefundService::class.java),
-            gameMetrics = mock(GameMetrics::class.java),
+            gameMetrics = gameMetrics,
             telegramClient = telegramClient,
             notificationService = NotificationService(properties, com.anry88.purrrfolio.repository.NotificationRepository(jdbc), packLedgerRepository, userRepository, telegramClient, mock(GameMetrics::class.java), transactionManager),
             freeCardClaimService = FreeCardClaimTransactionService(properties, catalog, packOpeningService, userRepository,
-                userCardRepository, com.anry88.purrrfolio.repository.FreeCardReceiptRepository(jdbc), completionRewardService, transactionManager),
+                userCardRepository, com.anry88.purrrfolio.repository.FreeCardReceiptRepository(jdbc), completionRewardService,
+                miniAppOperations, objectMapper, transactionManager),
             leaderboardService = ChatLeaderboardService(com.anry88.purrrfolio.repository.ChatLeaderboardRepository(jdbc), telegramClient),
+            craftService = CraftService(catalog, userRepository, userCardRepository, packLedgerRepository, mock(GameMetrics::class.java), transactionManager),
+            randomTradeService = RandomTradeService(catalog, userRepository, userCardRepository, mock(RandomTradeRepository::class.java), transactionManager),
+            marketService = MarketService(catalog, userRepository, userCardRepository, mock(MarketRepository::class.java), mock(GameMetrics::class.java), transactionManager),
             transactionManager = transactionManager,
         )
 

@@ -3,14 +3,24 @@
   "audio_policy": "required_cleared_instrumental",
   "audio": {
     "title": "{{music_title}}",
-    "source_type": "{{original_or_approved_source_type}}",
+    "source_type": "{{library_source_type}}",
     "source_reference": "{{local_source_or_library_reference}}",
     "license": "{{license}}",
     "attribution_required": false,
     "mood_evidence": "{{documented_positive_mood_evidence}}",
     "mood_tags": [
       "{{positive_mood_tag}}"
-    ]
+    ],
+    "track_id": "{{library_track_id}}",
+    "arrangement_id": "{{library_arrangement_id}}",
+    "artist": "{{library_artist}}",
+    "source_sha256": "{{verified_library_source_sha256}}",
+    "license_evidence": "{{library_license_page}}",
+    "theme_mood": "{{story_mood}}",
+    "selection_reason": "{{how_the_music_supports_this_story}}",
+    "file": "{{prepared_music_wav}}",
+    "excerpt_start_seconds": "{{excerpt_start_seconds}}",
+    "excerpt_duration_seconds": "{{duration_seconds}}"
   },
   "creative": {
     "concept_family": "{{concept_family}}",
@@ -18,7 +28,13 @@
     "duration_seconds": "{{duration_seconds}}",
     "card_count": "{{card_count}}",
     "candidate_count": 4,
-    "hook_style": "{{hook_style}}"
+    "hook_style": "{{hook_style}}",
+    "editorial": {
+      "topic": "{{allowed_audience_facing_topic}}",
+      "premise": "{{relatable_setup}}",
+      "payoff": "{{joke_surprise_or_meaningful_choice}}",
+      "player_appeal": "{{why_a_stranger_would_want_to_collect_or_play}}"
+    }
   },
   "thumbnail": {
     "file": "{{thumbnail_file}}",

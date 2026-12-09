@@ -39,6 +39,19 @@ class PaymentSupportRepository(private val jdbcTemplate: JdbcTemplate) {
     fun findByPaymentId(paymentId: Long): PaymentSupportRequest? =
         jdbcTemplate.query("SELECT * FROM payment_support_requests WHERE payment_id = ?", rowMapper, paymentId).firstOrNull()
 
+    /** Admin queue: oldest open requests first, bounded for one screen. */
+    fun findOpen(limit: Int): List<PaymentSupportRequest> =
+        jdbcTemplate.query(
+            """
+                SELECT * FROM payment_support_requests
+                WHERE status IN ('PENDING', 'INFO', 'PROCESSING')
+                ORDER BY created_at ASC
+                LIMIT ?
+            """.trimIndent(),
+            rowMapper,
+            limit,
+        )
+
     fun latestInfoRequest(userId: Long): PaymentSupportRequest? {
         val sql = """
             SELECT * FROM payment_support_requests

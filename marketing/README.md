@@ -8,6 +8,7 @@ Operational requirements:
 
 - [YouTube automation and schedule](AUTOMATION.md)
 - [Creative variety, pacing, music, and thumbnails](CREATIVE_VARIETY.md)
+- [Music library and story-based rotation](MUSIC_LIBRARY.md)
 - [Subtitle requirements](SUBTITLE_REQUIREMENTS.md)
 
 ## Safety boundaries
@@ -128,3 +129,11 @@ unchanged legacy exception.
 2. Add a tracked content calendar and RU/EN creative variants.
 3. Add new platforms one adapter at a time after reviewing their current API
    and automation policies.
+
+## Publication and retention
+
+Scheduled Shorts, rollovers and Sunday Pawcast publish to YouTube only. See
+[YouTube and retention](YOUTUBE_AND_RETENTION.md) for durable receipts, recovery
+and Sunday cleanup of generated media older than eight days. Earlier TikTok
+records remain in the permanent ledger; generated run materials stay local and
+publication and concept logs do not expire.

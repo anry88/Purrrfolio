@@ -1,6 +1,8 @@
 # Purrrfolio Architecture
 
-This document describes the command-only MVP architecture for the Purrrfolio Telegram collectible card bot.
+This document describes the architecture of Purrrfolio: one Kotlin/Spring Boot/PostgreSQL
+backend with two clients — the Telegram bot and the Telegram Mini App. Both clients call
+the same services and read the same tables; the Mini App is not a second game.
 
 ## Overview
 
@@ -15,10 +17,12 @@ Core business logic is split into small packages:
 - `trade/` — trade and marketplace rules
 - `craft/` — duplicate-to-pack crafting policy
 - `repository/` — JDBC persistence for players, inventory, economy, trades, payments, rewards, and raffles
-- `game/` — command routing and gameplay orchestration
+- `game/` — command routing, shared transactional gameplay services, delivery workers
+- `miniapp/` — Mini App initData authentication, REST API, operation receipts
 - `telegram/` — Telegram API integration
 - `observability/` — Micrometer counters and database gauges
 - `web/` — HTTP entrypoints
+- `src/main/resources/static/app/` — vanilla-JS Mini App client (no build step)
 
 ## Runtime Surfaces
 
@@ -28,8 +32,8 @@ Core business logic is split into small packages:
 | Telegram webhook | Implemented (`WebhookController`) |
 | Telegram long polling | Implemented for local/optional runtime use (`TelegramPollingRunner`) |
 | TikTok marketing API demo | Implemented as a private admin surface (`/go/tiktok`) |
-| Mini App | Out of scope |
-| Admin UI | Out of scope for MVP |
+| Mini App (Telegram WebApp at `/app`) | Implemented (`MiniAppController`, `static/app/`) |
+| Admin UI | Mini App admin section for payment support; no separate admin web app |
 
 ## Data Flow
 
@@ -49,6 +53,7 @@ Core business logic is split into small packages:
 2. The resulting `inline_query` is accepted only when the Telegram sender owns both the internal player id and the card, preventing query tampering.
 3. Telegram's reusable photo `file_id` is captured after normal photo delivery and persisted in `telegram_card_files`.
 4. The bot answers with an `InlineQueryResultArticle`, so the chooser shows one clear tappable title and the card thumbnail without extra metadata. Its `InputRichMessageContent` reuses the saved Telegram `file_id`, so the shared post contains the full card photo, a named referral link, and a start button. The public asset URL is used only for the chooser thumbnail; neither it nor the raw referral URL is printed in the shared message.
+5. When no `file_id` has been cached yet (for example the first share from the Mini App), the bot answers with a URL photo result instead. Telegram fetches the public HTTPS card art itself, so sharing still delivers the photo, the named link and the start button; later shares reuse the cached file id.
 
 ### Pack opening
 
@@ -58,18 +63,27 @@ Core business logic is split into small packages:
    `users.last_free_card_at`) and shows an hours/minutes countdown otherwise.
 3. The negative `pack_ledger` row, weighted roll, `user_cards` upserts, acquisition history and XP, completion rewards, and `pack_opening_receipts` row commit in one transaction.
 4. `pack_opening_receipts.update_id` stores the exact rolled/new card ids. A webhook retry restores that result rather than consuming another pack.
-5. Bot sends card PNGs from `/static/assets/cards/{id}.png`, each with a share button, then sends a new-card count and progress for the affected collections. Text fallback is used if photo delivery fails.
-6. Calendar special cards are filtered by the configured game-timezone month after
+5. The transaction also enqueues `pack_delivery_jobs` for the original chat; the webhook acknowledges after this durable enqueue, without waiting on Telegram. Two dedicated delivery threads send one step at a time: “Opening a pack…”, each card with its share button, the summary, and any completion reward notice. The committed step cursor prevents ordinary retries from resending earlier messages. Text fallback remains available for photo failures except Telegram 429.
+6. A 429 stores `next_attempt_at` using Telegram's `retry_after` from the end of the failed call (60 seconds if absent), and updates `telegram_chat_delivery_state`. No worker, webhook or scheduler thread sleeps through the restriction. Jobs in that chat wait; other chats can proceed. Successful steps leave at least 1.1 seconds of quiet in private chats or 3.1 seconds in groups, following [Telegram's chat limits](https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this). Row locks with `SKIP LOCKED` serialize each job and chat across workers; Telegram calls never hold a player row lock. State survives restarts. Temporary failures retry after five seconds; permanent Telegram 4xx failures are retained as `FAILED`. The Telegram-accept-before-commit crash window remains at-least-once.
+7. Calendar special cards are filtered by the configured game-timezone month after
    rarity is selected, so their normal rarity weights remain unchanged.
-7. Friends special cards are included only when the Telegram update comes from a
+8. Friends special cards are included only when the Telegram update comes from a
    `group` or `supergroup`; private-chat rolls exclude them after rarity selection.
-8. Optional paired `availableFrom` / `availableThrough` ISO dates define an
+9. Optional paired `availableFrom` / `availableThrough` ISO dates define an
    inclusive drop window. Pack openings pass the current local date in
    `purrrfolio.game-timezone`; free-card claims use their claim timestamp's local
    date in that same zone. The date window, Calendar month and Friends group
    restrictions are combined after rarity selection. Halloween 2026 uses
    2026-10-15 through 2026-11-15 and is available in both chat types. Expiry does
    not remove owned cards or alter persisted pack-opening receipts on retries.
+
+Production verification on 2026-10-26: `purrrfolio:pack-async-20261026-67d27c862106`
+was deployed on HDC with Flyway V23 and healthy readiness. The affected group had
+60-second slow mode. Its pending opening reached `COMPLETE` through all five
+steps while preserving one pack debit and three acquired cards. All 185 tests
+passed, including persisted `retry_after`, resuming after restart, and commands
+continuing while a delivery request is blocked. Each of the deployed JAR's 792
+file entries was verified against the tested build.
 
 ### Stars purchase
 
@@ -85,7 +99,7 @@ Core business logic is split into small packages:
 1. `/collection` reads owned unique cards per theme from `user_cards` (10 collections per page).
 2. Gallery navigation shows only opened cards; duplicates expose trade/market buttons.
 3. Receiving cards and opening `/collection` both check for newly completed collections.
-4. A successful claim and its one-pack `collection_completion` ledger grant commit atomically for the current catalog-card-set hash.
+4. A successful claim and its five-pack `collection_completion` ledger grant commit atomically for the current catalog-card-set hash.
 
 ### Pack crafter
 
@@ -169,6 +183,36 @@ inline buttons remain. `/help` explicitly removes legacy group keyboards, and
 `/menu` summons inline navigation. See [Telegram keyboard investigation](docs/telegram-keyboards.md)
 for API constraints and remaining real-client acceptance checks.
 
+### Mini App request
+
+1. Telegram opens `/app` with `Telegram.WebApp.initData`.
+2. The client sends `initData` in `X-Telegram-Init-Data` on every call to `/api/miniapp/**`.
+   It never sends a player id.
+3. `MiniAppAuthService` verifies the HMAC with the bot token, checks `auth_date`
+   freshness, and resolves `telegram_user_id` to the existing player, creating one with
+   the same registration path as the bot on first launch.
+4. Mutating calls carry a client-generated `operationId`. `MiniAppOperationRepository`
+   stores the serialized result under `(user_id, operation_id)` in one transaction with
+   the gameplay change, so a retry returns the stored result instead of repeating it.
+5. Pack opening and free-card claims keep their own receipts: the operation id is stored
+   in the same transaction as the debit and grant rather than in a second receipt.
+6. Group screens (`/rank`, `/raffle`) require a `chatId` and verify membership through
+   `getChatMember`; a chat id in the launch link is only a hint. Pack and free-card calls
+   accept the same hint and only pass `fromGroupChat=true` after a successful membership
+   check, so Friends-only cards never drop from a personal launch.
+7. `/raffle` tracks the verified member and calls `GameService.runGroupRaffleIfDue`, the
+   same routine the bot uses after group commands. The advisory chat lock and 24h window
+   re-check make concurrent bot/Mini App triggers safe.
+8. Mini App logs identify players by internal id and never write raw `initData`, bot
+   tokens or payment payloads. Purchases, refunds and marketplace settlement emit the
+   same `GameMetrics` counters and gauges as the bot, so both clients are observable
+   through one dashboard.
+
+Gameplay mutations delegate to the same services as the bot: `PackOpeningTransactionService`,
+`FreeCardClaimTransactionService`, `CraftService`, `RandomTradeService` and `MarketService`.
+`MiniAppQueryService` builds read models from the same repositories. There is no parallel
+inventory or economy.
+
 ## Localization
 
 All player-facing copy is centralized in `i18n/Messages.kt` as EN/RU keyed strings, resolved through `Messages.t(key, locale, vararg args)`.
@@ -182,7 +226,7 @@ All player-facing copy is centralized in `i18n/Messages.kt` as EN/RU keyed strin
 
 ## Persistence
 
-PostgreSQL schema is defined in `src/main/resources/db/migration/` (currently V1–V22). V1 is the legacy fish schema; V3 introduces the command-only Stars schema; later migrations fix card/ledger types and add free-card timing, crafting, registration attribution, payment support, versioned collection rewards, group raffles, update-claim lifecycle, idempotent pack-opening receipts, referral rewards, persisted Telegram card file ids, the capped-referrer reward flag, the private TikTok review schema (`V18`), durable notification preferences/delivery state and daily pack snapshots (`V19`), the shared notification dispatch pause (`V20`), acquisition history/free-card receipts/cumulative XP with an estimated historical backfill (`V21`), weekly free-card reminder timestamps (`V22`), and the market-listing expiry backfill/index (`V17`: `created_at IS NULL → NOW()`, index on `(status, created_at)`).
+PostgreSQL schema is defined in `src/main/resources/db/migration/` (currently V1–V24). V1 is the legacy fish schema; V3 introduces the command-only Stars schema; later migrations fix card/ledger types and add free-card timing, crafting, registration attribution, payment support, versioned collection rewards, group raffles, update-claim lifecycle, idempotent pack-opening receipts, referral rewards, persisted Telegram card file ids, the capped-referrer reward flag, the private TikTok review schema (`V18`), durable notification preferences/delivery state and daily pack snapshots (`V19`), the shared notification dispatch pause (`V20`), acquisition history/free-card receipts/cumulative XP with an estimated historical backfill (`V21`), weekly free-card reminder timestamps (`V22`), durable pack delivery jobs and chat dispatch timing (`V23`), Mini App operation receipts (`V24`), and the market-listing expiry backfill/index (`V17`: `created_at IS NULL → NOW()`, index on `(status, created_at)`).
 
 Main tables:
 
@@ -197,11 +241,14 @@ Main tables:
 - `payment_support_requests`
 - `processed_telegram_updates`
 - `pack_opening_receipts`
+- `pack_delivery_jobs`
+- `telegram_chat_delivery_state`
 - `referral_rewards` (one immutable reward claim per referred user, including whether the referrer was inside the monthly cap)
 - `telegram_card_files` (reusable Telegram `file_id` per catalog card for inline sharing)
 - `group_chat_members`
 - `group_raffles`
 - `group_raffle_winners`
+- `miniapp_operations` (one stored result per player and client operation id)
 
 ## Catalog and Assets
 
@@ -225,6 +272,11 @@ for every rarity in one collection. The owner requires model-only card edits;
 script overlays are not part of this art workflow. Generated results must be
 visually checked against the master rather than accepting per-card variations.
 
+The Christmas & New Year, Valentine’s Day, and St. Patrick’s Day collections
+use the same one-time date windows and receipt handling as Halloween. Their
+inclusive dates and primary marker references are recorded in the
+[implementation spec](docs/implementation-spec.md).
+
 Collection completion rewards are evaluated against this JSON catalog. A
 SHA-256 hash of each collection's sorted card ids is stored with the reward
 claim, so catalog expansion creates a new eligible version without duplicating
@@ -239,10 +291,38 @@ Application settings are in `src/main/resources/application.yml` under the `purr
 - `purrrfolio.telegram.admin-tg-id` / `ADMIN_TG_ID` — private admin identity for payment refunds
 - `purrrfolio.telegram.payment-payload-secret` / `PAYMENT_PAYLOAD_SECRET` — HMAC key for Stars orders; a blank value falls back to the webhook secret
 - `purrrfolio.economy.*` — starter packs, referral bonus packs (`REFERRAL_BONUS_PACKS`, default 5), monthly rewarded-referral cap (`REFERRAL_MONTHLY_LIMIT`, default 10), free-card interval, cards per pack, and Stars bundle prices
+- `purrrfolio.miniapp.*` — `MINIAPP_ENABLED` (default `true`), `MINIAPP_MAX_AUTH_AGE_SECONDS`, `MINIAPP_PAGE_SIZE`, and the local-only `MINIAPP_DEV_TELEGRAM_ID`
 - `purrrfolio.marketing.admin-token` / `MARKETING_ADMIN_TOKEN` — private token required to open marketing integrations such as `/go/tiktok`
 - `purrrfolio.marketing.tiktok.*` — TikTok Developer client key/secret, redirect URI, requested scopes, and demo video URL used by the private TikTok API review flow
 
 Local overrides: copy `application-local.example.yml` to `application-local.yml` (gitignored).
+
+## Operations
+
+- **Schema updates.** Flyway runs on application startup and owns the schema
+  (`V1`–`V24`). V24 adds `miniapp_operations` and is additive. Deploy the migration
+  together with the matching application build: an old application ignores the new
+  table, but a Mini App build must not run against a schema without it. Never edit or
+  renumber an applied migration; add a new one.
+- **Two clients, one database.** The bot and Mini App are the same deployable. There is
+  no Mini-App-only service or queue to scale separately; scale the whole application and
+  keep one writer of game state.
+- **Alerts.** Scrape `:9090/actuator/prometheus`. Alert on `/health` failures, a growing
+  `pack_delivery_jobs` backlog or stuck delivery rows, repeated Telegram 429s / the shared
+  notification dispatch pause, `purrrfolio.stars.purchase{stage="failed"}` growth, and a
+  drop in `purrrfolio.bot.command` or Mini App request latency/5xx. The Grafana board in
+  `docs/grafana/` covers the main counters and database gauges.
+- **Recovery.** A lost Mini App response is safe to retry with the same `operationId`;
+  the stored result is returned. Pack delivery and notification queues survive restarts.
+  Do not delete `miniapp_operations` or `pack_opening_receipts` to "fix" a stuck client
+  retry: they are the idempotency ledger. Investigate the failed Telegram call or the
+  player row instead.
+- **Rollback.** Set `MINIAPP_ENABLED=false` and restart to withdraw the client and menu
+  button while the bot continues. `/api/miniapp/**` then rejects requests; no table is
+  dropped and no player state changes. Keep V24 applied: rolling the schema back would
+  orphan operation receipts. Re-enable the same way once the issue is resolved.
+- **Secrets and logs.** `initData`, bot tokens, payment payloads and TikTok tokens are
+  never logged. Player-related logs use the internal user id.
 
 ## Private TikTok Marketing API Flow
 
@@ -288,7 +368,12 @@ The bundled demo asset is served from
 ## Known Reliability Boundaries and Next Engineering Steps
 
 1. Telegram delivery remains at-least-once: the pack receipt prevents another debit or card grant, but a process crash after Telegram accepts a message and before local completion can duplicate a reveal on retry.
-2. Extend Testcontainers PostgreSQL coverage beyond registration and pack opening to crafting, random trades, marketplace settlement, payments, completion rewards, and group raffles.
+2. Testcontainers PostgreSQL coverage exists for registration, pack opening, Mini App
+   authentication/isolation, pack and free-card idempotency, crafting, random trades,
+   marketplace settlement, payment support, and concurrent group raffles (including a
+   bot-command race). Notification delivery still needs the same depth.
+3. The Mini App has no offline cache: it always reads current server state, so a network
+   loss shows a retry screen instead of stale cards.
 
 
 ### Acquisition history and XP

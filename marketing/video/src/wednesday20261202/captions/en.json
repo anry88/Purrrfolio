@@ -1,0 +1,58 @@
+[
+  {
+    "text": "I asked for one ticket under the moon.",
+    "startMs": 500,
+    "endMs": 2800,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Night Express has the good window seat.",
+    "startMs": 3490,
+    "endMs": 5915,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The conductor even dressed up.",
+    "startMs": 5915,
+    "endMs": 8065,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Then Ocean Liner turned on the lights.",
+    "startMs": 8705,
+    "endMs": 10980,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "The captain booked the very same moon.",
+    "startMs": 10980,
+    "endMs": 13580,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "I'm keeping the ticket.",
+    "startMs": 14220,
+    "endMs": 15395,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Which Epic cat would you collect?",
+    "startMs": 15395,
+    "endMs": 17445,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Find @PurrrfolioBot in Telegram.",
+    "startMs": 18085,
+    "endMs": 20485,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

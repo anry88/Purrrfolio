@@ -11,25 +11,40 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.LocalDate
 
 class PackOpeningServiceTest {
-    private val service = PackOpeningService(CardCatalog(ObjectMapper().registerModule(kotlinModule())))
+    private val catalog = CardCatalog(ObjectMapper().registerModule(kotlinModule()))
+    private val service = PackOpeningService(catalog)
 
-    @Test
-    fun halloweenDropsOnlyWithinItsInclusive2026WindowInBothChatTypes() {
-        val catalog = CardCatalog(ObjectMapper().registerModule(kotlinModule()))
-        val halloween = catalog.cardsByCollection("halloween")
-        assertEquals(20, halloween.size)
+    @ParameterizedTest
+    @CsvSource(
+        "halloween, 2026-10-15, 2026-10-31, 2026-11-15",
+        "christmas-new-year, 2026-12-16, 2027-01-01, 2027-01-15",
+        "valentines-day, 2027-02-01, 2027-02-14, 2027-02-28",
+        "st-patricks-day, 2027-03-01, 2027-03-17, 2027-03-31",
+    )
+    fun datedSpecialsDropOnlyWithinTheirInclusiveWindowsInBothChatTypes(
+        themeId: String,
+        firstDay: LocalDate,
+        holiday: LocalDate,
+        lastDay: LocalDate,
+    ) {
+        val cards = catalog.cardsByCollection(themeId)
+        assertEquals(20, cards.size, themeId)
         for (group in listOf(false, true)) {
-            for (card in halloween) {
-                assertFalse(service.isAvailable(card, LocalDate.of(2026, 10, 14), group), card.id)
-                assertTrue(service.isAvailable(card, LocalDate.of(2026, 10, 15), group), card.id)
-                assertTrue(service.isAvailable(card, LocalDate.of(2026, 10, 31), group), card.id)
-                assertTrue(service.isAvailable(card, LocalDate.of(2026, 11, 15), group), card.id)
-                assertFalse(service.isAvailable(card, LocalDate.of(2026, 11, 16), group), card.id)
-                assertFalse(service.isAvailable(card, LocalDate.of(2025, 10, 31), group), card.id)
-                assertFalse(service.isAvailable(card, LocalDate.of(2027, 10, 31), group), card.id)
+            for (card in cards) {
+                assertEquals(firstDay, card.availableFrom, card.id)
+                assertEquals(lastDay, card.availableThrough, card.id)
+                assertFalse(service.isAvailable(card, firstDay.minusDays(1), group), card.id)
+                assertTrue(service.isAvailable(card, firstDay, group), card.id)
+                assertTrue(service.isAvailable(card, holiday, group), card.id)
+                assertTrue(service.isAvailable(card, lastDay, group), card.id)
+                assertFalse(service.isAvailable(card, lastDay.plusDays(1), group), card.id)
+                assertFalse(service.isAvailable(card, holiday.minusYears(1), group), card.id)
+                assertFalse(service.isAvailable(card, holiday.plusYears(1), group), card.id)
             }
         }
     }

@@ -62,3 +62,8 @@ purrrfolio:
       redirect-uri: ${TIKTOK_REDIRECT_URI:}
       scopes: ${TIKTOK_SCOPES:user.info.basic,video.upload,video.publish,video.list}
       demo-video-url: ${TIKTOK_DEMO_VIDEO_URL:}
+  miniapp:
+    enabled: ${MINIAPP_ENABLED:true}
+    dev-telegram-id: ${MINIAPP_DEV_TELEGRAM_ID:0}
+    max-auth-age-seconds: ${MINIAPP_MAX_AUTH_AGE_SECONDS:86400}
+    page-size: ${MINIAPP_PAGE_SIZE:24}

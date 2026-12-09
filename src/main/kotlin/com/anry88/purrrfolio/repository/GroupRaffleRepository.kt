@@ -88,6 +88,23 @@ class GroupRaffleRepository(private val jdbcTemplate: JdbcTemplate) {
             ?: error("Failed to insert group raffle for chat $chatId")
     }
 
+    /** Winner rows for one raffle, with the name that chat already knows. */
+    fun findWinners(raffleId: Long): List<Triple<Long, Int, String>> =
+        jdbcTemplate.query(
+            """
+                SELECT w.user_id, w.packs, COALESCE(m.display_name, u.username, '') AS name
+                FROM group_raffle_winners w
+                JOIN users u ON u.id = w.user_id
+                LEFT JOIN group_chat_members m ON m.user_id = w.user_id
+                    AND m.chat_id = (SELECT chat_id FROM group_raffles WHERE id = ?)
+                WHERE w.raffle_id = ?
+                ORDER BY w.user_id
+            """.trimIndent(),
+            { rs, _ -> Triple(rs.getLong("user_id"), rs.getInt("packs"), rs.getString("name")) },
+            raffleId,
+            raffleId,
+        )
+
     fun addWinner(raffleId: Long, userId: Long, packs: Int) {
         val sql = "INSERT INTO group_raffle_winners (raffle_id, user_id, packs) VALUES (?, ?, ?)"
         jdbcTemplate.update(sql, raffleId, userId, packs)

@@ -26,7 +26,7 @@ class CollectionCompletionRewardServiceTest {
     private val catalog = CardCatalog(ObjectMapper().registerModule(kotlinModule()))
 
     @Test
-    fun `complete collection grants one pack only once per catalog version`() {
+    fun `complete collection grants five packs only once per catalog version`() {
         val cards = mock(UserCardRepository::class.java)
         val rewards = mock(CollectionCompletionRewardRepository::class.java)
         val ledger = mock(PackLedgerRepository::class.java)
@@ -38,7 +38,7 @@ class CollectionCompletionRewardServiceTest {
         assertEquals(listOf("cozy-home"), service.claimCompletedCollections(7).map { it.id })
         assertEquals(emptyList<String>(), service.claimCompletedCollections(7).map { it.id })
 
-        verify(ledger).addPacks(7, CollectionCompletionRewardService.PACK_SOURCE, 1)
+        verify(ledger).addPacks(7, CollectionCompletionRewardService.PACK_SOURCE, 5)
     }
 
     @Test

@@ -1,0 +1,51 @@
+[
+  {
+    "text": "I bought my cat a bed.",
+    "startMs": 300,
+    "endMs": 1650,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "He moved into the box.",
+    "startMs": 1650,
+    "endMs": 3325,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Then I spotted his face drawn on the front.",
+    "startMs": 3865,
+    "endMs": 6478,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Apparently, that's a nameplate.",
+    "startMs": 6478,
+    "endMs": 8615,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Meet Boxie, a Legendary Cozy Home card.",
+    "startMs": 9205,
+    "endMs": 12330,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Would you give him a shelf of his own?",
+    "startMs": 12330,
+    "endMs": 14655,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Find Purrrfolio Bot in Telegram.",
+    "startMs": 15195,
+    "endMs": 17595,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

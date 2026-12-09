@@ -15,6 +15,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from youtube_editorial import validate_editorial
+
 from youtube_api import (
     CAPTION_UPLOAD_SCOPE,
     YouTubeApiError,
@@ -39,6 +41,21 @@ CONFIRMATION_PHRASE = "PUBLISH_PUBLIC"
 LEGACY_RUN_IDS = {
     "youtube-short-001",
     "youtube-short-20260925-friday-01",
+}
+ORGANIC_URL_LEGACY_RUN_IDS = {
+    "youtube-short-20260925-friday-01",
+    "youtube-short-20260926-saturday-01",
+    "youtube-short-20260928-monday-01",
+    "youtube-short-20260930-wednesday-rollover-01",
+    "youtube-short-20261001-calendar-rollover-01",
+    "youtube-short-20261002-friday-01",
+    "youtube-short-20261003-saturday-01",
+    "youtube-short-20261005-monday-01",
+    "youtube-short-20261007-wednesday-01",
+    "youtube-short-20261009-friday-01",
+}
+NARRATION_OPTIONAL_RUN_IDS = LEGACY_RUN_IDS | {
+    "youtube-short-20260928-monday-01",
 }
 
 
@@ -81,8 +98,14 @@ def validate_creative_policy(manifest: dict[str, Any], video_path: Path, run_id:
         candidate_count = int(creative["candidate_count"])
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Creative duration and card count must be numeric.") from error
-    if not 15.0 <= declared_duration <= 60.0:
-        raise ValueError("Future Shorts must be 15–60 seconds; 15 seconds is only the minimum.")
+    content_type = creative.get("content_type", "short")
+    if content_type not in {"short", "full_episode"}:
+        raise ValueError("manifest.creative.content_type must be short or full_episode.")
+    duration_bounds = (15.0, 60.0) if content_type == "short" else (60.0, 180.0)
+    if not duration_bounds[0] <= declared_duration <= duration_bounds[1]:
+        raise ValueError(
+            "Shorts must be 15–60 seconds and full episodes must be 60–180 seconds."
+        )
     if card_count < 1:
         raise ValueError("A creative must use at least one card.")
     if candidate_count < 4:
@@ -91,10 +114,22 @@ def validate_creative_policy(manifest: dict[str, Any], video_path: Path, run_id:
         REPOSITORY_ROOT / "marketing/state/content-history.json",
         "content history",
     )
-    previous_runs = history.get("runs", [])
-    if not isinstance(previous_runs, list):
+    history_runs = history.get("runs", [])
+    if not isinstance(history_runs, list):
         raise ValueError("Content history runs must be a list.")
-    if previous_runs:
+    previous_runs = [
+        item
+        for item in history_runs
+        if not isinstance(item, dict) or item.get("run_id") != run_id
+    ]
+    replacement = manifest.get("replacement")
+    is_replacement = isinstance(replacement, dict) and all(
+        isinstance(replacement.get(field), str) and replacement[field].strip()
+        for field in ("video_id", "reason")
+    )
+    if replacement is not None and not is_replacement:
+        raise ValueError("manifest.replacement must document video_id and reason.")
+    if previous_runs and not is_replacement:
         previous = previous_runs[-1]
         if not isinstance(previous, dict):
             raise ValueError("Content history entries must be objects.")
@@ -102,7 +137,7 @@ def validate_creative_policy(manifest: dict[str, Any], video_path: Path, run_id:
             raise ValueError("Creative concept family repeats the immediately previous run.")
         if previous.get("visual_grammar") == creative["visual_grammar"]:
             raise ValueError("Creative visual grammar repeats the immediately previous run.")
-    if creative["visual_grammar"] == "sequential_three_card_reveal" and any(
+    if not is_replacement and content_type == "short" and creative["visual_grammar"] == "sequential_three_card_reveal" and any(
         item.get("visual_grammar") == "sequential_three_card_reveal"
         for item in previous_runs[-4:]
         if isinstance(item, dict)
@@ -113,8 +148,8 @@ def validate_creative_policy(manifest: dict[str, Any], video_path: Path, run_id:
         actual_duration = float(probe["format"]["duration"])
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Cannot verify rendered video duration.") from error
-    if actual_duration < 15.0 or actual_duration > 60.5:
-        raise ValueError("Rendered future Short is outside the 15–60 second policy.")
+    if actual_duration < duration_bounds[0] or actual_duration > duration_bounds[1] + 0.5:
+        raise ValueError("Rendered duration is outside the policy for its content type.")
     if abs(actual_duration - declared_duration) > 1.0:
         raise ValueError("Rendered duration does not match manifest.creative.duration_seconds.")
 
@@ -186,13 +221,31 @@ def validate_audio_policy(manifest: dict[str, Any], video_path: Path, run_id: st
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         raise ValueError("ffmpeg is required for perceptual-level audio validation.")
+    narration = manifest.get("narration")
+    if run_id not in NARRATION_OPTIONAL_RUN_IDS:
+        if not isinstance(narration, dict):
+            raise ValueError("Future videos require canonical Purrcy narration.")
+        for field in ("voice", "source", "processing"):
+            if not isinstance(narration.get(field), str) or not narration[field].strip():
+                raise ValueError(f"manifest.narration.{field} must be documented.")
+        if "am_fenrir" not in narration["voice"].lower():
+            raise ValueError("Purrcy narration must use the canonical Kokoro am_fenrir voice.")
+        if "-18 lufs" not in narration["processing"].lower():
+            raise ValueError("Purrcy narration must document the canonical -18 LUFS processing.")
+
+    music_file = audio.get("file")
+    if not isinstance(music_file, str) or not music_file.strip():
+        raise ValueError("Narrated videos must document manifest.audio.file.")
+    loudness_path = resolve_repository_path(music_file)
+    if not loudness_path.is_file():
+        raise ValueError("The documented background-music file does not exist.")
     loudness = subprocess.run(
         [
             ffmpeg,
             "-hide_banner",
             "-nostats",
             "-i",
-            str(video_path),
+            str(loudness_path),
             "-filter:a",
             "ebur128=peak=true",
             "-f",
@@ -207,17 +260,51 @@ def validate_audio_policy(manifest: dict[str, Any], video_path: Path, run_id: st
     integrated_matches = re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS", loudness.stderr)
     peak_matches = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?) dBFS", loudness.stderr)
     if not integrated_matches or not peak_matches:
-        raise ValueError("Cannot measure final audio loudness and true peak.")
+        raise ValueError("Cannot measure background-music loudness and true peak.")
     integrated_lufs = float(integrated_matches[-1])
     true_peak_dbfs = float(peak_matches[-1])
     if not -30.5 <= integrated_lufs <= -26.5:
         raise ValueError(
-            f"Final music loudness {integrated_lufs:.1f} LUFS is outside the quiet -30 to -27 LUFS target."
+            f"Background-music loudness {integrated_lufs:.1f} LUFS is outside the quiet -30 to -27 LUFS target."
         )
     if true_peak_dbfs > -12.0:
         raise ValueError(
-            f"Final music true peak {true_peak_dbfs:.1f} dBFS exceeds the -12 dBFS ceiling."
+            f"Background-music true peak {true_peak_dbfs:.1f} dBFS exceeds the -12 dBFS ceiling."
         )
+
+    if isinstance(narration, dict):
+        final_mix = subprocess.run(
+            [
+                ffmpeg,
+                "-hide_banner",
+                "-nostats",
+                "-i",
+                str(video_path),
+                "-filter:a",
+                "ebur128=peak=true",
+                "-f",
+                "null",
+                "-",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        mix_integrated = re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS", final_mix.stderr)
+        mix_peak = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?) dBFS", final_mix.stderr)
+        if not mix_integrated or not mix_peak:
+            raise ValueError("Cannot measure narrated final-mix loudness and true peak.")
+        final_lufs = float(mix_integrated[-1])
+        final_peak_dbfs = float(mix_peak[-1])
+        if not -22.0 <= final_lufs <= -14.0:
+            raise ValueError(
+                f"Narrated final mix {final_lufs:.1f} LUFS is outside the -22 to -14 LUFS speech range."
+            )
+        if final_peak_dbfs > -1.0:
+            raise ValueError(
+                f"Narrated final-mix true peak {final_peak_dbfs:.1f} dBFS exceeds the -1 dBFS ceiling."
+            )
 
 
 def validate_thumbnail(
@@ -231,8 +318,10 @@ def validate_thumbnail(
     for field in ("file", "layout", "hook"):
         if not isinstance(thumbnail.get(field), str) or not thumbnail[field].strip():
             raise ValueError(f"manifest.thumbnail.{field} must be documented.")
-    if thumbnail.get("safe_crop") != "centered_4_5":
-        raise ValueError("Thumbnail must declare the centered 4:5 safe crop.")
+    content_type = manifest.get("creative", {}).get("content_type", "short")
+    expected_safe_crop = "centered_4_5" if content_type == "short" else "16_9"
+    if thumbnail.get("safe_crop") != expected_safe_crop:
+        raise ValueError(f"Thumbnail must declare safe_crop={expected_safe_crop}.")
     hook_words = thumbnail["hook"].split()
     if not 2 <= len(hook_words) <= 5:
         raise ValueError("Thumbnail hook must contain 2–5 words.")
@@ -249,8 +338,11 @@ def validate_thumbnail(
         raise ValueError("Cannot inspect custom thumbnail dimensions.")
     width = streams[0].get("width")
     height = streams[0].get("height")
-    if (width, height) != (1080, 1920):
-        raise ValueError("Custom Shorts thumbnail must be exactly 1080×1920 (9:16).")
+    expected_dimensions = (1080, 1920) if content_type == "short" else (1280, 720)
+    if (width, height) != expected_dimensions:
+        raise ValueError(
+            "Custom thumbnail dimensions do not match the declared content type."
+        )
     return path
 
 
@@ -264,7 +356,7 @@ def validate_manifest(path: Path) -> tuple[dict[str, Any], Path, list[Path], Pat
     try:
         expected_channel_id = manifest["expected_channel_id"]
         campaign_source = manifest["campaign"]["source"]
-        campaign_url = manifest["campaign"]["url"]
+        campaign_url = manifest["campaign"].get("url", "")
         video_path = resolve_repository_path(manifest["video_file"])
         snippet = manifest["snippet"]
         status = manifest["status"]
@@ -283,29 +375,45 @@ def validate_manifest(path: Path) -> tuple[dict[str, Any], Path, list[Path], Pat
         for character in campaign_source
     ):
         raise ValueError("Campaign source does not match [a-z0-9_-]{1,64}.")
-    if f"start={campaign_source}" not in campaign_url:
-        raise ValueError("Campaign URL does not contain the configured source.")
     if not isinstance(snippet.get("title"), str) or not snippet["title"].strip():
         raise ValueError("Upload manifest title is empty.")
     description = snippet.get("description", "")
-    if campaign_url in description or "https://t.me/" in description:
-        raise ValueError(
-            "Shorts descriptions must not contain Telegram URLs; use the bot handle and /start payload."
-        )
-    if "@PurrrfolioBot" not in description:
-        raise ValueError("Upload description does not contain the Telegram bot handle.")
+    content_type = manifest.get("creative", {}).get("content_type", "short")
     description_policy = manifest.get("description_policy", "legacy_pilot")
     if description_policy == "legacy_pilot":
         if path.parent.name != "youtube-short-001":
             raise ValueError("New runs must use description_policy=organic_handle_only.")
+        if f"start={campaign_source}" not in campaign_url:
+            raise ValueError("Legacy pilot campaign URL does not contain the configured source.")
         if f"/start {campaign_source}" not in description:
             raise ValueError("Legacy pilot description does not contain its campaign source.")
     elif description_policy == "organic_handle_only":
+        if content_type != "short":
+            raise ValueError("organic_handle_only is reserved for Shorts.")
+        if campaign_url and path.parent.name not in ORGANIC_URL_LEGACY_RUN_IDS:
+            raise ValueError("New organic Shorts must not carry a campaign URL in the manifest.")
+        if campaign_url and f"start={campaign_source}" not in campaign_url:
+            raise ValueError("Legacy organic Short campaign URL does not contain the source.")
+        if (campaign_url and campaign_url in description) or "https://t.me/" in description:
+            raise ValueError(
+                "Shorts descriptions must not contain Telegram URLs; use the bot handle only."
+            )
+        if "@PurrrfolioBot" not in description:
+            raise ValueError("Shorts description does not contain the Telegram bot handle.")
         lowered_description = description.lower()
         if "/start" in lowered_description or campaign_source in description:
             raise ValueError("Future Shorts descriptions must not expose campaign /start codes.")
         if "starter pack" in lowered_description:
             raise ValueError("Future Shorts descriptions must not advertise default starter packs.")
+    elif description_policy == "full_episode_tracked_link":
+        if content_type != "full_episode":
+            raise ValueError("full_episode_tracked_link is reserved for full episodes.")
+        if f"start={campaign_source}" not in campaign_url:
+            raise ValueError("Full episode campaign URL does not contain the configured source.")
+        if campaign_url not in description:
+            raise ValueError("Full episode description must contain its exact tracked Telegram URL.")
+        if "https://t.me/PurrrfolioBot?start=" not in description:
+            raise ValueError("Full episode description must contain the Purrrfolio bot deep link.")
     else:
         raise ValueError("Unknown description_policy in upload manifest.")
     if snippet.get("categoryId") != "20":
@@ -325,6 +433,7 @@ def validate_manifest(path: Path) -> tuple[dict[str, Any], Path, list[Path], Pat
     if not video_path.is_file():
         raise ValueError(f"Rendered video does not exist: {video_path}")
     run_id = path.parent.name
+    validate_editorial(manifest, run_id)
     validate_creative_policy(manifest, video_path, run_id)
     validate_audio_policy(manifest, video_path, run_id)
     thumbnail_path = validate_thumbnail(manifest, run_id)
@@ -523,40 +632,59 @@ def publish_video(
     video_id: str,
     manifest: dict[str, Any],
 ) -> dict[str, Any]:
-    """Apply final metadata and make a fully-captioned staged upload public."""
-    query = urllib.parse.urlencode({"part": "snippet,status"})
-    body = json.dumps(
-        {
-            "id": video_id,
-            "snippet": manifest["snippet"],
-            "status": manifest["status"],
-        }
-    ).encode("utf-8")
-    request = urllib.request.Request(
-        f"https://www.googleapis.com/youtube/v3/videos?{query}",
-        data=body,
-        method="PUT",
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json; charset=UTF-8",
-            "Content-Length": str(len(body)),
-        },
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            result = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        raise YouTubeApiError(
-            f"YouTube public publication failed with HTTP {error.code}. "
-            "The Google API project may require a YouTube API compliance audit."
-        ) from error
-    except urllib.error.URLError as error:
-        raise YouTubeApiError("YouTube public publication failed: network unavailable.") from error
-    except (OSError, json.JSONDecodeError) as error:
-        raise YouTubeApiError("YouTube public publication returned an unreadable response.") from error
-    if not isinstance(result, dict) or result.get("id") != video_id:
-        raise YouTubeApiError("YouTube public publication returned an unexpected response.")
-    return result
+    """Synchronize changed metadata, then publish the staged video by status only."""
+    videos = fetch_video(access_token, video_id).get("items", [])
+    if len(videos) != 1 or videos[0].get("snippet", {}).get("channelId") != manifest["expected_channel_id"]:
+        raise YouTubeApiError("Publication lookup returned an unexpected video or channel.")
+
+    def update_part(part: str, value: dict[str, Any]) -> dict[str, Any]:
+        query = urllib.parse.urlencode({"part": part})
+        body = json.dumps({"id": video_id, part: value}).encode("utf-8")
+        request = urllib.request.Request(
+            f"https://www.googleapis.com/youtube/v3/videos?{query}",
+            data=body,
+            method="PUT",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json; charset=UTF-8",
+                "Content-Length": str(len(body)),
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            reason = "unknown"
+            try:
+                payload = json.loads(error.read().decode("utf-8"))
+                reasons = payload.get("error", {}).get("errors", [])
+                if reasons and isinstance(reasons[0], dict):
+                    reason = str(reasons[0].get("reason", reason))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+                pass
+            raise YouTubeApiError(
+                f"YouTube {part} update failed with HTTP {error.code} ({reason})."
+            ) from error
+        except urllib.error.URLError as error:
+            raise YouTubeApiError(f"YouTube {part} update failed: network unavailable.") from error
+        except (OSError, json.JSONDecodeError) as error:
+            raise YouTubeApiError(f"YouTube {part} update returned an unreadable response.") from error
+        if not isinstance(result, dict) or result.get("id") != video_id:
+            raise YouTubeApiError(f"YouTube {part} update returned an unexpected response.")
+        return result
+
+    current_snippet = videos[0]["snippet"]
+    expected_snippet = manifest["snippet"]
+    fields = ("title", "description", "categoryId", "defaultLanguage")
+    if any(current_snippet.get(field) != expected_snippet.get(field) for field in fields) or set(
+        current_snippet.get("tags", [])
+    ) != set(expected_snippet.get("tags", [])):
+        update_part("snippet", expected_snippet)
+
+    # The upload already has its snippet; a status-only PUT avoids resending it
+    # during the visibility change. This also worked for the 2026-10-04 run
+    # after YouTube rejected a combined snippet/status PUT with HTTP 403.
+    return update_part("status", manifest["status"])
 
 
 def verify_private_staging(access_token: str, video_id: str, manifest: dict[str, Any]) -> None:
@@ -598,6 +726,11 @@ def main() -> int:
     parser.add_argument("--client-secret", type=Path)
     parser.add_argument("--token", default=DEFAULT_TOKEN, type=Path)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument(
+        "--stage-only",
+        action="store_true",
+        help="Upload privately with captions and thumbnail, then stop before publication.",
+    )
     parser.add_argument("--confirm", default="")
     parser.add_argument(
         "--video-id",
@@ -706,13 +839,32 @@ def main() -> int:
             upload_thumbnail(access_token, video_id, thumbnail_path)
             receipt["thumbnail_uploaded"] = True
             write_receipt(receipt_path, receipt)
-        if not receipt.get("published"):
-            if manifest_path.parent.name not in LEGACY_RUN_IDS:
-                verify_private_staging(access_token, video_id, manifest)
-            publish_video(access_token, video_id, manifest)
-            receipt["privacy_status"] = "public"
-            receipt["published"] = True
-            write_receipt(receipt_path, receipt)
+        if not receipt.get("published") and manifest_path.parent.name not in LEGACY_RUN_IDS:
+            verify_private_staging(access_token, video_id, manifest)
+        if args.stage_only:
+            print(
+                json.dumps(
+                    {
+                        "video_id": video_id,
+                        "privacy_status": "private",
+                        "caption_tracks_uploaded": len(receipt["caption_ids"]),
+                        "caption_languages": sorted(receipt["caption_ids"]),
+                        "custom_thumbnail_uploaded": receipt.get("thumbnail_uploaded", False),
+                        "receipt": str(receipt_path.relative_to(REPOSITORY_ROOT)),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            print("Private staging is complete; publication was not attempted.")
+            return 0
+        # This PUT is intentionally idempotent: it publishes a staged upload or
+        # synchronizes edited metadata on an already-published video without
+        # creating a duplicate upload.
+        publish_video(access_token, video_id, manifest)
+        receipt["privacy_status"] = "public"
+        receipt["published"] = True
+        write_receipt(receipt_path, receipt)
     except (ValueError, YouTubeApiError) as error:
         raise SystemExit(str(error)) from error
 

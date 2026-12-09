@@ -23,6 +23,7 @@
     "contains_synthetic_media": false,
     "external_urls_in_shorts_descriptions": false,
     "campaign_codes_in_shorts_descriptions": false,
+    "tracked_bot_link_in_full_episode_descriptions": true,
     "starter_pack_offer_in_shorts_descriptions": false,
     "minimum_duration_seconds": 15,
     "typical_duration_seconds": [
@@ -30,6 +31,78 @@
       40
     ],
     "maximum_duration_seconds": 60,
+    "sunday_full_episode": {
+      "enabled": true,
+      "minimum_duration_seconds": 60,
+      "maximum_duration_seconds": 180,
+      "width": 1920,
+      "height": 1080,
+      "host_asset_directory": "assets/marketing/host",
+      "narration": {
+        "provider": "local_kokoro",
+        "voice": "am_fenrir",
+        "speed": 0.91,
+        "profile": "warm_fenrir",
+        "generator": "marketing/video/scripts/prepare-kokoro-voice.py",
+        "requirements": "marketing/video/requirements-kokoro.txt",
+        "paid_api_allowed_without_fresh_approval": false
+      },
+      "thumbnail_width": 1280,
+      "thumbnail_height": 720,
+      "derived_shorts_target_per_week": [
+        1,
+        2
+      ],
+      "editorial_queue": {
+        "primary_entity": "catalog_theme",
+        "source": "src/main/resources/catalog/cards.json#themes",
+        "one_entity_per_episode": true,
+        "prefer_unreviewed": true,
+        "record_theme_id": true
+      }
+    },
+    "short_narration": {
+      "required": true,
+      "provider": "local_kokoro",
+      "voice": "am_fenrir",
+      "speed": 0.91,
+      "profile": "warm_fenrir",
+      "generator": "marketing/video/scripts/prepare-kokoro-voice.py",
+      "narration_integrated_lufs": -18,
+      "narration_true_peak_max_dbfs": -3,
+      "music_minimum_below_narration_db": 10,
+      "music_duck_under_speech_db": [
+        2,
+        4
+      ]
+    },
+    "calendar_rollover": {
+      "enabled": true,
+      "timezone": "Europe/Belgrade",
+      "theme_id": "calendar-cycle",
+      "monthly_card_rule": "special=true and availableMonths has exactly one item",
+      "season_card_rule": "special=true and availableMonths has more than one item",
+      "required_scenes": [
+        "previous_monthly_card",
+        "new_monthly_card",
+        "current_season_card"
+      ],
+      "show_previous_season_when_changed": true,
+      "event_key_pattern": "calendar-rollover-YYYY-MM",
+      "weekday_jobs_are_catch_up": true
+    },
+    "sunday_seasonal_pack_priority": {
+      "enabled": true,
+      "publish_only_when_catalog_and_runtime_eligibility_are_shipped": true,
+      "planned_names_are_not_shipped": [
+        "halloween",
+        "christmas",
+        "valentine"
+      ],
+      "event_key_pattern": "seasonal-pack-launch:<pack_id>:<season-key>",
+      "uses_regular_sunday_slot": true,
+      "priority_over_regular_collection_queue": true
+    },
     "minimum_primary_scene_seconds": 2.5,
     "minimum_hero_card_seconds": 4,
     "creative_candidate_count": 4,
@@ -47,6 +120,7 @@
       -27
     ],
     "music_true_peak_max_dbfs": -12,
+    "music_role": "background_only",
     "music_manual_approval_required": false,
     "music_preferred_moods": [
       "warm",
@@ -69,11 +143,44 @@
     "custom_thumbnail_required": true,
     "thumbnail_width": 1080,
     "thumbnail_height": 1920,
-    "thumbnail_max_words": 5
+    "thumbnail_max_words": 5,
+    "editorial": {
+      "objective": "entertain viewers and attract players",
+      "policy_effective_from": "2026-10-24",
+      "forbid_art_production_topics": true,
+      "require_premise_payoff_player_appeal": true,
+      "minimum_entertainment_score": 4,
+      "minimum_desire_to_play_score": 4,
+      "legacy_run_ids": [
+        "youtube-short-001",
+        "youtube-short-20260925-friday-01",
+        "youtube-short-20260926-saturday-01",
+        "youtube-full-20260927-sunday-01",
+        "youtube-full-20260927-sunday-01-fenrir",
+        "youtube-short-20260928-monday-01",
+        "youtube-short-20260930-wednesday-rollover-01",
+        "youtube-short-20261001-calendar-rollover-01",
+        "youtube-short-20261002-friday-01",
+        "youtube-short-20261003-saturday-01",
+        "youtube-full-20261004-sunday-01",
+        "youtube-short-20261005-monday-01",
+        "youtube-short-20261007-wednesday-01",
+        "youtube-full-20261011-sunday-01",
+        "youtube-short-20261012-monday-01",
+        "youtube-short-20261014-wednesday-01",
+        "youtube-short-20261016-friday-01",
+        "youtube-short-20261017-saturday-01",
+        "youtube-full-20261018-sunday-01",
+        "youtube-short-20261023-friday-01"
+      ]
+    },
+    "music_library": "marketing/config/music-library.json",
+    "music_arrangement_cooldown_published_runs": 4
   },
   "campaign_links": {
     "telegram_bot_url": "https://t.me/PurrrfolioBot",
     "source_pattern": "[a-z0-9_-]{1,64}",
-    "youtube_source_prefix": "yt_short_"
+    "youtube_source_prefix": "yt_short_",
+    "youtube_full_episode_source_prefix": "yt_full_"
   }
 }

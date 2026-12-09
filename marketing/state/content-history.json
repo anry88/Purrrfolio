@@ -65,7 +65,74 @@
       "custom_thumbnail": true,
       "remote_status": "public",
       "video_id": "zWhcyYMi5DA",
-      "uploaded_at": "2026-09-26"
+      "uploaded_at": "2026-09-26",
+      "music_track_id": "bright-song",
+      "music_arrangement_id": "bright-song"
+    },
+    {
+      "run_id": "youtube-full-20260927-sunday-01",
+      "campaign_source": "yt_full_20260927_sunday_pawcast",
+      "content_type": "full_episode",
+      "cards": [
+        "blanket-burrito",
+        "yarn-keeper",
+        "fireplace-friend"
+      ],
+      "concept_family": "hosted_pack_explainer",
+      "visual_grammar": "hosted_widescreen_news_magazine",
+      "duration_seconds": 88,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_garageband_arrangement",
+      "custom_thumbnail": true,
+      "remote_status": "unlisted",
+      "video_id": "QJwFj209N_c",
+      "superseded_by_video_id": "JwQdf3UGoHo",
+      "uploaded_at": "2026-09-27",
+      "derived_short_ideas": [
+        "three-cards-three-outcomes",
+        "duplicates-still-matter"
+      ],
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-full-20260927-sunday-01-fenrir",
+      "campaign_source": "yt_full_20260927_sunday_pawcast",
+      "content_type": "full_episode",
+      "cards": [
+        "blanket-burrito",
+        "yarn-keeper",
+        "fireplace-friend"
+      ],
+      "concept_family": "hosted_pack_explainer",
+      "visual_grammar": "hosted_widescreen_news_magazine",
+      "duration_seconds": 88,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_garageband_arrangement",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "JwQdf3UGoHo",
+      "replacement_for_video_id": "QJwFj209N_c",
+      "uploaded_at": "2026-09-27",
+      "derived_short_ideas": [
+        "three-cards-three-outcomes",
+        "duplicates-still-matter"
+      ],
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
     },
     {
       "run_id": "youtube-short-20260928-monday-01",
@@ -90,8 +157,1405 @@
       "custom_thumbnail": true,
       "remote_status": "public",
       "video_id": "hMi6XtzG68o",
-      "uploaded_at": "2026-09-28"
+      "uploaded_at": "2026-09-28",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20260930-wednesday-rollover-01",
+      "campaign_source": "yt_short_20260930_calendar_rollover",
+      "content_type": "short",
+      "event_key": "calendar-rollover-2026-09",
+      "cards": [
+        "august",
+        "season-summer",
+        "september",
+        "season-autumn"
+      ],
+      "concept_family": "calendar_rollover",
+      "visual_grammar": "paired_month_and_season_before_after",
+      "duration_seconds": 38,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_sunday_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "qt3WFd-TcvQ",
+      "uploaded_at": "2026-09-30",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261001-calendar-rollover-01",
+      "campaign_source": "yt_short_20261001_october_calendar",
+      "content_type": "short",
+      "event_key": "calendar-rollover-2026-10",
+      "cards": [
+        "september",
+        "october",
+        "season-autumn"
+      ],
+      "concept_family": "catalog_trivia",
+      "visual_grammar": "calendar_page_turn_with_season_chapter",
+      "duration_seconds": 34,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_sunday_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "WVBqnZNuQlE",
+      "uploaded_at": "2026-10-01",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261002-friday-01",
+      "campaign_source": "yt_short_20261002_three_card_outcomes",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20260927-sunday-01-fenrir",
+      "source_excerpt_id": "three-cards-three-outcomes",
+      "cards": [
+        "blanket-burrito",
+        "yarn-keeper",
+        "fireplace-friend"
+      ],
+      "concept_family": "pack_suspense",
+      "visual_grammar": "simultaneous_vertical_fan_to_rarity_tableau",
+      "duration_seconds": 30,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_friday_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "3n88Eka62s8",
+      "uploaded_at": "2026-10-02",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261003-saturday-01",
+      "campaign_source": "yt_short_20261003_food_day_night",
+      "content_type": "short",
+      "cards": [
+        "donut",
+        "moonlight-fondue"
+      ],
+      "concept_family": "card_matchup",
+      "visual_grammar": "day_night_split_to_choice",
+      "duration_seconds": 32,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_saturday_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "hUIABhZxz8M",
+      "uploaded_at": "2026-10-03",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-full-20261004-sunday-01",
+      "campaign_source": "yt_full_20261004_professions",
+      "content_type": "full_episode",
+      "review_entity_type": "theme",
+      "review_entity_id": "professions",
+      "catalog_fingerprint": "90cc56ccd6c7a9d6582c6ac30e32fc14a0183f87fd1dc663a52c5e9a466f238d",
+      "cards": [
+        "barista",
+        "gardener",
+        "doctor",
+        "baker",
+        "royal-architect",
+        "clockmaker"
+      ],
+      "concept_family": "hosted_collection_tour",
+      "visual_grammar": "editorial_town_board_and_collection_ledger",
+      "duration_seconds": 86,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_sunday_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "ldzDXu32is8",
+      "uploaded_at": "2026-10-04",
+      "derived_short_ideas": [
+        "six-rarities-one-town",
+        "clockmaker-detail"
+      ],
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261005-monday-01",
+      "campaign_source": "yt_short_20261005_clockmaker_mice",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261004-sunday-01",
+      "source_excerpt_id": "clockmaker-detail",
+      "cards": [
+        "clockmaker"
+      ],
+      "concept_family": "detail_hunt",
+      "visual_grammar": "moving_art_windows_to_full_card_reveal",
+      "duration_seconds": 30,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_clockmaker_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "gJON7Juec34",
+      "uploaded_at": "2026-10-05",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261007-wednesday-01",
+      "campaign_source": "yt_short_20261007_six_cat_jobs",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261004-sunday-01",
+      "source_excerpt_id": "six-rarities-one-town",
+      "cards": [
+        "barista",
+        "gardener",
+        "doctor",
+        "baker",
+        "royal-architect",
+        "clockmaker"
+      ],
+      "concept_family": "catalog_trivia",
+      "visual_grammar": "paired_rarity_shelves_to_town_roster",
+      "duration_seconds": 36,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_six_jobs_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "GZZNcjLqdO0",
+      "uploaded_at": "2026-10-07",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-full-20261011-sunday-01",
+      "campaign_source": "yt_full_20261011_weather_gallery",
+      "content_type": "full_episode",
+      "review_entity_type": "theme",
+      "review_entity_id": "weather",
+      "catalog_fingerprint": "7c76e38d96546aefdc9602a4964decc8a8af17ebc0bc0b2edaaa387477618831",
+      "cards": [
+        "sunny",
+        "windy",
+        "snowy",
+        "blossom",
+        "cloudy",
+        "rainy",
+        "first-snow",
+        "thunder",
+        "rainbow-chaser",
+        "storm-keeper",
+        "aurora"
+      ],
+      "concept_family": "hosted_collection_tour",
+      "visual_grammar": "watercolor_weather_diary_gallery_pages",
+      "duration_seconds": 105,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_weather_diary_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "tKp5QDU1wKE",
+      "uploaded_at": "2026-10-11",
+      "derived_short_ideas": [
+        "rainy-to-rainbow",
+        "aurora-close-look"
+      ],
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261012-monday-01",
+      "campaign_source": "yt_short_20261012_rain_or_rainbow",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261011-sunday-01",
+      "source_excerpt_id": "rainy-to-rainbow",
+      "cards": [
+        "rainy",
+        "rainbow-chaser"
+      ],
+      "concept_family": "card_matchup",
+      "visual_grammar": "weather_window_pair_to_gallery_choice",
+      "duration_seconds": 30,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_weather_diary_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "7etI5mdhFB8",
+      "uploaded_at": "2026-10-12",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261014-wednesday-01",
+      "campaign_source": "yt_short_20261014_aurora_close_look",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261011-sunday-01",
+      "source_excerpt_id": "aurora-close-look",
+      "cards": [
+        "aurora"
+      ],
+      "concept_family": "cozy_ambience",
+      "visual_grammar": "aurora_sky_cat_inspection_to_full_card",
+      "duration_seconds": 32,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_aurora_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "KQgZ7s0xr7U",
+      "uploaded_at": "2026-10-14",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261016-friday-01",
+      "campaign_source": "yt_short_20261016_dragon_costume",
+      "content_type": "short",
+      "cards": [
+        "halloween-dragon-costume"
+      ],
+      "concept_family": "catalog_trivia",
+      "visual_grammar": "halloween_postcard_to_date_window",
+      "duration_seconds": 36,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_dragon_costume_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "hzef8ZMu9Vg",
+      "uploaded_at": "2026-10-16",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261017-saturday-01",
+      "campaign_source": "yt_short_20261017_two_pumpkin_jobs",
+      "content_type": "short",
+      "cards": [
+        "pumpkin-grower",
+        "halloween-pumpkin-carver"
+      ],
+      "concept_family": "choose_your_favorite",
+      "visual_grammar": "garden_to_lantern_chapter_cards",
+      "duration_seconds": 40,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_pumpkin_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "7iEUpYRM_ng",
+      "uploaded_at": "2026-10-17",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-full-20261018-sunday-01",
+      "campaign_source": "yt_full_20261018_halloween_gallery",
+      "content_type": "full_episode",
+      "event_key": "seasonal-pack-launch:halloween:2026",
+      "review_entity_type": "theme",
+      "review_entity_id": "halloween",
+      "season_key": "2026",
+      "catalog_fingerprint": "bf2ccc3def92435467afbd189423da7d15b0a3c3306788094b38bdf4e84fa7e4",
+      "cards": [
+        "halloween-candy-sorter",
+        "halloween-paper-bats",
+        "halloween-sheet-ghost",
+        "halloween-pumpkin-carver",
+        "halloween-costume-stitcher",
+        "halloween-window-webs",
+        "halloween-witch-hat",
+        "halloween-vampire-cape",
+        "halloween-pumpkin-garland",
+        "halloween-treat-basket",
+        "halloween-bat-wings",
+        "halloween-lantern-path",
+        "halloween-mummy-wrap",
+        "halloween-cookie-decorator",
+        "halloween-scarecrow-pal",
+        "halloween-dragon-costume",
+        "halloween-shadow-theatre",
+        "halloween-haunted-cottage",
+        "halloween-masquerade-host",
+        "halloween-midnight-parade"
+      ],
+      "concept_family": "hosted_seasonal_collection_gallery",
+      "visual_grammar": "five_lantern_gallery_chapters",
+      "duration_seconds": 114,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_halloween_gallery_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "FkEAcauT28U",
+      "uploaded_at": "2026-10-18",
+      "derived_short_ideas": [
+        "marker-across-rarities",
+        "midnight-parade-close-look"
+      ],
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261023-friday-01",
+      "campaign_source": "yt_short_20261023_pumpkin_marker",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261018-sunday-01",
+      "source_excerpt_id": "marker-across-rarities",
+      "cards": [
+        "halloween-candy-sorter",
+        "halloween-dragon-costume",
+        "halloween-midnight-parade"
+      ],
+      "concept_family": "catalog_trivia",
+      "visual_grammar": "simultaneous_rarity_columns_to_shared_marker_windows",
+      "duration_seconds": 32,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "owner_approved_warm_acoustic_pumpkin_marker_edit",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "u_x0gm3-Qmw",
+      "uploaded_at": "2026-10-23",
+      "music_track_id": "legacy-garageband-acoustic",
+      "music_arrangement_id": "legacy-garageband-acoustic-07-09"
+    },
+    {
+      "run_id": "youtube-short-20261024-saturday-01",
+      "campaign_source": "yt_short_20261024_sock_thief_evidence",
+      "content_type": "short",
+      "cards": [
+        "sock-thief"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "vertical_sock_evidence_board_to_full_card",
+      "duration_seconds": 30,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_bossa",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "kL8ZwVQCLM0",
+      "uploaded_at": "2026-10-24",
+      "music_track_id": "shop-theme",
+      "music_arrangement_id": "shop-theme"
+    },
+    {
+      "run_id": "youtube-full-20261025-sunday-01",
+      "campaign_source": "yt_full_20261025_travel_weekend",
+      "content_type": "full_episode",
+      "review_entity_type": "theme",
+      "review_entity_id": "travel",
+      "catalog_fingerprint": "0f417c7f73c4a4de10e36a5f4e9e73a00241f6ebae2a38a6b6e82099717a51da",
+      "cards": [
+        "backpacker",
+        "camper",
+        "tourist",
+        "hitchhiker",
+        "sailor",
+        "train-rider",
+        "mountain-climber",
+        "desert-traveler",
+        "balloonist",
+        "polar-explorer",
+        "wanderer",
+        "worldwalker"
+      ],
+      "concept_family": "hosted_collection_adventure",
+      "visual_grammar": "three_itinerary_gallery_chapters",
+      "duration_seconds": 100,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_steel_jazz_guitar",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "meWJJ3x3rmM",
+      "uploaded_at": "2026-10-25",
+      "derived_short_ideas": [
+        "hitchhiker-anywhere-choice",
+        "weekend-to-worldwalker"
+      ],
+      "music_track_id": "one-step-at-a-time",
+      "music_arrangement_id": "one-step-at-a-time"
+    },
+    {
+      "run_id": "youtube-short-20261026-monday-01",
+      "campaign_source": "yt_short_20261026_hitchhiker_anywhere",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261025-sunday-01",
+      "source_excerpt_id": "hitchhiker-anywhere-choice",
+      "cards": [
+        "hitchhiker",
+        "sailor",
+        "mountain-climber"
+      ],
+      "concept_family": "viewer_choice",
+      "visual_grammar": "hitchhiker_sign_to_simultaneous_destination_choice",
+      "duration_seconds": 35,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_piano_marimba",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "DgnU44P02o4",
+      "uploaded_at": "2026-10-26",
+      "music_track_id": "feel-good-island",
+      "music_arrangement_id": "feel-good-island"
+    },
+    {
+      "run_id": "youtube-short-20261028-wednesday-01",
+      "campaign_source": "yt_short_20261028_camper_worldwalker",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261025-sunday-01",
+      "source_excerpt_id": "weekend-to-worldwalker",
+      "cards": [
+        "camper",
+        "worldwalker"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "campsite_detail_to_map_expansion_to_world_panorama",
+      "duration_seconds": 26,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_hopeful_piano",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "AYGq4X-enGs",
+      "uploaded_at": "2026-10-28",
+      "music_track_id": "happy-moments",
+      "music_arrangement_id": "happy-moments"
+    },
+    {
+      "run_id": "youtube-full-20261101-sunday-01",
+      "campaign_source": "yt_full_20261101_cozy_home",
+      "content_type": "full_episode",
+      "review_entity_type": "theme",
+      "review_entity_id": "cozy-home",
+      "catalog_fingerprint": "f3a9e4f11f3e6b96042ab8277b403d882b6d97e820f08af75d5f8c3643d93ad1",
+      "cards": [
+        "sleepy",
+        "sock-thief",
+        "blanket-burrito",
+        "window-kitty",
+        "yarn-keeper",
+        "fireplace-friend",
+        "pillow-fort",
+        "tiny-gardener",
+        "boxie",
+        "dreamweaver"
+      ],
+      "concept_family": "hosted_collection_comedy",
+      "visual_grammar": "three_cozy_rooms_gallery",
+      "duration_seconds": 82,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_cozy_piano_flute",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "KeV9-UcJNFc",
+      "uploaded_at": "2026-11-01",
+      "derived_short_ideas": [
+        "tiny-gardener-only-worker",
+        "boxie-or-dreamweaver"
+      ],
+      "music_track_id": "home",
+      "music_arrangement_id": "home"
+    },
+    {
+      "run_id": "youtube-short-20261101-calendar-rollover-01",
+      "campaign_source": "yt_short_20261101_november_window",
+      "content_type": "short",
+      "cards": [
+        "october",
+        "november",
+        "season-autumn"
+      ],
+      "concept_family": "seasonal_story",
+      "visual_grammar": "leaf_diver_to_window_watcher_split_choice",
+      "duration_seconds": 37,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_bossa",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "PqeDJaiI3Qw",
+      "uploaded_at": "2026-11-01",
+      "music_track_id": "shop-theme",
+      "music_arrangement_id": "shop-theme"
+    },
+    {
+      "run_id": "youtube-short-20261102-monday-01",
+      "campaign_source": "yt_short_20261102_tiny_gardener_chores",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261101-sunday-01",
+      "source_excerpt_id": "tiny-gardener-only-worker",
+      "cards": [
+        "sleepy",
+        "boxie",
+        "tiny-gardener"
+      ],
+      "concept_family": "character_story",
+      "visual_grammar": "staff_meeting_to_gardener_hero",
+      "duration_seconds": 25,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_steel_jazz_guitar",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "8VGkLo1V9uE",
+      "uploaded_at": "2026-11-03",
+      "music_track_id": "one-step-at-a-time",
+      "music_arrangement_id": "one-step-at-a-time"
+    },
+    {
+      "run_id": "youtube-short-20261104-wednesday-01",
+      "campaign_source": "yt_short_20261104_box_or_dream",
+      "content_type": "short",
+      "source_episode_run_id": "youtube-full-20261101-sunday-01",
+      "source_excerpt_id": "boxie-or-dreamweaver",
+      "cards": [
+        "boxie",
+        "dreamweaver"
+      ],
+      "concept_family": "viewer_choice",
+      "visual_grammar": "simultaneous_box_vs_dream_to_choice_hold",
+      "duration_seconds": 30,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_comic_piano_marimba",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "ULhIulK0BNk",
+      "uploaded_at": "2026-11-04",
+      "music_track_id": "feel-good-island",
+      "music_arrangement_id": "feel-good-island"
+    },
+    {
+      "run_id": "youtube-short-20261109-monday-01",
+      "campaign_source": "yt_short_20261109_cookie_inspector",
+      "content_type": "short",
+      "cards": [
+        "cookie"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "cookie_evidence_closeup_to_full_card_confession",
+      "duration_seconds": 27,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_bright_melody",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "lqVOsVKYSmc",
+      "uploaded_at": "2026-11-09",
+      "music_track_id": "bright-song",
+      "music_arrangement_id": "bright-song"
+    },
+    {
+      "run_id": "youtube-short-20261113-friday-01",
+      "campaign_source": "yt_short_20261113_treasure_clue",
+      "content_type": "short",
+      "cards": [
+        "treasure-hunter"
+      ],
+      "concept_family": "detail_hunt",
+      "visual_grammar": "expedition_closeup_to_open_chest_to_small_cat_clue",
+      "duration_seconds": 27,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_cheerful_town_piano_harp",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "LDntB_ZZEpw",
+      "uploaded_at": "2026-11-14",
+      "music_track_id": "loop-town",
+      "music_arrangement_id": "loop-town"
+    },
+    {
+      "run_id": "youtube-short-20261120-friday-01",
+      "campaign_source": "yt_short_20261120_worm_neighbor",
+      "content_type": "short",
+      "cards": [
+        "worm-friend"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "magnifying_glass_search_to_under_paws_worm_reveal",
+      "duration_seconds": 27,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_bossa",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "9DLXnpKJkRQ",
+      "uploaded_at": "2026-11-20",
+      "music_track_id": "shop-theme",
+      "music_arrangement_id": "shop-theme"
+    },
+    {
+      "run_id": "youtube-short-20261121-saturday-01",
+      "campaign_source": "yt_short_20261121_octopus_puzzle",
+      "content_type": "short",
+      "cards": [
+        "octopus-puzzle"
+      ],
+      "concept_family": "character_story",
+      "visual_grammar": "puzzle_question_to_octopus_piece_to_full_card",
+      "duration_seconds": 32,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_steel_jazz_guitar",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "video_id": "A_-16AUtLnE",
+      "uploaded_at": "2026-11-21",
+      "music_track_id": "one-step-at-a-time",
+      "music_arrangement_id": "one-step-at-a-time"
+    },
+    {
+      "run_id": "youtube-full-20261122-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "food",
+      "catalog_fingerprint": "0b4726e9f25797a4ba5c279171536d6f104c6b32ef1ec33d8b7006a2c986bf7e",
+      "video_id": "QBLKxv4R2pU",
+      "campaign_source": "yt_full_20261122_food_dinner_for_four",
+      "title": "Dinner for Four With 20 Cat Cards | Sunday Pawcast",
+      "youtube_url": "https://www.youtube.com/watch?v=QBLKxv4R2pU",
+      "content_type": "full_episode",
+      "cards": [
+        "pancake",
+        "muffin",
+        "cookie",
+        "milk-lover",
+        "hot-cocoa",
+        "donut",
+        "strawberry",
+        "apple-pie",
+        "ramen",
+        "sushi",
+        "bubble-tea",
+        "cheese-board",
+        "afternoon-tea",
+        "matcha-parfait",
+        "candy-maker",
+        "moonlight-fondue",
+        "midnight-ramen",
+        "royal-feast",
+        "ambrosia",
+        "golden-honey"
+      ],
+      "concept_family": "cat_dinner_party",
+      "visual_grammar": "four_place_settings_by_course",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "Purrcy has four chairs, but the Food & Drinks cats show up for breakfast, lunch, and a midnight feast.",
+        "payoff": "The cats take every chair, but one guest saves Purrcy a spoonful of Golden Honey.",
+        "player_appeal": "Viewers pick which guest gets the last chair, then can collect their favorite Food & Drinks cats in Telegram."
+      },
+      "duration_seconds": 84,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_piano_marimba",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-22",
+      "published_at": "2026-11-22T16:11:37.098964Z",
+      "video_sha256": "ca90e51de4b2819575d3c0ceb08fbc2bf7d4fbb781d7a85b64bf3b98493f9467",
+      "derived_short_ideas": [
+        "one-chair-two-desserts",
+        "a-midnight-visitor"
+      ],
+      "music_track_id": "feel-good-island",
+      "music_arrangement_id": "feel-good-island"
+    },
+    {
+      "run_id": "youtube-short-20261123-monday-01",
+      "video_id": "ud1QmxQA-XA",
+      "campaign_source": "yt_short_20261123_midnight_snack",
+      "title": "I Asked for a Midnight Snack | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=ud1QmxQA-XA",
+      "content_type": "short",
+      "theme_id": "food",
+      "cards": [
+        "midnight-ramen",
+        "golden-honey"
+      ],
+      "concept_family": "card_matchup",
+      "visual_grammar": "midnight_menu_to_royal_dessert_then_two_place_settings",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "A small midnight snack turns into an oversized bowl when Midnight Ramen arrives.",
+        "payoff": "Golden Honey arrives in a crown. Apparently dessert has a dress code.",
+        "player_appeal": "The personality contrast gives viewers a favorite Food & Drinks cat to collect in the Telegram game."
+      },
+      "duration_seconds": 23.4,
+      "source_episode_run_id": "youtube-full-20261122-sunday-01",
+      "source_excerpt_id": "a-midnight-visitor",
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_cozy_piano_flute_strings",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-23T20:42:29.353540Z",
+      "published_at": "2026-11-23T20:43:19.872592Z",
+      "video_sha256": "00d14e14a0b8d1682d44941124df170adfbb6c8f4e2fc4b6458f6de99befb24f",
+      "music_track_id": "home",
+      "music_arrangement_id": "home"
+    },
+    {
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "video_id": "3HYKP-7Wtps",
+      "campaign_source": "yt_short_20261125_one_chair_two_desserts",
+      "title": "One Chair, Two Desserts | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=3HYKP-7Wtps",
+      "content_type": "short",
+      "theme_id": "food",
+      "cards": [
+        "apple-pie",
+        "donut"
+      ],
+      "concept_family": "character_story",
+      "visual_grammar": "overhead_place_setting_to_costume_pullback_and_dinner_reservation",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "Two cats show up for the last seat at dinner. Apple Pie carries dessert, while Donut wears it.",
+        "payoff": "Donut gets the chair, and the pie gets its own place at the table.",
+        "player_appeal": "Viewers can pick a favorite from two cats with very different ideas about dessert and collect it in Telegram."
+      },
+      "duration_seconds": 25,
+      "source_episode_run_id": "youtube-full-20261122-sunday-01",
+      "source_excerpt_id": "one-chair-two-desserts",
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_bright_instrumental",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-26T07:26:12.680769Z",
+      "published_at": "2026-11-26T07:26:43.430722Z",
+      "video_sha256": "0768a7ed66e1447eb528ff5958aec276112a952df390e2d8384175c9cf702772",
+      "music_track_id": "bright-song",
+      "music_arrangement_id": "bright-song"
+    },
+    {
+      "run_id": "youtube-short-20261127-friday-01",
+      "video_id": "o1rJfS0YKqc",
+      "campaign_source": "yt_short_20261127_snow_day_duo",
+      "title": "Two Kinds of Snow Day | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=o1rJfS0YKqc",
+      "content_type": "short",
+      "theme_ids": [
+        "weather",
+        "sports"
+      ],
+      "cards": [
+        "snowy",
+        "ice-skater"
+      ],
+      "concept_family": "viewer_choice",
+      "visual_grammar": "diagonal_winter_portraits_to_paired_snow_day_cards",
+      "editorial": {
+        "topic": "viewer_choice",
+        "premise": "Snowy dives into the drifts and Ice Skater turns the town rink into a stage.",
+        "payoff": "A simple snow day somehow gets a dress code. Viewers get to pick which cat they would take along.",
+        "player_appeal": "Pick a favorite winter personality to collect in the Telegram game."
+      },
+      "duration_seconds": 27,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_hopeful_piano",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-28T09:26:09.225596Z",
+      "published_at": "2026-11-28T09:27:02.677676Z",
+      "video_sha256": "31331ccbdfea3203022d0ce76ece80a4effe3619775a06f40fa0bdf3b7497bcf",
+      "music_track_id": "happy-moments",
+      "music_arrangement_id": "happy-moments"
+    },
+    {
+      "run_id": "youtube-full-20261129-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "transport",
+      "catalog_fingerprint": "636551b1d5a7b19908868e6c7e8f62c7bbc59d99118a597d407221a9b22317eb",
+      "video_id": "rq3In_oWA4o",
+      "campaign_source": "yt_full_20261129_transport_two_blocks",
+      "published_at": "2026-11-30T03:33:32.982100Z",
+      "title": "A Starship for a Two-Block Trip? | Sunday Pawcast",
+      "youtube_url": "https://www.youtube.com/watch?v=rq3In_oWA4o",
+      "content_type": "full_episode",
+      "cards": [
+        "city-bus",
+        "red-tram",
+        "taxi-cab",
+        "cargo-bike",
+        "harbor-tug",
+        "river-ferry",
+        "ocean-liner",
+        "alpine-cable-car",
+        "seaplane",
+        "rescue-helicopter",
+        "desert-convoy",
+        "night-express",
+        "sky-cruiser",
+        "starship-ark"
+      ],
+      "concept_family": "cat_bakery_errand",
+      "visual_grammar": "transport_gallery_route_timetable",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "The bakery is two blocks away and Purrcy asks the Transport cats how he should get there. Someone puts a starship on the timetable.",
+        "payoff": "After considering a trip off the planet, Purrcy picks Cargo Bike because it has room for an extra pastry.",
+        "player_appeal": "Viewers can pick a favorite ride from fourteen illustrated cats and collect it in the Telegram game."
+      },
+      "duration_seconds": 88,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_curious_piano_bass_harp",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-30T03:33:03.014300Z",
+      "video_sha256": "a81e1c03efb2f95ce5f138ba7a3b64cb4afa611170d49b3080e40e6b6b4cdbfd",
+      "derived_short_ideas": [
+        "bakery-by-starship",
+        "ticket-for-one"
+      ],
+      "music_track_id": "loop-town",
+      "music_arrangement_id": "loop-town"
+    },
+    {
+      "run_id": "youtube-short-20261130-monday-01",
+      "video_id": "wnoNd2yyMzE",
+      "campaign_source": "yt_short_20261130_bakery_by_starship",
+      "title": "A Starship for a Croissant? | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=wnoNd2yyMzE",
+      "content_type": "short",
+      "theme_id": "transport",
+      "cards": [
+        "starship-ark",
+        "cargo-bike"
+      ],
+      "concept_family": "character_story",
+      "visual_grammar": "bakery_route_slip_with_pilot_query_and_courier_receipt",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "Purrcy asks for a ride to a bakery two blocks away, and Starship Ark wants to know which planet.",
+        "payoff": "Cargo Bike gets the job because the basket has room for two croissants, including one for the driver.",
+        "player_appeal": "Two cats turn the same errand into different adventures, so viewers have a favorite Transport card to collect in Telegram."
+      },
+      "duration_seconds": 25,
+      "source_episode_run_id": "youtube-full-20261129-sunday-01",
+      "source_excerpt_id": "bakery-by-starship",
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_steel_and_jazz_guitar",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-30T19:09:16.022062Z",
+      "published_at": "2026-11-30T19:10:13Z",
+      "video_sha256": "3e83cdfaa6b1e00da56d5a0f1c68818bca92713ff46a59296b589833e7ca1ca5",
+      "music_track_id": "one-step-at-a-time",
+      "music_arrangement_id": "one-step-at-a-time"
+    },
+    {
+      "run_id": "youtube-short-20261128-saturday-01",
+      "video_id": "REYTXbzlerU",
+      "campaign_source": "yt_short_20261128_astronaut_wave",
+      "title": "A Very Serious Spacewalk | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=REYTXbzlerU",
+      "content_type": "short",
+      "theme_id": "space",
+      "cards": [
+        "astronaut"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "orbital_mission_checklist_to_full_card",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "Mission Control monitors a serious-looking spacewalk with a cat on the handrail and Earth below.",
+        "payoff": "The cat spots the viewer and waves. The final item on the checklist is Wave to Earth.",
+        "player_appeal": "The friendly little space tourist gives collectors a favorite Epic Space cat to look for in Telegram."
+      },
+      "duration_seconds": 25.5,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_bossa_nova",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-11-28T21:47:50.358288Z",
+      "published_at": "2026-12-02T09:02:27Z",
+      "video_sha256": "606e5c0fe13135bd817a126c4a222299487574f82871bf214416e9a620861a18",
+      "music_track_id": "shop-theme",
+      "music_arrangement_id": "shop-theme"
+    },
+    {
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "video_id": "BqvDE-EP5Kc",
+      "campaign_source": "yt_short_20261201_one_bare_branch",
+      "title": "The Cat Who Found One Bare Branch | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=BqvDE-EP5Kc",
+      "content_type": "short",
+      "theme_id": "calendar-cycle",
+      "cards": [
+        "november",
+        "december",
+        "season-autumn",
+        "season-winter"
+      ],
+      "concept_family": "seasonal_card_story",
+      "visual_grammar": "inside_outside_calendar_picture_sweeps",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "A November cat has the perfect snow-watching spot and a warm mug. December spots a bare tree branch and treats it like an emergency.",
+        "payoff": "After Autumn sends the last leaves flying outside, Winter tops the ornament with a whole town in a snow globe.",
+        "player_appeal": "Pick which of the two eligible cats you would collect first, the tree decorator available in December or the snow-globe cat available through February."
+      },
+      "duration_seconds": 32,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_playful_piano_marimba",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-02T09:11:49.490173Z",
+      "published_at": "2026-12-02T09:11:31Z",
+      "video_sha256": "b5281bd5ec7e36818d4983e2aee099c31fdc8b622b5b8c6f57515823cd1baa0f",
+      "music_track_id": "feel-good-island",
+      "music_arrangement_id": "feel-good-island"
+    },
+    {
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "video_id": "cydO7rpBzKs",
+      "campaign_source": "yt_short_20261202_ticket_under_the_moon",
+      "title": "One Ticket Under the Moon | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=cydO7rpBzKs",
+      "content_type": "short",
+      "theme_id": "transport",
+      "cards": [
+        "night-express",
+        "ocean-liner"
+      ],
+      "concept_family": "card_matchup",
+      "visual_grammar": "moonlit_ticket_with_alternating_portraits_and_paired_boarding_choice",
+      "editorial": {
+        "topic": "viewer_choice",
+        "premise": "Purrcy has one ticket for a moonlit ride. The Night Express conductor has dressed for the trip, and the Ocean Liner captain turns on the lights.",
+        "payoff": "Both crews booked the very same moon. The viewer decides which illustrated Epic cat gets the ticket.",
+        "player_appeal": "Choose a favorite from two Epic Transport cats and look for their cards in the Telegram collectible card game."
+      },
+      "duration_seconds": 24,
+      "source_episode_run_id": "youtube-full-20261129-sunday-01",
+      "source_excerpt_id": "ticket-for-one",
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_warm_piano_flute_and_strings",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-03T08:37:15.713325Z",
+      "published_at": "2026-12-03T08:37:49Z",
+      "video_sha256": "d3e2e32179c551015f903afe343c2e276ecf845bd3916851aa0e7e9843c4f4a4",
+      "music_track_id": "home",
+      "music_arrangement_id": "home"
+    },
+    {
+      "run_id": "youtube-short-20261204-friday-01",
+      "video_id": "1rJfj4Akp7o",
+      "campaign_source": "yt_short_20261204_boxie_nameplate",
+      "title": "I Bought a Cat Bed. He Took the Box. | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=1rJfj4Akp7o",
+      "content_type": "short",
+      "theme_id": "cozy-home",
+      "cards": [
+        "boxie"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "box_front_detail_then_held_card_portrait",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "A cat gets a new bed and immediately moves into its shipping box.",
+        "payoff": "The little cat portrait on the cardboard becomes the nameplate for Boxie’s new home.",
+        "player_appeal": "The illustrated Legendary Boxie is a Cozy Home collectible for anyone whose cat prefers the packaging."
+      },
+      "duration_seconds": 22,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_bright_melody",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-05T09:30:33.335699Z",
+      "published_at": "2026-12-05T09:30:58Z",
+      "video_sha256": "75114f13a045c28467095c4f4824fe8159933dde3e0c03c0cf9ab976051d2298",
+      "music_track_id": "bright-song",
+      "music_arrangement_id": "bright-song"
+    },
+    {
+      "run_id": "youtube-short-20261205-saturday-01",
+      "video_id": "fWcKXgpZah4",
+      "campaign_source": "yt_short_20261205_clockmaker_clues",
+      "title": "The Cat Who Fixes Time | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=fWcKXgpZah4",
+      "content_type": "short",
+      "theme_id": "professions",
+      "cards": [
+        "clockmaker"
+      ],
+      "concept_family": "detail_hunt",
+      "visual_grammar": "stacked_clue_windows_to_full_card",
+      "editorial": {
+        "topic": "viewer_choice",
+        "premise": "Viewers guess the cat’s job from the gears and the magnifying lens.",
+        "payoff": "The full illustration reveals the clock and the Mythic Clockmaker card.",
+        "player_appeal": "Find a tiny workshop scene worth inspecting and add Clockmaker to a Professions collection in Telegram."
+      },
+      "duration_seconds": 23,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_steel_and_jazz_guitar",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-05T15:46:29.808396Z",
+      "published_at": "2026-12-05T15:46:51Z",
+      "video_sha256": "b69e0e19f1735884469ce6ca768629aa6aacbc7222fe1ea9787e842a40855dae",
+      "music_track_id": "one-step-at-a-time",
+      "music_arrangement_id": "one-step-at-a-time"
     }
   ],
-  "pending_runs": []
+  "pending_runs": [],
+  "event_publications": [
+    {
+      "event_key": "calendar-rollover-2026-09",
+      "run_id": "youtube-short-20260930-wednesday-rollover-01",
+      "video_id": "qt3WFd-TcvQ",
+      "published_at": "2026-09-30"
+    },
+    {
+      "event_key": "calendar-rollover-2026-10",
+      "run_id": "youtube-short-20261001-calendar-rollover-01",
+      "video_id": "WVBqnZNuQlE",
+      "published_at": "2026-10-01"
+    },
+    {
+      "event_key": "seasonal-pack-launch:halloween:2026",
+      "run_id": "youtube-full-20261018-sunday-01",
+      "video_id": "FkEAcauT28U",
+      "review_entity_type": "theme",
+      "review_entity_id": "halloween",
+      "season_key": "2026",
+      "catalog_fingerprint": "bf2ccc3def92435467afbd189423da7d15b0a3c3306788094b38bdf4e84fa7e4",
+      "published_at": "2026-10-18"
+    },
+    {
+      "event_key": "calendar-rollover-2026-11",
+      "run_id": "youtube-short-20261101-calendar-rollover-01",
+      "video_id": "PqeDJaiI3Qw",
+      "published_at": "2026-11-01"
+    },
+    {
+      "event_key": "calendar-rollover-2026-12",
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "video_id": "BqvDE-EP5Kc",
+      "published_at": "2026-12-02"
+    }
+  ],
+  "long_form_reviews": [
+    {
+      "run_id": "youtube-full-20261004-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "professions",
+      "catalog_fingerprint": "90cc56ccd6c7a9d6582c6ac30e32fc14a0183f87fd1dc663a52c5e9a466f238d",
+      "video_id": "ldzDXu32is8",
+      "campaign_source": "yt_full_20261004_professions",
+      "published_at": "2026-10-04"
+    },
+    {
+      "run_id": "youtube-full-20261011-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "weather",
+      "catalog_fingerprint": "7c76e38d96546aefdc9602a4964decc8a8af17ebc0bc0b2edaaa387477618831",
+      "video_id": "tKp5QDU1wKE",
+      "campaign_source": "yt_full_20261011_weather_gallery",
+      "published_at": "2026-10-11"
+    },
+    {
+      "run_id": "youtube-full-20261018-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "halloween",
+      "season_key": "2026",
+      "catalog_fingerprint": "bf2ccc3def92435467afbd189423da7d15b0a3c3306788094b38bdf4e84fa7e4",
+      "event_key": "seasonal-pack-launch:halloween:2026",
+      "video_id": "FkEAcauT28U",
+      "campaign_source": "yt_full_20261018_halloween_gallery",
+      "published_at": "2026-10-18"
+    },
+    {
+      "run_id": "youtube-full-20261025-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "travel",
+      "catalog_fingerprint": "0f417c7f73c4a4de10e36a5f4e9e73a00241f6ebae2a38a6b6e82099717a51da",
+      "video_id": "meWJJ3x3rmM",
+      "campaign_source": "yt_full_20261025_travel_weekend",
+      "published_at": "2026-10-25"
+    },
+    {
+      "run_id": "youtube-full-20261101-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "cozy-home",
+      "catalog_fingerprint": "f3a9e4f11f3e6b96042ab8277b403d882b6d97e820f08af75d5f8c3643d93ad1",
+      "video_id": "KeV9-UcJNFc",
+      "campaign_source": "yt_full_20261101_cozy_home",
+      "published_at": "2026-11-01"
+    },
+    {
+      "run_id": "youtube-full-20261122-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "food",
+      "catalog_fingerprint": "0b4726e9f25797a4ba5c279171536d6f104c6b32ef1ec33d8b7006a2c986bf7e",
+      "video_id": "QBLKxv4R2pU",
+      "campaign_source": "yt_full_20261122_food_dinner_for_four",
+      "published_at": "2026-11-22"
+    },
+    {
+      "run_id": "youtube-full-20261129-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "transport",
+      "catalog_fingerprint": "636551b1d5a7b19908868e6c7e8f62c7bbc59d99118a597d407221a9b22317eb",
+      "video_id": "rq3In_oWA4o",
+      "campaign_source": "yt_full_20261129_transport_two_blocks",
+      "published_at": "2026-11-30T03:33:32.982100Z"
+    }
+  ],
+  "editorial_feedback": [
+    {
+      "date": "2026-10-24",
+      "rejected_run_id": "youtube-short-20261023-friday-01",
+      "rejected_source_excerpt_id": "marker-across-rarities",
+      "reason": "Art-production consistency is not entertaining player-acquisition content. Do not reuse this topic or reinterpret prompt rules as trivia."
+    }
+  ]
 }

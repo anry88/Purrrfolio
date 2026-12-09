@@ -33,6 +33,30 @@ class TelegramKeyboardDeliveryTest {
     private val reply = TelegramReplyMarkup(keyboard = listOf(listOf(TelegramKeyboardButton("🎁 Pack"))), resizeKeyboard = true)
     private val inline = TelegramReplyMarkup(inlineKeyboard = listOf(listOf(TelegramInlineButton("🎁 Pack", "menu:pack"))))
 
+    @Test
+    fun `expired callback acknowledgement allows the action to continue`() {
+        server.expect(requestTo("https://api.telegram.org/bottest/answerCallbackQuery"))
+            .andExpect(content().json("""{"callback_query_id":"expired"}"""))
+            .andRespond(
+                withStatus(HttpStatus.BAD_REQUEST)
+                    .body("""{"ok":false,"error_code":400,"description":"Bad Request: query is too old and response timeout expired or query ID is invalid"}"""),
+            )
+
+        client.answerCallbackQuery("expired")
+
+        server.verify()
+    }
+
+    @Test
+    fun `callback acknowledgement rate limit remains retryable`() {
+        server.expect(requestTo("https://api.telegram.org/bottest/answerCallbackQuery"))
+            .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
+
+        assertThrows<HttpClientErrorException.TooManyRequests> { client.answerCallbackQuery("limited") }
+
+        server.verify()
+    }
+
     @ParameterizedTest
     @CsvSource("private,123", "group,-123", "supergroup,-100123")
     fun `reply keyboard is preserved only in private chat`(type: String, chatId: Long) {

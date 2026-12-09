@@ -17,6 +17,24 @@ class CardShareLinkServiceTest {
     )
 
     @Test
+    fun `html caption escapes text and keeps the named referral link`() {
+        val card = CardDefinition(
+            id = "sleepy",
+            nameEn = "Sleepy & Co <3",
+            nameRu = "Соня",
+            themeId = "cozy-home",
+            rarity = CardRarity.COMMON,
+            imagePath = "/assets/cards/sleepy.png",
+        )
+
+        val html = service.sharedCaptionHtml(card, ownerUserId = 42, locale = GameLocale.EN)
+
+        assertThat(html).contains("Sleepy &amp; Co &lt;3")
+        assertThat(html).contains("<a href=\"https://t.me/PurrrfolioBot?start=ref_42\">")
+        assertThat(html).doesNotContain("<3")
+    }
+
+    @Test
     fun `inline share hides referral URL under localized caption text`() {
         val card = CardDefinition(
             id = "sleepy",

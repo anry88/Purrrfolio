@@ -91,13 +91,21 @@ def main() -> int:
             raise SystemExit(f"Uploaded video {field} does not match the manifest.")
     if set(snippet.get("tags", [])) != set(expected_snippet.get("tags", [])):
         raise SystemExit("Uploaded video tags do not match the manifest.")
-    if "https://t.me/" in snippet.get("description", ""):
-        raise SystemExit("Uploaded Shorts description still contains an external Telegram URL.")
+    description = snippet.get("description", "")
+    description_policy = manifest.get("description_policy", "legacy_pilot")
+    content_type = manifest.get("creative", {}).get("content_type", "short")
+    if description_policy == "organic_handle_only":
+        if content_type != "short" or "https://t.me/" in description:
+            raise SystemExit("Uploaded Shorts description contains an external Telegram URL.")
+    elif description_policy == "full_episode_tracked_link":
+        campaign_url = manifest.get("campaign", {}).get("url", "")
+        if content_type != "full_episode" or not campaign_url or campaign_url not in description:
+            raise SystemExit("Uploaded full episode is missing its tracked Telegram URL.")
     if manifest_path.parent.name not in LEGACY_RUN_IDS:
         if receipt.get("thumbnail_uploaded") is not True:
             raise SystemExit("Upload receipt does not confirm a custom thumbnail.")
         if content_details.get("hasCustomThumbnail") is not True:
-            raise SystemExit("YouTube does not report a custom thumbnail for this Short.")
+            raise SystemExit("YouTube does not report the required custom thumbnail.")
 
     captions = caption_response.get("items", [])
     languages = {

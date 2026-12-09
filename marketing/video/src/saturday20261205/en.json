@@ -1,0 +1,51 @@
+[
+  {
+    "text": "Can you guess this cat's job?",
+    "startMs": 325,
+    "endMs": 2062,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Look at those tiny gears.",
+    "startMs": 2062,
+    "endMs": 3775,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "And that's a magnifying lens over one eye.",
+    "startMs": 3775,
+    "endMs": 6825,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Look at what he's fixing.",
+    "startMs": 7775,
+    "endMs": 9150,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "It's a clock, of course.",
+    "startMs": 9150,
+    "endMs": 10900,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Meet Clockmaker, a Mythic card from the Professions collection.",
+    "startMs": 10900,
+    "endMs": 14700,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Find @PurrrfolioBot in Telegram.",
+    "startMs": 14700,
+    "endMs": 17625,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

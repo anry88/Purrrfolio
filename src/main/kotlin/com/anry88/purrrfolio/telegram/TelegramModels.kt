@@ -113,6 +113,9 @@ data class TelegramInlineButton(
     val url: String? = null,
     @JsonProperty("switch_inline_query")
     val switchInlineQuery: String? = null,
+    /** Opens a Mini App from a group message without a BotFather short name. */
+    @JsonProperty("web_app")
+    val webApp: Map<String, String>? = null,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -134,6 +137,31 @@ data class TelegramInlineQueryResultCachedPhoto(
     val id: String,
     @JsonProperty("photo_file_id")
     val photoFileId: String,
+    val title: String? = null,
+    val description: String? = null,
+    val caption: String,
+    @JsonProperty("parse_mode")
+    val parseMode: String = "HTML",
+    @JsonProperty("reply_markup")
+    val replyMarkup: TelegramReplyMarkup? = null,
+) : TelegramInlineQueryResult
+
+/**
+ * Photo result by URL, used when the bot has not cached a `file_id` yet. Telegram
+ * fetches the HTTPS image itself, so sharing does not depend on a previous send.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class TelegramInlineQueryResultPhoto(
+    val type: String = "photo",
+    val id: String,
+    @JsonProperty("photo_url")
+    val photoUrl: String,
+    @JsonProperty("thumb_url")
+    val thumbUrl: String,
+    @JsonProperty("photo_width")
+    val photoWidth: Int = 1024,
+    @JsonProperty("photo_height")
+    val photoHeight: Int = 1536,
     val title: String? = null,
     val description: String? = null,
     val caption: String,

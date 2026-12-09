@@ -15,6 +15,13 @@ purrrfolio:
     polling-enabled: true
     admin-tg-id: 0
     payment-payload-secret: replace-me
+  miniapp:
+    # Telegram only opens Mini Apps over HTTPS. For a real client, expose this
+    # service with a tunnel and set public-base-url to that https origin.
+    enabled: true
+    dev-telegram-id: 0
+    max-auth-age-seconds: 86400
+    page-size: 24
   marketing:
     admin-token: replace-me-with-a-long-random-secret
     tiktok:

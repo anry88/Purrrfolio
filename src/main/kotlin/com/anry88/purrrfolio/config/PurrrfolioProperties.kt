@@ -10,7 +10,27 @@ data class PurrrfolioProperties(
     val economy: EconomyProperties = EconomyProperties(),
     val marketing: MarketingProperties = MarketingProperties(),
     val notifications: NotificationProperties = NotificationProperties(),
+    val miniapp: MiniAppProperties = MiniAppProperties(),
 )
+
+data class MiniAppProperties(
+    /** Master switch for the /app client and /api/miniapp surface. */
+    val enabled: Boolean = true,
+    /**
+     * Local-only escape hatch: when non-zero, requests without valid initData are
+     * authenticated as this Telegram user id. Keep 0 in production.
+     */
+    val devTelegramId: Long = 0,
+    /** Reject initData older than this (Telegram recommends freshness checks). */
+    val maxAuthAgeSeconds: Long = 86_400,
+    /** Page size for Mini App lists; the marketplace keeps the bot's 5-per-page rule. */
+    val pageSize: Int = 24,
+) {
+    init {
+        require(maxAuthAgeSeconds in 60..604_800)
+        require(pageSize in 5..100)
+    }
+}
 
 data class NotificationProperties(
     val enabled: Boolean = true,

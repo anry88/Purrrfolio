@@ -12,23 +12,40 @@
   "slots": [
     {
       "day": "monday",
-      "time": "20:00"
+      "time": "20:00",
+      "content_type": "short",
+      "may_derive_from_sunday": true
     },
     {
       "day": "wednesday",
-      "time": "21:00"
+      "time": "21:00",
+      "content_type": "short",
+      "may_derive_from_sunday": true
     },
     {
       "day": "friday",
-      "time": "22:00"
+      "time": "22:00",
+      "content_type": "short",
+      "may_derive_from_sunday": true
     },
     {
       "day": "saturday",
-      "time": "16:00"
+      "time": "16:00",
+      "content_type": "short",
+      "may_derive_from_sunday": true
     },
     {
       "day": "sunday",
-      "time": "17:00"
+      "time": "17:00",
+      "content_type": "full_episode",
+      "editorial_series": "one_collection_per_episode",
+      "duration_seconds": [60, 180]
+    },
+    {
+      "day": "first_day_of_month",
+      "time": "18:00",
+      "content_type": "calendar_rollover_short",
+      "publish_only_when_due": true
     }
   ],
   "analytics_review_interval_days": 28,

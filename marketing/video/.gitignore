@@ -3,6 +3,9 @@ dist
 .DS_Store
 .env
 public/cards/
+public/host/
+public/purrcy-rig/
+public/purrcy-performances/
 
 # Ignore the output video from Git but not videos you import into src/.
 out

@@ -6,12 +6,52 @@ Each Short must feel like a new idea, not a reskin of the previous upload. The
 creative concept determines the duration and scene rhythm; the pipeline must
 never force every story into a 15-second five-scene template.
 
+## Audience and editorial gate (owner feedback, 2026-10-24)
+
+Make a stranger smile, become curious about a cat, and want to collect it in
+Telegram. Every Short needs a situation, a turn, and a payoff or a meaningful
+viewer choice. Hook the viewer in the first two seconds. A factual statement
+about the catalog alone is not a story. Sunday collection reviews need the
+same character-led approach: amusing situations and favorites, not a checklist.
+
+Engineering documents and art prompts verify facts and preserve production
+quality; they are never the source of entertainment topics. Reject concepts
+about prompt wording, model instructions, marker identity across rarities,
+frame geometry, foil placement, style references, asset mirroring, or QA.
+The October 23 "same pumpkin marker" Short is the negative example, not a
+template. Do not turn a production constraint into a hook, quiz, or Sunday excerpt.
+
+Before scoring, reject any concept that cannot answer both: "What is funny,
+surprising, relatable, or worth choosing here?" and "Why would someone want
+this cat in their collection?" Record `creative.editorial` with `topic`,
+`premise`, `payoff`, and `player_appeal`. Allowed topics are `cat_comedy`,
+`character_story`, `viewer_choice`, `collection_adventure`, `player_moment`,
+and `seasonal_story`. An explainer must start with a relatable player problem
+and resolve it through a shipped action. Fictional cat dialogue is fine; do
+not imply the illustrated characters move or act inside the command-only game.
+
+Examples to develop against real card art:
+
+- Sock Thief has an impressive collection, but none of it is cards: a sock
+  heist with a final stolen sock reveal.
+- The baker was left alone with the pastries for five minutes: setup,
+  suspiciously innocent face, and an art-supported punchline.
+- Pick your Halloween party companion: the candy organizer or the dragon
+  costume enthusiast; give each a funny personality before asking the viewer.
+- The duplicate you did not want becomes the trade somebody else needed:
+  a small player victory backed by the actual trading rules.
+
+These are starting points, not a fixed weekly script. Never invent details
+absent from the chosen art or invent game mechanics to make a joke work.
+
 ## Concept selection
 
-Before writing code, generate four genuinely different candidates and score
-each from 1–5 for hook strength, novelty versus content history, product truth,
-visual fit, and readable pacing. Save the candidates and score in the run
-README, then produce the highest-scoring viable idea.
+Before writing code, generate four genuinely different audience-facing candidates.
+First apply the editorial gate, then score each from 1–5 for entertainment,
+desire to play/collect, hook strength, novelty, visual fit, and readable pacing.
+Product truth is a mandatory pass/fail check, not points that can compensate
+for a dull premise. Entertainment and desire to play must each score at least
+4/5. Save the candidates, rejected reasons, and score in the run README.
 
 Choose from these families and add new families when the catalog supports them:
 
@@ -26,7 +66,7 @@ Choose from these families and add new families when the catalog supports them:
 | `choose_your_favorite` | Contrasting personalities, one clear question | 20–35 s |
 | `cozy_ambience` | Calm world-building around one collection | 25–45 s |
 | `feature_explainer` | Crafting, trading, gallery, or sharing walkthrough | 30–55 s |
-| `catalog_trivia` | A truthful fact, pattern, or themed mini-quiz | 20–40 s |
+| `catalog_trivia` | A playful character/world quiz with a satisfying answer; no art-production trivia | 20–40 s |
 
 Do not repeat the previous concept family or visual grammar. Do not use a
 sequential three-card reveal if it appeared in any of the previous four runs.
@@ -45,6 +85,14 @@ Vary card count: one hero card is often stronger than three equal reveals.
   on the first viewing, lengthen the scene or remove copy.
 
 ## Music direction
+
+Use [MUSIC_LIBRARY.md](MUSIC_LIBRARY.md) and the track catalog in
+`config/music-library.json`. Choose for the story's mood, then apply rotation
+across Shorts, Sunday episodes, and rollover videos together. Do not repeat
+the same track or underlying arrangement within the last four published runs.
+Another excerpt, remix, filename, speed, or EQ of the same melody is the same
+arrangement. The overused Alternative Acoustic 07/09 bed is retired from new
+production. Do not copy music from a previous episode as a default.
 
 The procedural tone generator used for the 2026-09-25 Friday upload is a legacy
 experiment and must not be used again for public content.

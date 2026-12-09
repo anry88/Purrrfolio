@@ -34,6 +34,7 @@ import com.anry88.purrrfolio.telegram.TelegramClient
 import com.anry88.purrrfolio.telegram.TelegramInlineButton
 import com.anry88.purrrfolio.telegram.TelegramInlineQuery
 import com.anry88.purrrfolio.telegram.TelegramInlineQueryResultArticle
+import com.anry88.purrrfolio.telegram.TelegramInlineQueryResultPhoto
 import com.anry88.purrrfolio.telegram.TelegramInputMediaPhoto
 import com.anry88.purrrfolio.telegram.TelegramInputRichMessage
 import com.anry88.purrrfolio.telegram.TelegramInputRichMessageContent
@@ -90,6 +91,9 @@ class GameService(
     private val notificationService: NotificationService,
     private val freeCardClaimService: FreeCardClaimTransactionService,
     private val leaderboardService: ChatLeaderboardService,
+    private val craftService: CraftService,
+    private val randomTradeService: RandomTradeService,
+    private val marketService: MarketService,
     transactionManager: PlatformTransactionManager,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -366,8 +370,28 @@ class GameService(
             val card = owned?.takeIf { it.quantity > 0 }
                 ?.let { runCatching { cardCatalog.card(request.cardId) }.getOrNull() }
             val fileId = card?.let { knownTelegramFileId(it.id) }
-            if (card != null && fileId != null) {
-                val locale = gameLocale(user)
+            val locale = gameLocale(user)
+            if (card != null && fileId == null) {
+                // No cached file_id yet: let Telegram fetch the public HTTPS image.
+                val url = cardShareLinkService.thumbnailUrl(card)
+                TelegramInlineQueryResultPhoto(
+                    id = cardShareLinkService.inlineResultId(card.id),
+                    photoUrl = url,
+                    thumbUrl = url,
+                    title = Messages.t("card.shareResult", locale, card.nameFor(locale)),
+                    caption = cardShareLinkService.sharedCaptionHtml(card, user.id, locale),
+                    replyMarkup = TelegramReplyMarkup(
+                        inlineKeyboard = listOf(
+                            listOf(
+                                TelegramInlineButton(
+                                    text = Messages.t("card.startCollection", locale),
+                                    url = cardShareLinkService.referralUrl(user.id),
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            } else if (card != null && fileId != null) {
                 TelegramInlineQueryResultArticle(
                     id = cardShareLinkService.inlineResultId(card.id),
                     title = Messages.t("card.shareResult", locale, card.nameFor(locale)),
@@ -541,37 +565,45 @@ class GameService(
     // ---- Packs ----
 
     private fun handlePackOpening(chatId: Long, user: User, fromGroupChat: Boolean = false, updateId: Long? = null) {
-        val locale = gameLocale(user)
-        when (val attempt = packOpeningTransactionService.open(user.id, currentGameDate(), fromGroupChat, updateId)) {
-            PackOpeningAttempt.NoPacks -> {
-                telegramClient.sendMessage(
-                    chatId,
-                    Messages.t("pack.noPacks", locale),
-                    buyPromptKeyboard(locale),
-                )
-            }
+        // Telegram supplies update_id for all real updates; never consume an untrackable pack.
+        if (updateId == null) return
+        when (val attempt = packOpeningTransactionService.open(user.id, currentGameDate(), fromGroupChat, updateId, chatId)) {
+            PackOpeningAttempt.NoPacks -> telegramClient.sendMessage(chatId,
+                Messages.t("pack.noPacks", gameLocale(user)), buyPromptKeyboard(gameLocale(user)))
             is PackOpeningAttempt.Opened -> {
                 gameMetrics.packOpened()
+                attempt.cards.forEach { gameMetrics.cardOpened(it.rarity.name, "pack") }
+            }
+        }
+    }
+
+    /** Exactly one outbound step; called only by the dedicated delivery workers. */
+    internal fun sendPackDeliveryStep(updateId: Long, chatId: Long, step: Int): Boolean {
+        val (userId, attempt) = packOpeningTransactionService.restoreForDelivery(updateId)
+        val user = checkNotNull(userRepository.findById(userId))
+        val locale = gameLocale(user)
+        return when {
+            step == 0 -> {
                 telegramClient.sendMessage(chatId, Messages.t("pack.opening", locale))
-                attempt.cards.forEach { card -> gameMetrics.cardOpened(card.rarity.name, "pack") }
-
-                val seenCardIds = userCardRepository.findByUserId(user.id)
-                    .mapTo(mutableSetOf()) { it.cardId }
-                    .apply { removeAll(attempt.newCardIds) }
-                for (card in attempt.cards) {
-                    val isNew = seenCardIds.add(card.id)
-                    sendCardReveal(chatId, user.id, card, isNew, locale, logContext = "pack card")
-                }
-
-                val progress = attempt.affectedProgress.joinToString("\n") {
-                    collectionService.formatThemeLine(it, locale)
-                }
-                telegramClient.sendMessage(
-                    chatId,
+                false
+            }
+            step <= attempt.cards.size -> {
+                val index = step - 1
+                val card = attempt.cards[index]
+                val isNew = card.id in attempt.newCardIds && attempt.cards.take(index).none { it.id == card.id }
+                sendCardReveal(chatId, userId, card, isNew, locale, logContext = "pack card")
+                false
+            }
+            step == attempt.cards.size + 1 -> {
+                val progress = attempt.affectedProgress.joinToString("\n") { collectionService.formatThemeLine(it, locale) }
+                telegramClient.sendMessage(chatId,
                     Messages.t("pack.summary", locale, attempt.newCardIds.size, attempt.cards.size, progress),
-                    mainMenuKeyboard(locale, attempt.remainingPacks),
-                )
-                sendCollectionCompletionRewards(chatId, user, attempt.completedCollections)
+                    mainMenuKeyboard(locale, attempt.remainingPacks))
+                attempt.completedCollections.isEmpty()
+            }
+            else -> {
+                sendCollectionCompletionRewards(chatId, user, attempt.completedCollections, retryFailures = true)
+                true
             }
         }
     }
@@ -618,13 +650,30 @@ class GameService(
                         append(Messages.t("rank.page", locale, result.page + 1, result.pages))
                     }
                 }
-                val buttons = mutableListOf<TelegramInlineButton>()
-                if (result.page > 0) buttons += TelegramInlineButton("◀️", callbackData = "rank:$chatId:${result.page - 1}")
-                if (result.page + 1 < result.pages) buttons += TelegramInlineButton("▶️", callbackData = "rank:$chatId:${result.page + 1}")
+                val navigation = mutableListOf<TelegramInlineButton>()
+                if (result.page > 0) navigation += TelegramInlineButton("◀️", callbackData = "rank:$chatId:${result.page - 1}")
+                if (result.page + 1 < result.pages) navigation += TelegramInlineButton("▶️", callbackData = "rank:$chatId:${result.page + 1}")
+                // The Mini App re-checks membership server-side; the chat id only tells
+                // the client which group it was opened from.
+                val miniAppUrl = miniAppGroupUrl(chatId)
+                val rows = buildList {
+                    if (navigation.isNotEmpty()) add(navigation)
+                    if (miniAppUrl != null) {
+                        add(listOf(TelegramInlineButton("📱 Mini App", webApp = mapOf("url" to miniAppUrl))))
+                    }
+                }
                 telegramClient.sendMessage(chatId, text,
-                    if (buttons.isEmpty()) null else TelegramReplyMarkup(inlineKeyboard = listOf(buttons)), parseMode = null)
+                    if (rows.isEmpty()) null else TelegramReplyMarkup(inlineKeyboard = rows), parseMode = null)
             }
         }
+    }
+
+    /** Group launch link for the Mini App; null when the client is not publicly reachable. */
+    private fun miniAppGroupUrl(chatId: Long): String? {
+        if (!properties.miniapp.enabled) return null
+        val base = properties.publicBaseUrl.trimEnd('/')
+        if (!base.startsWith("https://")) return null
+        return "$base/app?chat=$chatId"
     }
 
     private fun sendFreeCardWait(chatId: Long, locale: GameLocale, minutesLeft: Long, availablePacks: Int) {
@@ -646,10 +695,28 @@ class GameService(
 
     private fun trackGroupMember(chatId: Long, user: User, message: TelegramMessage) {
         val from = message.from ?: return
-        val displayName = (from.firstName?.take(200) ?: from.username ?: "").take(200)
+        rememberGroupMember(chatId, user, from.firstName, from.username)
+    }
+
+    /**
+     * Remembers a verified group member using the same table and refresh semantics
+     * as bot messages. Shared with the Mini App group entry so a player who only
+     * opened the app from a group can still enter that group's raffle pool.
+     */
+    fun rememberGroupMember(chatId: Long, user: User, firstName: String?, username: String?) {
+        val displayName = (firstName?.take(200) ?: username ?: "").take(200)
         runCatching {
-            groupRaffleRepository.trackMember(chatId, user.id, displayName, from.username?.take(100))
+            groupRaffleRepository.trackMember(chatId, user.id, displayName, username?.take(100))
         }.onFailure { logger.warn("Failed to track group member {} in chat {}", user.id, chatId, it) }
+    }
+
+    /**
+     * Runs the automatic daily raffle under the same advisory lock and 24h cooldown
+     * as bot-triggered runs. A repeated or concurrent Mini App/bot trigger therefore
+     * cannot create a second raffle for the same window.
+     */
+    fun runGroupRaffleIfDue(chatId: Long, trigger: User) {
+        maybeGroupRaffle(chatId, trigger)
     }
 
     private fun maybeGroupRaffle(chatId: Long, trigger: User) {
@@ -766,6 +833,9 @@ class GameService(
                 telegramClient.sendMessage(chatId, caption, cardKeyboard)
             }
         } catch (e: Exception) {
+            // A text send is subject to the same Telegram flood limit. Let the
+            // update retry the saved result instead of sending again immediately.
+            if (e is HttpClientErrorException.TooManyRequests) throw e
             logger.warn("Failed to send {} photo for {}", logContext, card.id, e)
             telegramClient.sendMessage(chatId, caption, cardKeyboard)
         }
@@ -846,20 +916,18 @@ class GameService(
             telegramClient.sendMessage(chatId, Messages.t("craft.noDuplicates", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
-        userCardRepository.removeCard(fresh.id, cardId, 1)
-        val gained = CraftPolicy.pointsFor(card.rarity)
-        val result = CraftPolicy.addPoints(fresh.craftPoints, gained)
-        gameMetrics.craftMelted(card.rarity.name, gained)
-        userRepository.updateCraftPoints(fresh.id, result.leftover)
-        val lines = mutableListOf(
-            Messages.t("craft.added", locale, card.nameFor(locale), CraftPolicy.pointsFor(card.rarity), result.leftover, CraftPolicy.POINTS_PER_PACK),
-        )
-        if (result.packs > 0) {
-            packLedgerRepository.addPacks(fresh.id, "craft", result.packs)
-            gameMetrics.craftPackBuilt(result.packs)
-            lines.add(Messages.t("craft.crafted", locale, result.packs))
+        val outcome = craftService.melt(fresh.id, cardId)
+        if (outcome !is CraftOutcome.Melted) {
+            telegramClient.sendMessage(chatId, Messages.t("craft.noDuplicates", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
+            return
         }
-        val availablePacks = packLedgerRepository.getTotalAvailablePacks(fresh.id)
+        val lines = mutableListOf(
+            Messages.t("craft.added", locale, outcome.card.nameFor(locale), outcome.gained, outcome.craftPoints, CraftPolicy.POINTS_PER_PACK),
+        )
+        if (outcome.packsBuilt > 0) {
+            lines.add(Messages.t("craft.crafted", locale, outcome.packsBuilt))
+        }
+        val availablePacks = outcome.availablePacks
         val remaining = userCardRepository.findByUserId(fresh.id)
             .filter { TradePolicy.canOfferDuplicate(it.quantity) }
         val inlineButtons = remaining.take(10).mapNotNull { uc ->
@@ -869,10 +937,10 @@ class GameService(
             }
         }.toMutableList()
         if (remaining.isNotEmpty()) {
-            lines.add(Messages.t("craft.title", locale, result.leftover, CraftPolicy.POINTS_PER_PACK))
+            lines.add(Messages.t("craft.title", locale, outcome.craftPoints, CraftPolicy.POINTS_PER_PACK))
             lines.add(Messages.t("craft.pickCard", locale))
         }
-        if (result.packs > 0) {
+        if (outcome.packsBuilt > 0) {
             inlineButtons.add(listOf(TelegramInlineButton(packButtonLabel(locale, availablePacks), "menu:open-pack")))
         }
         val replyMarkup = if (inlineButtons.isEmpty()) {
@@ -1279,67 +1347,51 @@ class GameService(
         )
     }
 
-    private data class RandomTradeResult(
-        val receivedCardId: String,
-        val peerUserId: Long,
-    )
-
-    private data class MarketplaceSettlementResult(
-        val targetOwner: User,
-        val offerOwner: User,
-        val targetCardId: String,
-        val offeredCardId: String,
-    )
-
-    private data class MarketplaceRejectionResult(
-        val targetOwner: User,
-        val offerOwner: User,
-    )
-
     private fun handleTradeAdd(chatId: Long, user: User, cardId: String) {
         val locale = gameLocale(user)
-        val owned = userCardRepository.findByUserIdAndCardId(user.id, cardId)
-        if (owned == null || !TradePolicy.canOfferDuplicate(owned.quantity)) {
-            telegramClient.sendMessage(chatId, Messages.t("trade.noDuplicates", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
-            return
-        }
         val card = runCatching { cardCatalog.card(cardId) }.getOrNull()
         val cardLine = card?.let { formatTradeCard(it, locale) } ?: cardId
-        // The extra copy leaves the collection and enters the shared pool.
-        userCardRepository.removeCard(user.id, cardId, 1)
-        val match = attemptRandomTradeMatching(user.id, cardId)
-        if (match != null) {
-            gameMetrics.tradeMatched()
-            runCatching {
-                sendTradeResultReveal(
-                    chatId = user.telegramUserId,
-                    cardId = match.receivedCardId,
-                    userId = user.id,
-                    locale = locale,
-                    headerKey = "trade.matched",
+        // The extra copy leaves the collection and enters the shared pool in one transaction.
+        when (val outcome = randomTradeService.offer(user.id, cardId)) {
+            RandomTradeOutcome.UnknownCard, RandomTradeOutcome.NoDuplicate -> {
+                telegramClient.sendMessage(chatId, Messages.t("trade.noDuplicates", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
+                return
+            }
+            is RandomTradeOutcome.Waiting -> {
+                telegramClient.sendMessage(
+                    chatId,
+                    Messages.t("trade.addedToPool", locale) + "\n" + cardLine,
+                    mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)),
                 )
-            }.onFailure { logger.warn("Failed to notify random-trade owner {}", user.id, it) }
-            claimAndNotifyCollectionRewards(user.telegramUserId, user)
-            // The waiting side has no other way to learn about the swap.
-            runCatching {
-                userRepository.findById(match.peerUserId)?.let { peer ->
-                    val peerLocale = gameLocale(peer)
+                return
+            }
+            is RandomTradeOutcome.Matched -> {
+                gameMetrics.tradeMatched()
+                runCatching {
                     sendTradeResultReveal(
-                        chatId = peer.telegramUserId,
-                        cardId = cardId,
-                        userId = peer.id,
-                        locale = peerLocale,
+                        chatId = user.telegramUserId,
+                        cardId = outcome.receivedCard.id,
+                        userId = user.id,
+                        locale = locale,
                         headerKey = "trade.matched",
                     )
-                    claimAndNotifyCollectionRewards(peer.telegramUserId, peer)
-                }
-            }.onFailure { logger.warn("Failed to notify random-trade peer {}", match.peerUserId, it) }
-        } else {
-            telegramClient.sendMessage(
-                chatId,
-                Messages.t("trade.addedToPool", locale) + "\n" + cardLine,
-                mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)),
-            )
+                }.onFailure { logger.warn("Failed to notify random-trade owner {}", user.id, it) }
+                claimAndNotifyCollectionRewards(user.telegramUserId, user)
+                // The waiting side has no other way to learn about the swap.
+                runCatching {
+                    userRepository.findById(outcome.peerUserId)?.let { peer ->
+                        val peerLocale = gameLocale(peer)
+                        sendTradeResultReveal(
+                            chatId = peer.telegramUserId,
+                            cardId = outcome.offeredCard.id,
+                            userId = peer.id,
+                            locale = peerLocale,
+                            headerKey = "trade.matched",
+                        )
+                        claimAndNotifyCollectionRewards(peer.telegramUserId, peer)
+                    }
+                }.onFailure { logger.warn("Failed to notify random-trade peer {}", outcome.peerUserId, it) }
+            }
         }
     }
 
@@ -1349,53 +1401,18 @@ class GameService(
             telegramClient.sendMessage(chatId, Messages.t("error.general", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
-        val trade = runCatching { randomTradeRepository.findWaitingTradesForUser(user.id) }.getOrDefault(emptyList())
+        val waiting = runCatching { randomTradeRepository.findWaitingTradesForUser(user.id) }.getOrDefault(emptyList())
             .firstOrNull { it.id == tradeId }
-        if (trade == null) {
+        if (waiting == null) {
             telegramClient.sendMessage(chatId, Messages.t("error.general", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
-        val returned = transactionTemplate.execute {
-            if (!randomTradeRepository.cancelTrade(tradeId)) return@execute false
-            userCardRepository.addCards(user.id, listOf(trade.cardId), "random_trade_return")
-            true
-        } == true
-        if (!returned) {
+        val card = randomTradeService.returnToOwner(user.id, tradeId)
+        if (card == null) {
             telegramClient.sendMessage(chatId, Messages.t("callback.expired", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
-        val name = runCatching { cardCatalog.card(trade.cardId).nameFor(locale) }.getOrElse { trade.cardId }
-        telegramClient.sendMessage(chatId, Messages.t("trade.returned", locale, name), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
-    }
-
-    /**
-     * Enqueues [cardId] (already removed from inventory by the caller) and returns
-     * the match when another player's different card was waiting.
-     * Never leaves ghost pool rows: a failed enqueue is cancelled and refunded.
-     */
-    private fun attemptRandomTradeMatching(userId: Long, cardId: String): RandomTradeResult? {
-        return try {
-            transactionTemplate.execute {
-                val userTrade = randomTradeRepository.addToPool(userId, cardId)
-                val match = randomTradeRepository.findFirstMatchForUpdate(userTrade.id, userId, cardId)
-                if (match == null) {
-                    logger.debug("No random-trade match for user {} card {}; waiting", userId, cardId)
-                    return@execute null
-                }
-                check(randomTradeRepository.matchTrades(userTrade.id, match.id)) {
-                    "Random-trade pair changed while locked"
-                }
-                // Both cards were removed from inventories when enqueued; simply deal them out.
-                userCardRepository.addCards(userId, listOf(match.cardId), "random_trade")
-                userCardRepository.addCards(match.userId, listOf(cardId), "random_trade")
-                logger.info("Random trade matched: user {} card {} with user {} card {}", userId, cardId, match.userId, match.cardId)
-                RandomTradeResult(match.cardId, match.userId)
-            }
-        } catch (e: Exception) {
-            logger.error("Failed to enqueue or match random trade for user {} card {}", userId, cardId, e)
-            runCatching { userCardRepository.addCards(userId, listOf(cardId), "random_trade_return") }
-            null
-        }
+        telegramClient.sendMessage(chatId, Messages.t("trade.returned", locale, card.nameFor(locale)), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
     }
 
     // ---- Marketplace ----
@@ -1456,28 +1473,21 @@ class GameService(
 
     private fun handleMarketList(chatId: Long, user: User, cardId: String) {
         val locale = gameLocale(user)
-        val owned = userCardRepository.findByUserIdAndCardId(user.id, cardId)
-        if (owned == null || !TradePolicy.canOfferDuplicate(owned.quantity)) {
-            telegramClient.sendMessage(chatId, Messages.t("market.noDuplicates", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
-            return
-        }
-        // Keep one copy in the collection; only the duplicate goes to the market.
-        userCardRepository.removeCard(user.id, cardId, 1)
-        try {
-            val listing = marketRepository.createListing(user.id, cardId)
-            // A listing from a group chat is useless when the bot cannot DM the seller:
-            // trade offers would never reach them. Verify DM delivery and roll the
-            // listing back when the seller is unreachable.
-            if (chatId != user.telegramUserId && !verifySellerDirectMessages(chatId, user, locale, cardId)) {
-                runCatching { marketRepository.cancelActiveListing(listing.id) }
-                runCatching { userCardRepository.addCards(user.id, listOf(cardId), "market_return") }
+        when (val outcome = marketService.list(user.id, cardId)) {
+            ListingOutcome.UnknownCard, ListingOutcome.NoDuplicate -> {
+                telegramClient.sendMessage(chatId, Messages.t("market.noDuplicates", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
                 return
             }
-            telegramClient.sendMessage(chatId, Messages.t("market.listed", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
-        } catch (e: Exception) {
-            logger.error("Failed to create market listing", e)
-            runCatching { userCardRepository.addCards(user.id, listOf(cardId), "market_return") }
-            telegramClient.sendMessage(chatId, Messages.t("error.general", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
+            is ListingOutcome.Listed -> {
+                // A listing from a group chat is useless when the bot cannot DM the seller:
+                // trade offers would never reach them. Verify DM delivery and roll the
+                // listing back when the seller is unreachable.
+                if (chatId != user.telegramUserId && !verifySellerDirectMessages(chatId, user, locale, cardId)) {
+                    marketService.delistUnreachable(outcome.listing.id)
+                    return
+                }
+                telegramClient.sendMessage(chatId, Messages.t("market.listed", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
+            }
         }
     }
 
@@ -1513,12 +1523,7 @@ class GameService(
             telegramClient.sendMessage(chatId, Messages.t("error.general", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
-        val returned = transactionTemplate.execute {
-            if (!marketRepository.cancelActiveListing(listingId)) return@execute false
-            userCardRepository.addCards(user.id, listOf(listing.cardId), "market_return")
-            true
-        } == true
-        if (!returned) {
+        if (!marketService.returnListing(user.id, listingId)) {
             telegramClient.sendMessage(chatId, Messages.t("callback.expired", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
@@ -1613,17 +1618,16 @@ class GameService(
         }
         val target = marketRepository.findListingById(targetId)
         val offered = marketRepository.findListingById(offeredId)
-        if (
-            target == null || offered == null ||
-            target.status.name != "ACTIVE" || offered.status.name != "ACTIVE" ||
-            offered.sellerId != user.id || target.sellerId == user.id
-        ) {
+        if (target == null || offered == null) {
             telegramClient.sendMessage(chatId, Messages.t("error.general", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
         try {
-            val offer = marketRepository.createTradeOffer(targetId, offeredId)
-            gameMetrics.marketOffer("created")
+            val offer = marketService.createOffer(user.id, targetId, offeredId)
+            if (offer == null) {
+                telegramClient.sendMessage(chatId, Messages.t("error.general", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
+                return
+            }
             // Notify the owner with accept/reject buttons.
             val owner = userRepository.findById(target.sellerId)
             // Best effort: we can only notify if we knew the owner's chat id (= telegram id for 1:1 chats).
@@ -1671,14 +1675,8 @@ class GameService(
      * Mirrors the daily expiry settlement, minus the notification that cannot be delivered.
      */
     private fun delistUnreachableTarget(target: MarketListing, owner: User, cause: Throwable) {
-        val delisted = transactionTemplate.execute {
-            if (!marketRepository.cancelActiveListing(target.id)) return@execute false
-            marketRepository.cancelPendingOffersForListing(target.id)
-            userCardRepository.addCards(target.sellerId, listOf(target.cardId), "market_return")
-            true
-        } == true
-        if (delisted) gameMetrics.marketOffer("unreachable")
-        logger.warn("Market listing {} delisted: owner {} unreachable for trade offers (delisted={})", target.id, owner.id, delisted, cause)
+        marketService.delistUnreachable(target.id)
+        logger.warn("Market listing {} delisted: owner {} unreachable for trade offers", target.id, owner.id, cause)
     }
 
     private fun handleMarketCallback(chatId: Long, user: User, data: String) {
@@ -1714,7 +1712,7 @@ class GameService(
 
     private fun handleMarketAccept(chatId: Long, user: User, offerId: UUID) {
         val locale = gameLocale(user)
-        val settled = settleMarketplaceOffer(offerId, user.id)
+        val settled = marketService.acceptOffer(offerId, user.id)
         if (settled == null) {
             telegramClient.sendMessage(chatId, Messages.t("market.settlementFailed", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
@@ -1745,7 +1743,7 @@ class GameService(
 
     private fun handleMarketReject(chatId: Long, user: User, offerId: UUID) {
         val locale = gameLocale(user)
-        val rejected = rejectMarketplaceOffer(offerId, user.id)
+        val rejected = marketService.rejectOffer(offerId, user.id)
         if (rejected == null) {
             telegramClient.sendMessage(chatId, Messages.t("market.settlementFailed", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
@@ -1765,67 +1763,6 @@ class GameService(
                 mainMenuKeyboard(peerLocale, packLedgerRepository.getTotalAvailablePacks(rejected.offerOwner.id)),
             )
         }.onFailure { logger.warn("Failed to notify rejected market offer owner {}", rejected.offerOwner.id, it) }
-    }
-
-    private fun settleMarketplaceOffer(offerId: UUID, actingUserId: Long): MarketplaceSettlementResult? {
-        return try {
-            transactionTemplate.execute {
-                val offer = marketRepository.findOfferByIdForUpdate(offerId) ?: return@execute null
-                if (offer.status.name != "PENDING") return@execute null
-
-                // Lock both escrowed cards in a stable order. An ACTIVE listing is the proof that
-                // the corresponding owner still has that card reserved for this exchange.
-                val lockedListings = marketRepository.findListingsByIdsForUpdate(
-                    offer.targetListingId,
-                    offer.offeredListingId,
-                ).associateBy { it.id }
-                val targetListing = lockedListings[offer.targetListingId] ?: return@execute null
-                val offeredListing = lockedListings[offer.offeredListingId] ?: return@execute null
-                if (targetListing.status.name != "ACTIVE" || offeredListing.status.name != "ACTIVE") return@execute null
-                if (targetListing.sellerId != actingUserId || targetListing.sellerId == offeredListing.sellerId) {
-                    return@execute null
-                }
-
-                val targetOwner = userRepository.findById(targetListing.sellerId) ?: return@execute null
-                val offerOwner = userRepository.findById(offeredListing.sellerId) ?: return@execute null
-
-                // Both cards leave escrow and reach their new owners in the same transaction.
-                userCardRepository.addCards(targetOwner.id, listOf(offeredListing.cardId), "market_trade")
-                userCardRepository.addCards(offerOwner.id, listOf(targetListing.cardId), "market_trade")
-                marketRepository.markListingSold(offer.targetListingId)
-                marketRepository.markListingSold(offer.offeredListingId)
-                marketRepository.acceptTradeOffer(offer.id)
-                gameMetrics.marketOffer("accepted")
-                MarketplaceSettlementResult(targetOwner, offerOwner, targetListing.cardId, offeredListing.cardId)
-            }
-        } catch (e: Exception) {
-            logger.error("Failed to settle marketplace offer", e)
-            null
-        }
-    }
-
-    private fun rejectMarketplaceOffer(offerId: UUID, actingUserId: Long): MarketplaceRejectionResult? {
-        return try {
-            transactionTemplate.execute {
-                val offer = marketRepository.findOfferByIdForUpdate(offerId) ?: return@execute null
-                if (offer.status.name != "PENDING") return@execute null
-                val listings = marketRepository.findListingsByIdsForUpdate(
-                    offer.targetListingId,
-                    offer.offeredListingId,
-                ).associateBy { it.id }
-                val targetListing = listings[offer.targetListingId] ?: return@execute null
-                val offeredListing = listings[offer.offeredListingId] ?: return@execute null
-                if (targetListing.sellerId != actingUserId) return@execute null
-                val targetOwner = userRepository.findById(targetListing.sellerId) ?: return@execute null
-                val offerOwner = userRepository.findById(offeredListing.sellerId) ?: return@execute null
-                marketRepository.rejectTradeOffer(offer.id)
-                gameMetrics.marketOffer("rejected")
-                MarketplaceRejectionResult(targetOwner, offerOwner)
-            }
-        } catch (e: Exception) {
-            logger.error("Failed to reject marketplace offer", e)
-            null
-        }
     }
 
     /** One-liner: "⚪ Cat · Common · Cozy Cats" (color emoji, name, rarity, collection) */
@@ -1897,6 +1834,7 @@ class GameService(
         chatId: Long,
         user: User,
         completedCollections: List<ThemeDefinition>,
+        retryFailures: Boolean = false,
     ) {
         if (completedCollections.isEmpty()) return
         val locale = gameLocale(user)
@@ -1907,13 +1845,17 @@ class GameService(
             }
         }
         gameMetrics.collectionCompleted(completedCollections.size)
+        val packsAwarded = completedCollections.size * CollectionCompletionRewardService.PACKS_PER_COLLECTION
         runCatching {
             telegramClient.sendMessage(
                 chatId,
-                Messages.t("collection.reward", locale, names, completedCollections.size),
+                Messages.t("collection.reward", locale, names, packsAwarded),
                 openPackKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)),
             )
-        }.onFailure { logger.warn("Failed to notify collection completion rewards for user {}", user.id, it) }
+        }.onFailure {
+            if (retryFailures) throw it
+            logger.warn("Failed to notify collection completion rewards for user {}", user.id, it)
+        }
     }
 
     private fun sendThemesView(chatId: Long, user: User) {

@@ -13,6 +13,8 @@ Thumbs.db
 .codex/
 .agents/
 .sisyphus/
+.impeccable/
+.remotion/
 
 # Secrets and local configuration
 .secrets/
@@ -73,4 +75,12 @@ raw pictures/
 # Local marketing automation artifacts
 marketing/generated/
 marketing/video/public/audio/generated/
+marketing/video/public/generated/
 marketing/metrics/raw/
+
+# Generated marketing runs and artwork remain local; durable state stays versioned
+marketing/runs/
+assets/marketing/
+marketing/state/.publications.lock
+docs/marketing/**/*.png
+docs/marketing/**/*.jpg

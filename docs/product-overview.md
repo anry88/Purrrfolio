@@ -12,7 +12,7 @@ The command-only backend currently supports:
 - No in-game currency: 3 starter packs of 3 cards, 1 free single card every 3 hours, extra packs via Telegram Stars
 - Six-tier card rarity with weighted pack rolls
 - Themed collections with progress tracking
-- One free pack for each completed collection version; expanded collections can reward again
+- Five free packs for each completed collection version; expanded collections can reward again
 - Duplicate trading between players via a shared random-trade pool
 - Simple card-for-card marketplace (list duplicates, offer listed cards, accept/reject)
 - Static card art served from the backend and sent as Telegram photos
@@ -35,7 +35,7 @@ The concept art in `docs/source/game-concept.png` also shows a decorated home, M
 ## Current Boundaries
 
 - The player surface is Telegram commands, reply keyboards, inline callbacks, and photo messages; there is no Mini App.
-- The catalog currently contains 393 cards across 21 collections. The larger 1000-card content target remains future work.
+- The catalog contains 453 cards across 24 collections, including time-limited Halloween, Christmas & New Year, Valentine’s Day, and St. Patrick’s Day sets. The larger 1000-card content target remains future work.
 - Card share buttons open Telegram's recipient chooser and publish a cached Telegram photo with a named `ref_<internal user id>` bot link, without printing the image or referral URL. A new player who starts through it receives the normal 3 starter packs plus 5 referral packs. The referrer receives 5 packs for the first 10 referred registrations per calendar month; newcomers after the cap still receive their full 8 packs. Existing accounts and repeated starts do not grant another reward.
 - Registration and pack opening use PostgreSQL transaction boundaries and Testcontainers coverage. Telegram message delivery remains at-least-once, so a rare retry can duplicate a reveal even though the receipt prevents a second pack debit or card grant.
 

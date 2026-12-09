@@ -22,8 +22,9 @@ class CollectionCompletionRewardService(
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
     /**
-     * Awards one pack for every collection that is complete for its current
-     * catalog version and has not already been rewarded for that version.
+     * Awards [PACKS_PER_COLLECTION] packs for every collection that is complete
+     * for its current catalog version and has not already been rewarded for that
+     * version.
      */
     fun claimCompletedCollections(userId: Long): List<ThemeDefinition> =
         transactionTemplate.execute {
@@ -39,13 +40,14 @@ class CollectionCompletionRewardService(
                     return@mapNotNull null
                 }
 
-                packLedgerRepository.addPacks(userId, PACK_SOURCE, 1)
+                packLedgerRepository.addPacks(userId, PACK_SOURCE, PACKS_PER_COLLECTION)
                 theme
             }
         } ?: emptyList()
 
     companion object {
         const val PACK_SOURCE = "collection_completion"
+        const val PACKS_PER_COLLECTION = 5
 
         fun catalogVersion(cardIds: Collection<String>): String {
             val canonical = cardIds.sorted().joinToString("\u0000")

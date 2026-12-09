@@ -45,6 +45,10 @@ class CardShareLinkService(
         )
     }
 
+    /** The same HTML caption as [sharedCaption], with line breaks for caption parse mode. */
+    fun sharedCaptionHtml(card: CardDefinition, ownerUserId: Long, locale: GameLocale): String =
+        sharedCaption(card, ownerUserId, locale).replace("\n", "<br>")
+
     fun sharedRichMessageHtml(card: CardDefinition, ownerUserId: Long, locale: GameLocale): String {
         val paragraphs = sharedCaption(card, ownerUserId, locale)
             .split("\n\n")

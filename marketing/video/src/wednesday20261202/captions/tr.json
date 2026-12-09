@@ -1,0 +1,58 @@
+[
+  {
+    "text": "Ay ışığında bir yolculuk için tek bilet istedim.",
+    "startMs": 500,
+    "endMs": 2800,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Night Express’te güzel bir cam kenarı var.",
+    "startMs": 3490,
+    "endMs": 5915,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Kondüktör bile şık giyinmiş.",
+    "startMs": 5915,
+    "endMs": 8065,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Derken Ocean Liner ışıkları yaktı.",
+    "startMs": 8705,
+    "endMs": 10980,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Kaptan da aynı ayı ayırtmış.",
+    "startMs": 10980,
+    "endMs": 13580,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Bilet bende kalsın.",
+    "startMs": 14220,
+    "endMs": 15395,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Hangi Epik kediyi koleksiyonuna alırdın?",
+    "startMs": 15395,
+    "endMs": 17445,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Telegram’da @PurrrfolioBot’u bul.",
+    "startMs": 18085,
+    "endMs": 20485,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

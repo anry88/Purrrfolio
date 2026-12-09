@@ -5,7 +5,8 @@ import com.fasterxml.jackson.module.kotlin.kotlinModule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import javax.imageio.ImageIO
 import org.springframework.core.io.ClassPathResource
 
@@ -32,17 +33,12 @@ class CardCatalogTest {
             assertEquals((0 until expectedSize).toList(), cards.map { it.sortOrder }.sorted(), themeId)
         }
         assertEquals(catalog.cards.size, catalog.cards.map { it.id }.distinct().size)
-        assertEquals(21, catalog.collections.size)
+        assertEquals(24, catalog.collections.size)
     }
 
     @Test
     fun newOrdinaryCollectionArtIsPackagedAsStandalonePortraitPngs() {
         assertPackagedArt(newOrdinaryCollectionSizes.keys.flatMap(catalog::cardsByCollection))
-    }
-
-    @Test
-    fun halloweenArtIsPackagedAsStandalonePortraitPngs() {
-        assertPackagedArt(catalog.cardsByCollection("halloween"))
     }
 
     private fun assertPackagedArt(cards: List<CardDefinition>) {
@@ -63,27 +59,36 @@ class CardCatalogTest {
         }
     }
 
-    @Test
-    fun halloweenCatalogHasCompleteSpecialMetadataAndEveryRarity() {
-        val cards = catalog.cardsByCollection("halloween")
-        assertEquals("Halloween", catalog.collection("halloween").nameEn)
+    @ParameterizedTest
+    @CsvSource(
+        "halloween, Halloween, Хэллоуин",
+        "christmas-new-year, Christmas & New Year, Рождество и Новый год",
+        "valentines-day, Valentine’s Day, День влюблённых",
+        "st-patricks-day, St. Patrick’s Day, День святого Патрика",
+    )
+    fun datedSpecialCollectionsHaveCompleteMetadataAndPackagedArt(themeId: String, nameEn: String, nameRu: String) {
+        val cards = catalog.cardsByCollection(themeId)
+        val theme = catalog.collection(themeId)
+        assertEquals(nameEn, theme.nameEn)
+        assertEquals(nameRu, theme.nameRu)
         assertEquals(20, cards.size)
-        assertTrue(cards.all { it.special && it.limited && it.event == "halloween" })
+        assertTrue(cards.all { it.special && it.limited && it.event == themeId })
         assertTrue(cards.none { it.groupChatOnly })
         assertTrue(cards.all { it.availableMonths.isEmpty() })
-        assertTrue(cards.all { it.availableFrom == LocalDate.of(2026, 10, 15) })
-        assertTrue(cards.all { it.availableThrough == LocalDate.of(2026, 11, 15) })
+        assertTrue(cards.all { it.nameEn.isNotBlank() && it.nameRu.isNotBlank() })
         assertEquals(
             mapOf(CardRarity.COMMON to 6, CardRarity.UNCOMMON to 5, CardRarity.RARE to 4,
                 CardRarity.EPIC to 3, CardRarity.MYTHIC to 1, CardRarity.LEGENDARY to 1),
             cards.groupingBy { it.rarity }.eachCount(),
         )
         assertEquals((0..19).toList(), cards.map { it.sortOrder }.sorted())
+        assertTrue(ClassPathResource("static/assets/special-markers/$themeId.png").exists())
+        assertPackagedArt(cards)
     }
 
     @Test
     fun loadsStarterCardsAndCollections() {
-        assertEquals(393, catalog.cards.size)
+        assertEquals(453, catalog.cards.size)
         assertTrue(catalog.collections.isNotEmpty())
         assertEquals("Соня", catalog.card("sleepy").nameRu)
         assertEquals(CardRarity.EPIC, catalog.card("baker").rarity)

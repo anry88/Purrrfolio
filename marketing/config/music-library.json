@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "cooldown_published_runs": 4,
+  "moods": [
+    "playful",
+    "cozy",
+    "upbeat",
+    "curious",
+    "festive"
+  ],
+  "tracks": [
+    {
+      "track_id": "shop-theme",
+      "arrangement_id": "shop-theme",
+      "title": "Shop Theme",
+      "artist": "Cleyton Kauffman",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/shop_theme.zip",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/shop-theme",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "playful",
+        "curious",
+        "cozy"
+      ],
+      "mood_evidence": "Bossa nova, flute and a relaxed shopping rhythm; use the full-quality normal version, not the radio effect.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "127e5556a7ef9d944e5a44b012ffc6f833fa673c4c2091b71909159b9965c836",
+      "archive_member": "shop_theme/Buy Something!.ogg",
+      "source_duration_seconds": 88.0
+    },
+    {
+      "track_id": "happy-moments",
+      "arrangement_id": "happy-moments",
+      "title": "Happy moments (1.4)",
+      "artist": "Centurion_of_war",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/piano1.4_0.ogg",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/happy-moments",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "upbeat",
+        "festive",
+        "cozy"
+      ],
+      "mood_evidence": "Hopeful piano with orchestral development; source tags happy, upbeat and hopeful.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "c8a94e9bc928e6701784c6533a467392f7fee7490c53c65766401a71e5d5b496",
+      "source_duration_seconds": 76.8
+    },
+    {
+      "track_id": "feel-good-island",
+      "arrangement_id": "feel-good-island",
+      "title": "Feel good island",
+      "artist": "Brandon75689",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/island_0.ogg",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/feel-good-island",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "playful",
+        "curious",
+        "upbeat",
+        "cozy"
+      ],
+      "mood_evidence": "Comical piano and marimba; author describes a soothing comic mood. Avoid passages where percussion competes with speech.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "e8e5a246faa95cdb7bb86fa7c62edfc4636749cabe83d158f43bd62c366cdc9d",
+      "source_duration_seconds": 112.615
+    },
+    {
+      "track_id": "happy-clappy",
+      "arrangement_id": "happy-clappy",
+      "title": "Happy Clappy Loop",
+      "artist": "OwlishMedia",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/HappyClappyLoop.wav",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/happy-clappy-loop",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "playful",
+        "upbeat",
+        "festive"
+      ],
+      "mood_evidence": "Cheerful piano from the animated short Cat's Sky; use one continuous passage without repeating a short loop.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "1ca66b4e4d41e14a4ccfcc3b758e061cf283b9d5e332c4ea8e00f94f4deb6554",
+      "source_duration_seconds": 17.441
+    },
+    {
+      "track_id": "loop-town",
+      "arrangement_id": "loop-town",
+      "title": "Loop Town",
+      "artist": "Fupi",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/loopcity_0.ogg",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/loop-town",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "upbeat",
+        "curious",
+        "festive"
+      ],
+      "mood_evidence": "Piano, bass and harp in a cheerful town theme, with a calmer middle section; select a passage with restrained drums.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "2f17ff72e0c7320df6b5141840977adf22206729400a60243cb0095e729e3930",
+      "source_duration_seconds": 118.47
+    },
+    {
+      "track_id": "home",
+      "arrangement_id": "home",
+      "title": "Children's Game Music 3 - Home",
+      "artist": "heartade",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/children_soundtrack_3.wav",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/childrens-game-music-3-home",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "cozy",
+        "curious",
+        "playful"
+      ],
+      "mood_evidence": "Warm peaceful indoor piano, flute and strings. Check the chosen passage is friendly rather than toy-like.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "454bdfb568427867405bdcfa3969b39b5be92e885bbf7383c353c13586fbbd9b",
+      "source_duration_seconds": 85.458
+    },
+    {
+      "track_id": "bright-song",
+      "arrangement_id": "bright-song",
+      "title": "bright song",
+      "artist": "haruta",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/bright_song.mp3",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/bright-song",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "upbeat",
+        "festive",
+        "playful"
+      ],
+      "mood_evidence": "The author describes a bright melody. Previously used successfully on September 26; check the new excerpt against the story.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "140e129dff20b97bea7ac36b37224f8ee4e36500a29c082446524a3c290d7723",
+      "source_duration_seconds": 127.556
+    },
+    {
+      "track_id": "one-step-at-a-time",
+      "arrangement_id": "one-step-at-a-time",
+      "title": "One Step at a time",
+      "artist": "Alex McCulloch / Pro Sensory",
+      "status": "active",
+      "source_type": "cc0_curated",
+      "source_reference": "https://opengameart.org/sites/default/files/OneStepAtATIme.wav",
+      "license": "CC0 1.0 Universal",
+      "license_evidence": "https://opengameart.org/content/one-step-at-a-time",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "moods": [
+        "cozy",
+        "playful",
+        "curious"
+      ],
+      "mood_evidence": "Steel and jazz guitar with a gentle jazzy direction; the author explicitly says attribution is appreciated but not required. Use for an easygoing character story or small discovery.",
+      "verified_on": "2026-10-24",
+      "audition_required_per_run": true,
+      "source_sha256": "351f4c04d435090d50c1a2c33de2e82a9ebea70242aa6a763486ae485d239daf",
+      "source_duration_seconds": 154.504
+    },
+    {
+      "track_id": "legacy-garageband-acoustic",
+      "arrangement_id": "legacy-garageband-acoustic-07-09",
+      "title": "Alternative Acoustic 07/09 + Fireplace All",
+      "status": "retired",
+      "reason": "Owner feedback 2026-10-24: overused across unrelated stories. All excerpts and edits share one arrangement identity."
+    }
+  ]
+}

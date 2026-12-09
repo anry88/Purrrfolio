@@ -1,12 +1,15 @@
 # Purrrfolio
 
-Purrrfolio (КотоКоллекция) is a Telegram-first collectible card game about cozy kawaii cats. Players open fluffy packs, complete themed sets, and trade duplicates — all through bot commands, without a Mini App or in-game currency. Extra packs are bought with Telegram Stars.
+Purrrfolio (КотоКоллекция) is a Telegram-first collectible card game about cozy kawaii cats. Players open fluffy packs, complete themed sets, and trade duplicates. There is no in-game currency; extra packs are bought with Telegram Stars.
 
-The repository contains a working command-only bot backend: JDBC persistence,
-pack and free-card claims, collection galleries, crafting, random trades, a
-card-for-card marketplace, Telegram Stars purchases and refunds, group raffles,
+The repository contains one Kotlin/Spring Boot/PostgreSQL backend with two clients:
+the Telegram bot and a Telegram Mini App served at `/app`. Both use the same player
+identity, inventory, XP, pack ledger, trade pool, marketplace and payment records —
+there is no second database and no duplicated game rules. Implemented today: JDBC
+persistence, pack and free-card claims, collection galleries, crafting, random trades,
+a card-for-card marketplace, Telegram Stars purchases and refunds, group raffles,
 Prometheus metrics, and a private TikTok API demo surface for marketing review.
-The JSON catalog currently contains 393 cards across 21 collections.
+The JSON catalog contains 453 cards across 24 collections.
 
 ![Starter cards](assets/cards/sleepy.png)
 
@@ -29,6 +32,46 @@ Open [`@PurrrfolioBot`](https://t.me/PurrrfolioBot) and use:
 - `/rank` — XP ranking inside the current group, among known players with verified membership (10 per page)
 - `/help` — command help
 - `/paysupport` — select a Stars purchase and request an admin-approved refund
+
+## Mini App
+
+The Mini App is the same game in a touch interface. Open the bot in a private chat
+and use the `Purrrfolio` menu button, or open `/app` inside Telegram. Every screen
+maps to a bot command and calls the same server-side operation:
+
+| Mini App screen | Bot equivalent |
+| --- | --- |
+| Home | `/start`, `/menu` |
+| Album → collection → card | `/collection` |
+| Pack reveal | `/pack` |
+| Free card | `/freecard` |
+| Craft | `/craft` |
+| Trade | `/trade` |
+| Market | `/market` |
+| Shop | `/buy` |
+| Support | `/paysupport`, `/answer` |
+| Admin | `/refund`, `/reject`, `/ask` |
+| XP & history | `/xp` |
+| Settings | `/language`, `/notifications` |
+| Ranking / raffle | `/rank` and group raffles |
+| Help | `/help` |
+
+Mini App mutations carry a client-generated operation id stored in
+`miniapp_operations`. Repeating the same request after a lost connection returns the
+stored result instead of drawing, debiting, crafting or settling twice. A group
+launch link only hints at the chat: ranking, the daily raffle and Friends-only
+draws all re-check `getChatMember` on the server, so a private launch or a stale
+link cannot open another group's ranking or the Friends drop.
+
+Enable or disable the client with `MINIAPP_ENABLED` (default `true`). The menu button
+is registered only when `publicBaseUrl` is HTTPS. `MINIAPP_DEV_TELEGRAM_ID` is a
+local-only escape hatch that authenticates a fixed Telegram user without `initData`;
+keep it `0` in production. `MINIAPP_MAX_AUTH_AGE_SECONDS` bounds `initData` freshness
+and `MINIAPP_PAGE_SIZE` sets list page size. See
+[docs/mini-app/design.md](docs/mini-app/design.md) for screens and the parity matrix,
+[docs/mini-app/acceptance.md](docs/mini-app/acceptance.md) for automated evidence and
+manual-only checks, and [docs/mini-app/pilot.md](docs/mini-app/pilot.md) for the pilot
+and rollback runbook.
 
 The bot ignores arbitrary text and unsupported commands. In private and group
 chats it responds only to supported slash commands, controls, and documented
@@ -64,9 +107,22 @@ through November 15, 2026, inclusive, in the configured game timezone, in both
 private and group chats. Collected cards remain available for galleries and
 trading after the event. The 2026 window does not automatically repeat next year.
 
-Completing a themed collection grants one free pack. The reward is tracked per
+Three more Special collections add 20 cards each. Drops are available from packs
+and free-card claims in private and group chats. Dates are inclusive in the
+configured game timezone.
+
+| Collection | Drop window |
+| --- | --- |
+| Christmas & New Year | Dec 16, 2026 – Jan 15, 2027 |
+| Valentine’s Day | Feb 1–28, 2027 |
+| St. Patrick’s Day | Mar 1–31, 2027 |
+
+Collected cards remain in galleries and trading after the event. These windows
+are for the listed seasons.
+
+Completing a themed collection grants five free packs. The reward is tracked per
 catalog version: if new cards are later added to that collection, completing
-the expanded set grants another pack.
+the expanded set grants another five packs.
 
 In eligible groups with at least 10 members, the bot can also run one automatic
 pack raffle per 24 hours after a supported command. Registered players seen in
@@ -96,7 +152,7 @@ registrations in a calendar month; later newcomers still receive all 8 packs.
 
 - A normal session should fit into 1–3 minutes of Telegram chat.
 - Depth comes from rarity, themed sets, duplicates, and social trading — not from a separate client UI.
-- Every completed collection grants 1 pack; an expanded collection can grant again after its new version is completed.
+- Every completed collection grants 5 packs; an expanded collection can grant again after its new version is completed.
 - There is no in-game currency: 3 starter packs of 3 cards, then 1 free single card every 3 hours, extra packs via Telegram Stars.
 - Card definitions, themes, pack prices, and rarity weights are data-driven JSON.
 - The backend is the authority for inventory, packs, trades, and marketplace settlement.
@@ -107,7 +163,8 @@ registrations in a calendar month; later newcomers still receive all 8 packs.
 
 ## Documentation
 
-- Implementation spec (command-only MVP): [docs/implementation-spec.md](docs/implementation-spec.md)
+- Implementation spec (bot + Mini App parity): [docs/implementation-spec.md](docs/implementation-spec.md)
+- Mini App screens and parity matrix: [docs/mini-app/design.md](docs/mini-app/design.md)
 - Product overview: [docs/product-overview.md](docs/product-overview.md)
 - Architecture: [DOCUMENTATION.md](DOCUMENTATION.md)
 - Agent guide: [AGENTS.md](AGENTS.md)
@@ -133,7 +190,12 @@ and `TIKTOK_REDIRECT_URI` before using it.
 docker compose up -d
 cp src/main/resources/application-local.example.yml src/main/resources/application-local.yml
 # edit application-local.yml with TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
-# PAYMENT_PAYLOAD_SECRET, and the private ADMIN_TG_ID used for payment-support decisions
+# PAYMENT_PAYLOAD_SECRET, and the private ADMIN_TG_ID used for payment-support decisions.
+# For the Mini App set a public HTTPS PURRRFOLIO_PUBLICBASEURL (or MINIAPP_ENABLED=false).
+# Telegram only opens Mini Apps over HTTPS: for a real client run a tunnel to :8080
+# and use that origin. MINIAPP_DEV_TELEGRAM_ID is an API-only local escape hatch;
+# the page still requires Telegram.WebApp.initData, and the menu button is skipped
+# on plain HTTP.
 
 ./gradlew test
 ./gradlew bootRun --args='--spring.profiles.active=local'
@@ -156,13 +218,30 @@ src/main/kotlin/com/anry88/purrrfolio/
   game/        command routing and player-facing copy
   observability/ Micrometer metrics and database gauges
   web/         health checks and bot webhook
+  miniapp/     initData auth, REST API, operation receipts, shared game services
+  static/app/  vanilla-JS Mini App (no build step)
 assets/cards/  generated card PNGs (source of truth for art pipeline)
+docs/mini-app/ Mini App design and parity matrix
 docs/source/   original concept and sprite sheet images
 ```
 
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).
+
+## Mini App deployment and rollback
+
+The Mini App is static files plus REST endpoints on the existing service; it has no
+separate deployable and no build step. To roll it out:
+
+1. Serve the app over HTTPS and set `publicBaseUrl` to that origin.
+2. Keep `MINIAPP_ENABLED=true`; the bot registers the menu button on startup when the
+   URL is HTTPS.
+3. Apply Flyway `V24` (adds `miniapp_operations`) with the normal migration run.
+
+To roll back the client without touching game data, set `MINIAPP_ENABLED=false` and
+restart. The bot keeps working; `/api/miniapp/*` returns 401 and the menu button can
+be reset in BotFather. No table is dropped and no player state changes.
 
 Free-card reminders arrive when a card becomes available and repeat every seven days
 until it is claimed, respecting notification pauses, permanent opt-out, and bot blocks.

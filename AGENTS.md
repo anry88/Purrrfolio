@@ -1,3 +1,13 @@
+# Учёт задач — 13 ноября 2026
+
+По прямому решению владельца текущий трекер — Agent Tasklog, проект **PUR**
+(`9c6951e7-2980-4765-ad57-f6ab754a6b09`). Для проектов и задач по умолчанию применять
+`agent-tasklog-workflow`; Linear доступен только как архив по явному запросу.
+Прежние указания ниже или в документах вести текущий учёт в Linear заменены этим
+решением. Старый AND-ID искать по пометке происхождения в Tasklog. Месячные проекты
+не создавать; самостоятельная работа получает отдельную задачу, а не запись в
+комментарии. Чтение/оформление бэклога не означает начать все задачи в работу.
+
 # Purrrfolio Agent Guide
 
 AI-oriented repository guide for coding assistants and code-review tools.
@@ -15,7 +25,7 @@ AI-oriented repository guide for coding assistants and code-review tools.
 
 - This repository contains a working command-only Telegram collectible card bot backend.
 - Implemented today: JDBC persistence, Flyway migrations, retryable update claims, atomic registration/starter and monthly-capped referrer grants, concurrency-safe transactional pack openings, idempotent pack/free-card receipts, transactional free cards, cumulative rarity XP, persistent card-acquisition history, chat-scoped XP rankings, photo reveals and galleries, collection progress and versioned completion rewards, cached-photo inline card sharing with named referral links, crafting, random-trade matching, marketplace settlement, paginated market lists (5 per page), daily expiry returning 7-day-old listings to owners, Telegram Stars purchases/refunds, payment support, group raffles, campaign/referral-source attribution, private TikTok marketing API review flow, and metrics.
-- The JSON catalog currently contains 393 cards in 21 collections, including Calendar, group-only Friends, and date-limited Halloween 2026 special collections; standalone card art is mirrored into the runtime resources.
+- The JSON catalog contains 453 cards in 24 collections, including Calendar, group-only Friends, and four date-limited Special collections. Standalone card art is mirrored into the runtime resources.
 - Known gaps: Telegram delivery is at-least-once (a crash between Telegram accepting a message and the local acknowledgement can duplicate that message); PostgreSQL integration coverage does not yet cover every trade/payment/raffle path; referral abuse across multiple Telegram accounts is not identity-verified beyond one reward per newly registered account.
 - Do not describe planned behavior as shipped until code and tests support the claim.
 
@@ -30,6 +40,7 @@ AI-oriented repository guide for coding assistants and code-review tools.
 - `src/main/kotlin/com/anry88/purrrfolio/trade/`: trade/market models and policy constants.
 - `src/main/kotlin/com/anry88/purrrfolio/telegram/`: Telegram client and update DTOs.
 - `src/main/kotlin/com/anry88/purrrfolio/game/`: command routing and player-facing copy.
+- `game/PackDeliveryWorker.kt` and `repository/PackDeliveryRepository.kt`: PostgreSQL-backed pack delivery steps and chat cooldowns; two dedicated delivery threads, no external queue.
 - `game/NotificationService.kt` and `repository/NotificationRepository.kt`: PostgreSQL-backed player reminders and preferences; no external queue.
 - `src/main/kotlin/com/anry88/purrrfolio/marketing/tiktok/`: private TikTok OAuth/content-posting demo flow for app review and marketing automation.
 - `src/main/kotlin/com/anry88/purrrfolio/observability/`: Micrometer counters and database gauges.
@@ -48,6 +59,7 @@ AI-oriented repository guide for coding assistants and code-review tools.
 - There is no in-game currency. Pack availability is derived from positive and negative rows in `pack_ledger`; duplicate crafting uses `users.craft_points`.
 - Card definitions, collection metadata, pack definitions, and rarity weights are data-driven through `cards.json`; economy timing and Stars prices live under `purrrfolio.economy.*` in application configuration.
 - Optional paired `availableFrom` / `availableThrough` ISO dates limit new drops inclusively in the configured game timezone. Both pack and free-card rolls use the full local date; Calendar month and Friends group restrictions remain conjunctive. Existing owned cards and retry receipts are not filtered by the drop window.
+- Pack openings enqueue delivery atomically with the receipt. Preserve the opening message and committed step cursor. Telegram 429 persists `retry_after` in `pack_delivery_jobs` and `telegram_chat_delivery_state`; never sleep on webhook/scheduler threads or repeat acknowledged steps. Workers lock job/chat rows, never player rows during HTTP. Successful steps are paced at 1.1 seconds privately / 3.1 seconds in groups.
 - Webhook endpoint: `POST /bot` with `X-Telegram-Bot-Api-Secret-Token`.
 - Persistent reply keyboards are private-only; group replies remove them. `/menu` summons inline actions; `/help` clears a legacy group keyboard.
 - `/notifications` controls reminders (10h/24h/72h pause or permanent opt-out). Pack reminders snapshot positive balances daily at 12:00 game time; free-card reminders poll every minute, repeat every 7 days until claimed, and survive restarts, pauses, and concurrent workers. Terminal delivery failures persist in `users.telegram_blocked_at`, cleared only by private contact or an unblock update. Reminder attempts have a quiet interval of at least 250 ms after each client call per instance, waited before player locking; a Telegram 429 stops the batch and persists a shared dispatch pause in notification_dispatch_state, respecting retry_after across restarts.

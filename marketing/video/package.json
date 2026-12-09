@@ -24,11 +24,17 @@
     "typescript": "5.9.3"
   },
   "scripts": {
+    "prepare:purrcy": "node scripts/prepare-purrcy.mjs",
+    "preview:purrcy": "npm run prepare:purrcy && remotion studio --no-open",
+    "render:purrcy": "npm run prepare:purrcy && remotion render PurrcyRigDemo out/purrcy-rig-demo.mp4 --codec h264 --pixel-format yuv420p",
+    "render:purrcy-alpha": "npm run prepare:purrcy && remotion render PurrcyRigTransparent out/purrcy-rig-alpha.webm --codec vp9 --image-format png --pixel-format yuva420p",
     "prepare:assets": "node scripts/prepare-assets.mjs",
+    "prepare:sunday-audio": "node scripts/prepare-sunday-audio.mjs",
     "captions": "node scripts/export-captions.mjs",
     "dev": "npm run prepare:assets && remotion studio --no-open",
     "build": "remotion bundle",
     "render:pilot": "npm run prepare:assets && remotion render PurrrfolioPilot001 out/youtube-short-001.mp4 --codec h264 --pixel-format yuv420p",
+    "render:sunday-pilot": "npm run prepare:assets && remotion render PurrrfolioSundayPilot20260927 out/youtube-full-20260927-sunday-01-fenrir.mp4 --codec h264 --pixel-format yuv420p",
     "still:pilot": "npm run prepare:assets && remotion still PurrrfolioPilot001 out/youtube-short-001-preview.png --frame=390",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

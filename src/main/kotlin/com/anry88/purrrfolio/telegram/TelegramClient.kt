@@ -90,11 +90,18 @@ class TelegramClient(
             logger.warn("Telegram bot token is not configured; skipping answerCallbackQuery")
             return
         }
-        restClient.post()
-            .uri("answerCallbackQuery")
-            .body(mapOf("callback_query_id" to callbackQueryId))
-            .retrieve()
-            .toBodilessEntity()
+        try {
+            restClient.post()
+                .uri("answerCallbackQuery")
+                .body(mapOf("callback_query_id" to callbackQueryId))
+                .retrieve()
+                .toBodilessEntity()
+        } catch (e: HttpClientErrorException.BadRequest) {
+            // An expired acknowledgement cannot succeed on retry. The action can still run.
+            if (!e.responseBodyAsString.contains("query is too old and response timeout expired or query ID is invalid", ignoreCase = true)) {
+                throw e
+            }
+        }
     }
 
     fun answerInlineQuery(queryId: String, results: List<TelegramInlineQueryResult>) {
@@ -135,6 +142,36 @@ class TelegramClient(
             )
             .retrieve()
             .toBodilessEntity()
+    }
+
+    /**
+     * Creates a Stars invoice link for `WebApp.openInvoice`. Mini Apps cannot receive
+     * `sendInvoice` messages, so the link is the only supported payment surface.
+     */
+    fun createInvoiceLink(
+        title: String,
+        description: String,
+        payload: String,
+        currency: String = "XTR",
+        prices: List<TelegramLabeledPrice>,
+    ): String {
+        if (!isConfigured()) error("Telegram bot token is not configured; refusing to create an invoice link")
+        val body = restClient.post()
+            .uri("createInvoiceLink")
+            .body(
+                mapOf(
+                    "title" to title,
+                    "description" to description,
+                    "payload" to payload,
+                    "currency" to currency,
+                    "prices" to prices,
+                ),
+            )
+            .retrieve()
+            .body(Map::class.java)
+        val link = body?.get("result") as? String
+        check(!link.isNullOrBlank()) { "Telegram returned no invoice link" }
+        return link
     }
 
     fun answerPreCheckoutQuery(preCheckoutQueryId: String, ok: Boolean, errorMessage: String? = null) {
@@ -217,6 +254,30 @@ class TelegramClient(
             logger.warn("Failed to edit message media in chat {}", chatId, e)
             throw e
         }
+    }
+
+    /**
+     * Menu button for private chats. Only an HTTPS URL is accepted by Telegram, so
+     * callers must skip this when the deployment has no public HTTPS address.
+     */
+    fun setChatMenuButton(text: String, webAppUrl: String) {
+        if (!isConfigured()) {
+            logger.warn("Telegram bot token is not configured; skipping setChatMenuButton")
+            return
+        }
+        restClient.post()
+            .uri("setChatMenuButton")
+            .body(
+                mapOf(
+                    "menu_button" to mapOf(
+                        "type" to "web_app",
+                        "text" to text,
+                        "web_app" to mapOf("url" to webAppUrl),
+                    ),
+                ),
+            )
+            .retrieve()
+            .toBodilessEntity()
     }
 
     fun setMyCommands(commands: List<TelegramBotCommand>, scope: TelegramBotCommandScope) {

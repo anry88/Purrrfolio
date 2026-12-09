@@ -1,0 +1,58 @@
+[
+  {
+    "text": "Aku minta satu tiket di bawah sinar bulan.",
+    "startMs": 500,
+    "endMs": 2800,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Night Express punya kursi enak di dekat jendela.",
+    "startMs": 3490,
+    "endMs": 5915,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Kondekturnya sampai berdandan rapi.",
+    "startMs": 5915,
+    "endMs": 8065,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Lalu Ocean Liner menyalakan lampu.",
+    "startMs": 8705,
+    "endMs": 10980,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Kaptennya memesan bulan yang sama.",
+    "startMs": 10980,
+    "endMs": 13580,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Tiketnya kusimpan dulu.",
+    "startMs": 14220,
+    "endMs": 15395,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Kucing Epik mana yang mau kamu koleksi?",
+    "startMs": 15395,
+    "endMs": 17445,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Cari @PurrrfolioBot di Telegram.",
+    "startMs": 18085,
+    "endMs": 20485,
+    "timestampMs": null,
+    "confidence": null
+  }
+]
