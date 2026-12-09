@@ -15,6 +15,10 @@ purrrfolio:
     polling-enabled: true
     admin-tg-id: 0
     payment-payload-secret: replace-me
+  web:
+    # Browser client shell. Keep false until the session API and screens are ready.
+    enabled: false
+    page-size: 24
   miniapp:
     # Telegram only opens Mini Apps over HTTPS. For a real client, expose this
     # service with a tunnel and set public-base-url to that https origin.

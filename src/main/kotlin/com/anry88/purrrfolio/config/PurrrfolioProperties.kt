@@ -11,6 +11,7 @@ data class PurrrfolioProperties(
     val marketing: MarketingProperties = MarketingProperties(),
     val notifications: NotificationProperties = NotificationProperties(),
     val miniapp: MiniAppProperties = MiniAppProperties(),
+    val web: WebProperties = WebProperties(),
 )
 
 data class MiniAppProperties(
@@ -28,6 +29,20 @@ data class MiniAppProperties(
 ) {
     init {
         require(maxAuthAgeSeconds in 60..604_800)
+        require(pageSize in 5..100)
+    }
+}
+
+data class WebProperties(
+    /**
+     * Master switch for the browser client at `/web`. Off until the browser
+     * version is ready for a pilot: the bot and Mini App are unaffected.
+     */
+    val enabled: Boolean = false,
+    /** Page size for browser lists; the marketplace keeps the bot's 5-per-page rule. */
+    val pageSize: Int = 24,
+) {
+    init {
         require(pageSize in 5..100)
     }
 }

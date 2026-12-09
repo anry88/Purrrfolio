@@ -1,0 +1,88 @@
+package com.anry88.purrrfolio.web
+
+import com.anry88.purrrfolio.config.PurrrfolioProperties
+import com.anry88.purrrfolio.config.TelegramProperties
+import com.anry88.purrrfolio.config.WebProperties
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import org.springframework.core.io.ClassPathResource
+import org.springframework.http.HttpStatus
+import org.springframework.mock.web.MockFilterChain
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
+
+class WebPageControllerTest {
+
+    private fun properties(enabled: Boolean) = PurrrfolioProperties(
+        telegram = TelegramProperties(botUsername = "PurrrfolioBot"),
+        web = WebProperties(enabled = enabled),
+    )
+
+    @Test
+    fun `disabled web client is hidden behind the flag`() {
+        val controller = WebPageController(properties(enabled = false))
+
+        assertThat(controller.web().statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+        assertThat(controller.launch().statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `enabled web client redirects to the shell`() {
+        val response = WebPageController(properties(enabled = true)).web()
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FOUND)
+        assertThat(response.headers.location).hasToString("/web/")
+    }
+
+    @Test
+    fun `launch exposes only public bootstrap values`() {
+        val response = WebPageController(properties(enabled = true)).launch()
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        val body = requireNotNull(response.body)
+        assertThat(body.keys).containsExactlyInAnyOrder("enabled", "botUsername", "pageSize", "loginUrl")
+        assertThat(body["enabled"]).isEqualTo(true)
+        assertThat(body["botUsername"]).isEqualTo("PurrrfolioBot")
+        assertThat(body["loginUrl"]).isNull()
+        assertThat(body.values.map { it?.toString().orEmpty() }).noneMatch { it.contains("token", true) }
+    }
+
+    @Test
+    fun `gate hides the shell and its api while disabled but leaves the bot alone`() {
+        val gate = WebClientGate(properties(enabled = false))
+
+        listOf("/web", "/web/", "/web/index.html", "/api/web", "/api/web/launch").forEach { path ->
+            val response = MockHttpServletResponse()
+            gate.doFilter(MockHttpServletRequest("GET", path), response, MockFilterChain())
+            assertThat(response.status).describedAs(path).isEqualTo(404)
+        }
+
+        val bot = MockHttpServletResponse()
+        gate.doFilter(MockHttpServletRequest("POST", "/bot"), bot, MockFilterChain())
+        assertThat(bot.status).isEqualTo(200)
+    }
+
+    @Test
+    fun `gate lets the shell through when enabled`() {
+        val gate = WebClientGate(properties(enabled = true))
+
+        val response = MockHttpServletResponse()
+        gate.doFilter(MockHttpServletRequest("GET", "/web/index.html"), response, MockFilterChain())
+
+        assertThat(response.status).isEqualTo(200)
+    }
+
+    @Test
+    fun `shell assets ship without secrets or game rules`() {
+        val index = ClassPathResource("static/web/index.html").inputStream.bufferedReader().use { it.readText() }
+        val script = ClassPathResource("static/web/web.js").inputStream.bufferedReader().use { it.readText() }
+        val text = index + script
+
+        assertThat(text).doesNotContain("BOT_TOKEN")
+        assertThat(text).doesNotContain("bot-token")
+        assertThat(text).doesNotContain("webhook")
+        assertThat(text).doesNotContain("initData")
+        assertThat(index).contains("skip")
+        assertThat(script).contains("api/web/launch")
+    }
+}

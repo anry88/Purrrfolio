@@ -195,6 +195,8 @@ cp src/main/resources/application-local.example.yml src/main/resources/applicati
 # edit application-local.yml with TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 # PAYMENT_PAYLOAD_SECRET, and the private ADMIN_TG_ID used for payment-support decisions.
 # For the Mini App set a public HTTPS PURRRFOLIO_PUBLICBASEURL (or MINIAPP_ENABLED=false).
+# The browser client shell is off by default: set WEB_CLIENT_ENABLED=true to serve
+# /web (docs/web/ has scope, auth and design; the game API is still being built).
 # Telegram only opens Mini Apps over HTTPS: for a real client run a tunnel to :8080
 # and use that origin. MINIAPP_DEV_TELEGRAM_ID is an API-only local escape hatch;
 # the page still requires Telegram.WebApp.initData, and the menu button is skipped
