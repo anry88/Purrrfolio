@@ -166,6 +166,7 @@ registrations in a calendar month; later newcomers still receive all 8 packs.
 - Implementation spec (bot + Mini App parity): [docs/implementation-spec.md](docs/implementation-spec.md)
 - Mini App screens and parity matrix: [docs/mini-app/design.md](docs/mini-app/design.md)
 - Browser version scope (planned, not shipped): [docs/web/scope.md](docs/web/scope.md)
+- Browser version auth and session model: [docs/web/auth.md](docs/web/auth.md)
 - Product overview: [docs/product-overview.md](docs/product-overview.md)
 - Architecture: [DOCUMENTATION.md](DOCUMENTATION.md)
 - Agent guide: [AGENTS.md](AGENTS.md)
