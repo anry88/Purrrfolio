@@ -117,6 +117,18 @@ You usually need to touch:
 - `src/main/resources/db/migration/` if schema changes are required
 - `docs/implementation-spec.md`
 
+## Task Commits
+
+- One finished Agent Tasklog task is one commit on the working branch. Commit before
+  calling `complete_task`, so Review points at an exact revision instead of a mixed
+  working tree.
+- Commit subject: `PUR-<n>: <short task title>`. The body states what changed, how it was
+  verified (`./gradlew test`, `node --check <file>`), and any limitation that remains.
+- Never mix two tasks in one commit. A shared prerequisite that has no task gets its own
+  task first, or an explicitly scoped `chore:` commit.
+- Push the branch after each task commit. Do not rewrite pushed history and do not commit
+  secrets, `.env`, or `application-local.yml`.
+
 ## Update Rules
 
 - If you change public product promises, update `README.md`.
