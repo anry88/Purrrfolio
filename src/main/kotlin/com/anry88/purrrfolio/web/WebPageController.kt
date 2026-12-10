@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.core.Ordered
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
@@ -53,10 +55,11 @@ class WebPageController(private val properties: PurrrfolioProperties) {
 
 /** Hides the whole browser surface while the feature flag is off. */
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 10)
 class WebClientGate(private val properties: PurrrfolioProperties) : OncePerRequestFilter() {
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        properties.web.enabled || !isWebPath(request.requestURI)
+        properties.web.enabled || !WebPaths.matches(request.requestURI)
 
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -65,7 +68,4 @@ class WebClientGate(private val properties: PurrrfolioProperties) : OncePerReque
     ) {
         response.sendError(HttpServletResponse.SC_NOT_FOUND)
     }
-
-    internal fun isWebPath(uri: String): Boolean =
-        uri == "/web" || uri.startsWith("/web/") || uri == "/api/web" || uri.startsWith("/api/web/")
 }

@@ -57,9 +57,11 @@ class WebPageControllerTest {
             assertThat(response.status).describedAs(path).isEqualTo(404)
         }
 
-        val bot = MockHttpServletResponse()
-        gate.doFilter(MockHttpServletRequest("POST", "/bot"), bot, MockFilterChain())
-        assertThat(bot.status).isEqualTo(200)
+        listOf("/bot", "/webhook").forEach { path ->
+            val other = MockHttpServletResponse()
+            gate.doFilter(MockHttpServletRequest("POST", path), other, MockFilterChain())
+            assertThat(other.status).describedAs(path).isEqualTo(200)
+        }
     }
 
     @Test

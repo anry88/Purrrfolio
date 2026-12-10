@@ -69,29 +69,38 @@ Mini App остаётся на `initData`; менять его вход эта �
 
 ## 5. CSRF, CORS, заголовки
 
-- **CSRF.** Двойная отправка: сервер выдаёт случайный `purrrfolio_csrf` (не HttpOnly)
-  и хранит его хеш в сессии; каждая мутация (`POST/PUT/PATCH/DELETE`) требует заголовок
-  `X-CSRF-Token`, сравниваемый константно. Дополнительно проверяется
-  `Origin`/`Sec-Fetch-Site`: только свой origin. `SameSite=Lax` не пропускает
-  cross-site POST.
+- **CSRF.** Двойная отправка: `GET /api/web/session` и вход выдают токен
+  `purrrfolio_csrf` (cookie без HttpOnly, чтобы клиент мог прочитать его) и возвращают
+  то же значение в теле ответа; в сессии хранится только его SHA-256. Каждая мутация
+  (`POST/PUT/PATCH/DELETE`) требует заголовок `X-CSRF-Token`, совпадающий с cookie, а
+  хеш заголовка — с сессией; сравнение константное. Дополнительно проверяется
+  `Origin`: только свой origin (для входа также `https://oauth.telegram.org`).
+  `SameSite=Lax` не пропускает cross-site POST.
 - **CORS.** Заголовков CORS нет; `/api/web/**` и `/web/**` предназначены для того же
   origin. Если появится отдельный статический хост, разрешается ровно один origin из
   конфигурации, без `*` и без credentials для чужих origin.
 - **Заголовки.** `Content-Security-Policy: default-src 'self'; img-src 'self' data:;
-  script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'`,
-  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
-  `Cross-Origin-Opener-Policy: same-origin`. Инлайновых скриптов в клиенте нет.
-- **Rate limiting.** Отдельные лимиты на вход (по IP) и на мутации (по сессии/IP);
-  превышение — 429, без деталей о внутреннем состоянии. Точные значения — конфиг
-  PUR-56.
+  script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none';
+  base-uri 'none'; form-action 'self'`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`,
+  `Permissions-Policy` без камеры/микрофона/геолокации, `Cache-Control: no-store` для
+  API. Инлайновых скриптов в клиенте нет; когда появится виджет входа, `script-src` и
+  `frame-src` дополнятся только доменами Telegram.
+- **Rate limiting.** Отдельные лимиты на вход (по адресу клиента) и на мутации (по
+  сессии); превышение — 429 с `Retry-After`, без деталей о внутреннем состоянии.
+  Значения по умолчанию: 10 входов в минуту (`WEB_CLIENT_LOGIN_PER_MINUTE`) и 120
+  мутаций в минуту (`WEB_CLIENT_MUTATIONS_PER_MINUTE`).
 - **SSRF/XSS.** Веб-клиент не принимает URL от игрока для серверных запросов; любые
   внешние вызовы идут только к Telegram API по фиксированным адресам. Вывод карточек и
   имён — текстом, без `innerHTML` из данных пользователя.
 
 ## 6. Рефералы и атрибуция
 
-- Ссылка вида `/web/?ref=ref_<ownerUserId>` запоминается в подписанной state-cookie
-  (`SameSite=Lax`, 10 минут) до возврата от Telegram.
+- Ссылка вида `/web/?ref=ref_<ownerUserId>`: клиент передаёт `ref` в
+  `POST /api/web/session` вместе с подписанными полями виджета. Отдельная state-cookie
+  не нужна: значение проверяется по шаблону `ref_\d{1,20}` на сервере, а сама
+  регистрация возможна только с валидной подписью Telegram, поэтому подмена `ref` не
+  даёт доступа к чужому аккаунту.
 - Источник применяется только при **создании** игрока и передаётся в
   `PlayerRegistrationService.registerIfMissing` в том же формате `ref_<id>`, что у бота,
   поэтому работают существующие лимит в месяц, идемпотентность и проверка self-referral
@@ -123,14 +132,21 @@ Mini App остаётся на `initData`; менять его вход эта �
 | Обход группы | `chatId` в веб-запросе | Веб-API не принимает `chatId`; Friends/рейтинг/розыгрыш только в Telegram (PUR-41) |
 | Двойное списание | Повтор после обрыва | Стабильный client operation id и квитанция в одной транзакции (PUR-45) |
 
-## 9. Что должна реализовать PUR-45
+## 9. Что реализует PUR-45
 
-- Верификатор Telegram Login Widget и тесты на подпись/свежесть/подмену.
-- Миграция `V25` и репозиторий `web_sessions` (создание, поиск по хешу, продление,
-  отзыв, «выйти везде»).
-- `/api/web/session` (вход по подписанным данным, `me`, logout), CSRF-выдача и
-  проверка, `Origin`-фильтр, rate limiting.
-- Тонкий адаптер к общим сервисам: те же DTO и обработчики, что Mini App, без копии
-  правил; собственные квитанции operation id для мутаций.
-- Тесты: чужой/просроченный вход, отсутствие сессии, CSRF без заголовка, чужой
-  origin, повтор мутации, совпадение состояния с ботом.
+- Верификатор Telegram Login Widget (`TelegramLoginWidget`) и тесты на подпись,
+  свежесть, подмену, чужого бота и отсутствующие поля.
+- Миграция `V25__web_sessions.sql` и `WebSessionRepository`: создание, поиск по хешу,
+  продление, отзыв, «выйти везде», счётчик активных; проверено на PostgreSQL.
+- `/api/web/session` (вход по подписанным данным, `me`, logout), CSRF-cookie и
+  проверка, `Origin`-фильтр, rate limiting с 429 и `Retry-After`; заголовки CSP,
+  `nosniff`, `no-referrer`, COOP; `no-store` для API.
+- Тонкий адаптер к общим сервисам: `/api/web/home`, `/api/web/album`,
+  `/api/web/album/{collectionId}`, `/api/web/pack`, `/api/web/freecard` вызывают те же
+  `MiniAppQueryService`/`MiniAppGameService`, что и Mini App; квитанции мутаций получают
+  префикс `web:`, поэтому не пересекаются с Mini App.
+- Тесты: чужой/просроченный вход, отсутствие сессии, CSRF без заголовка или cookie,
+  чужой origin, rate limit, отсутствие админ/групповых маршрутов, миграция и сессии на
+  PostgreSQL.
+- Экраны, виджет входа и остальные сценарии подключаются в PUR-46…PUR-55; до этого
+  `/web` остаётся выключенным флагом.

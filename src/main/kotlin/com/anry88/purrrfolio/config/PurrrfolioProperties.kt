@@ -41,9 +41,15 @@ data class WebProperties(
     val enabled: Boolean = false,
     /** Page size for browser lists; the marketplace keeps the bot's 5-per-page rule. */
     val pageSize: Int = 24,
+    /** Login attempts per client address per minute. */
+    val loginPerMinute: Int = 10,
+    /** Mutations per browser session per minute. */
+    val mutationsPerMinute: Int = 120,
 ) {
     init {
         require(pageSize in 5..100)
+        require(loginPerMinute in 1..1_000)
+        require(mutationsPerMinute in 1..10_000)
     }
 }
 

@@ -65,6 +65,8 @@ purrrfolio:
   web:
     enabled: ${WEB_CLIENT_ENABLED:false}
     page-size: ${WEB_CLIENT_PAGE_SIZE:24}
+    login-per-minute: ${WEB_CLIENT_LOGIN_PER_MINUTE:10}
+    mutations-per-minute: ${WEB_CLIENT_MUTATIONS_PER_MINUTE:120}
   miniapp:
     enabled: ${MINIAPP_ENABLED:true}
     dev-telegram-id: ${MINIAPP_DEV_TELEGRAM_ID:0}

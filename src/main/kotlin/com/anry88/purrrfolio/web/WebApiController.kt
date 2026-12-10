@@ -1,0 +1,254 @@
+package com.anry88.purrrfolio.web
+
+import com.anry88.purrrfolio.config.PurrrfolioProperties
+import com.anry88.purrrfolio.miniapp.CatalogDto
+import com.anry88.purrrfolio.miniapp.CollectionDetailDto
+import com.anry88.purrrfolio.miniapp.FreeCardAvailabilityDto
+import com.anry88.purrrfolio.miniapp.FreeCardResultDto
+import com.anry88.purrrfolio.miniapp.MiniAppConfigDto
+import com.anry88.purrrfolio.miniapp.MiniAppGameService
+import com.anry88.purrrfolio.miniapp.MiniAppQueryService
+import com.anry88.purrrfolio.miniapp.OperationRequest
+import com.anry88.purrrfolio.miniapp.PackOpenDto
+import com.anry88.purrrfolio.miniapp.ProfileDto
+import jakarta.servlet.http.HttpServletRequest
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseCookie
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.CookieValue
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
+import java.net.URI
+import java.time.Duration
+
+data class WebSessionDto(
+    val profile: ProfileDto,
+    val csrfToken: String,
+)
+
+data class WebHomeDto(
+    val profile: ProfileDto,
+    val config: MiniAppConfigDto,
+    val freeCard: FreeCardAvailabilityDto,
+)
+
+/**
+ * Browser API.
+ *
+ * There is no game logic here: every endpoint authenticates the cookie session, applies
+ * CSRF and origin checks, then calls the same `MiniAppQueryService` / `MiniAppGameService`
+ * that the Mini App uses. Receipts keep a `web:` prefix so a browser operation id can
+ * never collide with a Mini App one, while still using the shared receipt executor.
+ * Group and admin routes do not exist on this surface.
+ */
+@RestController
+@RequestMapping("/api/web", produces = [MediaType.APPLICATION_JSON_VALUE])
+class WebApiController(
+    private val properties: PurrrfolioProperties,
+    private val auth: WebAuthService,
+    private val rateLimiter: WebRateLimiter,
+    private val query: MiniAppQueryService,
+    private val game: MiniAppGameService,
+) {
+
+    @GetMapping("/session")
+    fun session(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): ResponseEntity<WebSessionDto> {
+        val context = auth.authenticate(token)
+        return ResponseEntity.ok()
+            // Refresh the readable half of the double-submit pair even if it was lost.
+            .header(HttpHeaders.SET_COOKIE, csrfCookie(context.csrfToken).toString())
+            .body(WebSessionDto(profile(context), context.csrfToken))
+    }
+
+    /** Telegram Login Widget posts its signed fields here as a form. */
+    @PostMapping("/session", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
+    fun login(
+        @RequestParam params: Map<String, String>,
+        @RequestHeader(HttpHeaders.USER_AGENT, required = false) userAgent: String?,
+        request: HttpServletRequest,
+    ): ResponseEntity<Void> {
+        rateLimiter.require(
+            key = "login:${clientAddress(request)}",
+            limit = properties.web.loginPerMinute,
+            window = ONE_MINUTE,
+        )
+        requireLoginOrigin(request)
+        val login = auth.login(params.minus("ref"), params["ref"], userAgent)
+        return ResponseEntity.status(HttpStatus.SEE_OTHER)
+            .header(HttpHeaders.SET_COOKIE, sessionCookie(login.token).toString())
+            .header(HttpHeaders.SET_COOKIE, csrfCookie(login.csrfToken).toString())
+            .location(URI.create("/web/#/home"))
+            .build()
+    }
+
+    @DeleteMapping("/session")
+    fun logout(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+    ): ResponseEntity<Void> {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        auth.logout(token)
+        return ResponseEntity.status(HttpStatus.NO_CONTENT)
+            .header(HttpHeaders.SET_COOKIE, clearedCookie(WebAuthService.COOKIE_NAME).toString())
+            .header(HttpHeaders.SET_COOKIE, clearedCookie(WebAuthService.CSRF_COOKIE_NAME).toString())
+            .build()
+    }
+
+    @GetMapping("/home")
+    fun home(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): WebHomeDto {
+        val context = auth.authenticate(token)
+        return WebHomeDto(profile(context), query.config(), query.freeCardAvailability(context.user))
+    }
+
+    @GetMapping("/album")
+    fun album(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): CatalogDto = query.catalog(auth.authenticate(token).user)
+
+    @GetMapping("/album/{collectionId}")
+    fun collection(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @PathVariable collectionId: String,
+    ): CollectionDetailDto {
+        val context = auth.authenticate(token)
+        return query.collection(context.user, collectionId)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "unknown collection")
+    }
+
+    @PostMapping("/pack")
+    fun openPack(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: OperationRequest,
+    ): PackOpenDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.openPack(context.user, webOperationId(body.operationId))
+    }
+
+    @PostMapping("/freecard")
+    fun claimFreeCard(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: OperationRequest,
+    ): FreeCardResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.claimFreeCard(context.user, webOperationId(body.operationId))
+    }
+
+    @ExceptionHandler(WebAuthException::class)
+    fun unauthorized(): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(mapOf("error" to "unauthorized"))
+
+    @ExceptionHandler(WebCsrfException::class)
+    fun forbidden(): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(HttpStatus.FORBIDDEN).body(mapOf("error" to "forbidden"))
+
+    @ExceptionHandler(WebRateLimitException::class)
+    fun rateLimited(error: WebRateLimitException): ResponseEntity<Map<String, String>> =
+        ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+            .header(HttpHeaders.RETRY_AFTER, error.retryAfterSeconds.toString())
+            .body(mapOf("error" to "rate_limited"))
+
+    private fun authenticateMutation(
+        token: String?,
+        csrf: String?,
+        csrfCookieValue: String?,
+        request: HttpServletRequest,
+    ): WebSessionContext {
+        val context = auth.authenticate(token)
+        rateLimiter.require(
+            key = "mutate:${context.record.id}",
+            limit = properties.web.mutationsPerMinute,
+            window = ONE_MINUTE,
+        )
+        requireSameOrigin(request)
+        auth.requireCsrf(context, csrf, csrfCookieValue)
+        return context
+    }
+
+    private fun profile(context: WebSessionContext): ProfileDto =
+        query.profile(context.user, context.record.firstName, context.record.username)
+
+    private fun webOperationId(raw: String): String {
+        val id = raw.trim()
+        if (id.length !in 8..120) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "operation id must be 8..120 characters")
+        }
+        return "web:$id"
+    }
+
+    private fun requireLoginOrigin(request: HttpServletRequest) {
+        val origin = request.getHeader(HttpHeaders.ORIGIN)?.trimEnd('/')
+        val allowed = origin != null &&
+            (origin.equals(publicOrigin(), ignoreCase = true) || origin == TELEGRAM_LOGIN_ORIGIN)
+        if (!allowed) throw ResponseStatusException(HttpStatus.FORBIDDEN, "untrusted origin")
+    }
+
+    private fun requireSameOrigin(request: HttpServletRequest) {
+        val origin = request.getHeader(HttpHeaders.ORIGIN)?.trimEnd('/') ?: ""
+        if (!origin.equals(publicOrigin(), ignoreCase = true)) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN, "untrusted origin")
+        }
+    }
+
+    private fun publicOrigin(): String = runCatching {
+        val uri = URI.create(properties.publicBaseUrl)
+        "${uri.scheme}://${uri.rawAuthority}"
+    }.getOrDefault("")
+
+    private fun clientAddress(request: HttpServletRequest): String =
+        request.remoteAddr?.takeIf { it.isNotBlank() } ?: "unknown"
+
+    private fun sessionCookie(token: String): ResponseCookie = ResponseCookie
+        .from(WebAuthService.COOKIE_NAME, token)
+        .httpOnly(true)
+        .secure(true)
+        .sameSite("Lax")
+        .path("/")
+        .maxAge(Duration.ofDays(WebAuthService.IDLE_DAYS))
+        .build()
+
+    private fun csrfCookie(token: String): ResponseCookie = ResponseCookie
+        .from(WebAuthService.CSRF_COOKIE_NAME, token)
+        .httpOnly(false)
+        .secure(true)
+        .sameSite("Lax")
+        .path("/")
+        .maxAge(Duration.ofDays(WebAuthService.IDLE_DAYS))
+        .build()
+
+    private fun clearedCookie(name: String): ResponseCookie = ResponseCookie
+        .from(name, "")
+        .httpOnly(name == WebAuthService.COOKIE_NAME)
+        .secure(true)
+        .sameSite("Lax")
+        .path("/")
+        .maxAge(Duration.ZERO)
+        .build()
+
+    private companion object {
+        val ONE_MINUTE: Duration = Duration.ofMinutes(1)
+        const val TELEGRAM_LOGIN_ORIGIN = "https://oauth.telegram.org"
+    }
+}
