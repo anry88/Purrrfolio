@@ -17,9 +17,10 @@ class WebSecurityHeadersFilterTest {
 
         assertThat(response.getHeader("Content-Security-Policy"))
             .contains("default-src 'self'")
-            .contains("script-src 'self'")
+            .contains("script-src 'self' https://telegram.org")
+            .contains("frame-src https://oauth.telegram.org")
             .contains("frame-ancestors 'none'")
-            .doesNotContain("unsafe-inline")
+            .doesNotContain("script-src 'self' https://telegram.org 'unsafe-inline'")
         assertThat(response.getHeader("X-Content-Type-Options")).isEqualTo("nosniff")
         assertThat(response.getHeader("Referrer-Policy")).isEqualTo("no-referrer")
         assertThat(response.getHeader("Cross-Origin-Opener-Policy")).isEqualTo("same-origin")

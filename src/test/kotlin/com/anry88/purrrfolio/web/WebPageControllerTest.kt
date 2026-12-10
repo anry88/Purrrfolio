@@ -23,7 +23,20 @@ class WebPageControllerTest {
         val controller = WebPageController(properties(enabled = false))
 
         assertThat(controller.web().statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+        assertThat(controller.shell().statusCode).isEqualTo(HttpStatus.NOT_FOUND)
         assertThat(controller.launch().statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `the shell itself is served as html`() {
+        val response = WebPageController(properties(enabled = true)).shell()
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(requireNotNull(response.headers.contentType).toString())
+            .isEqualTo("text/html;charset=UTF-8")
+        assertThat(response.headers.cacheControl).isEqualTo("no-cache")
+        val html = requireNotNull(response.body).inputStream.bufferedReader().use { it.readText() }
+        assertThat(html).contains("web.js").contains("web.css")
     }
 
     @Test
@@ -78,6 +91,7 @@ class WebPageControllerTest {
     fun `shell assets ship without secrets or game rules`() {
         val index = ClassPathResource("static/web/index.html").inputStream.bufferedReader().use { it.readText() }
         val script = ClassPathResource("static/web/web.js").inputStream.bufferedReader().use { it.readText() }
+        val styles = ClassPathResource("static/web/web.css").inputStream.bufferedReader().use { it.readText() }
         val text = index + script
 
         assertThat(text).doesNotContain("BOT_TOKEN")
@@ -85,6 +99,11 @@ class WebPageControllerTest {
         assertThat(text).doesNotContain("webhook")
         assertThat(text).doesNotContain("initData")
         assertThat(index).contains("skip")
-        assertThat(script).contains("api/web/launch")
+        assertThat(script).contains("/api/web/launch")
+        assertThat(script).contains("/api/web/session")
+        assertThat(script).contains("telegram-widget.js")
+        assertThat(script).contains("/api/web/session/callback")
+        assertThat(script).doesNotContain("localStorage.setItem(\"purrrfolio.csrf")
+        assertThat(styles).contains(".card-grid").contains(".collection-grid")
     }
 }

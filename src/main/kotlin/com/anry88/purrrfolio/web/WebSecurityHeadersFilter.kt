@@ -45,8 +45,9 @@ class WebSecurityHeadersFilter : OncePerRequestFilter() {
     }
 
     private companion object {
-        const val CSP = "default-src 'self'; img-src 'self' data:; script-src 'self'; " +
-            "style-src 'self'; connect-src 'self'; frame-ancestors 'none'; " +
-            "base-uri 'none'; form-action 'self'"
+        const val CSP = "default-src 'self'; img-src 'self' data:; " +
+            "script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; " +
+            "connect-src 'self'; frame-src https://oauth.telegram.org; " +
+            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     }
 }

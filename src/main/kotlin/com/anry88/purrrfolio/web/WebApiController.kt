@@ -1,16 +1,20 @@
 package com.anry88.purrrfolio.web
 
 import com.anry88.purrrfolio.config.PurrrfolioProperties
+import com.anry88.purrrfolio.i18n.GameLocale
+import com.anry88.purrrfolio.miniapp.CardDto
 import com.anry88.purrrfolio.miniapp.CatalogDto
 import com.anry88.purrrfolio.miniapp.CollectionDetailDto
 import com.anry88.purrrfolio.miniapp.FreeCardAvailabilityDto
 import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MiniAppConfigDto
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
+import com.anry88.purrrfolio.miniapp.LanguageRequest
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.OperationRequest
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
+import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.CookieValue
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -60,6 +65,7 @@ class WebApiController(
     private val rateLimiter: WebRateLimiter,
     private val query: MiniAppQueryService,
     private val game: MiniAppGameService,
+    private val users: UserRepository,
 ) {
 
     @GetMapping("/session")
@@ -86,12 +92,36 @@ class WebApiController(
             window = ONE_MINUTE,
         )
         requireLoginOrigin(request)
-        val login = auth.login(params.minus("ref"), params["ref"], userAgent)
-        return ResponseEntity.status(HttpStatus.SEE_OTHER)
-            .header(HttpHeaders.SET_COOKIE, sessionCookie(login.token).toString())
-            .header(HttpHeaders.SET_COOKIE, csrfCookie(login.csrfToken).toString())
-            .location(URI.create("/web/#/home"))
-            .build()
+        return signedIn(auth.login(params.minus("ref"), params["ref"], userAgent))
+    }
+
+    /**
+     * Telegram Login Widget `data-auth-url` target: the widget redirects here with
+     * the signed fields as a query. There is no request Origin on a top-level
+     * navigation, so the signature and the 5-minute auth_date window are the
+     * authentication. Failures go back to the shell without a reason.
+     */
+    @GetMapping("/session/callback")
+    fun loginCallback(
+        @RequestParam params: Map<String, String>,
+        @CookieValue(REF_COOKIE_NAME, required = false) refCookie: String?,
+        @RequestHeader(HttpHeaders.USER_AGENT, required = false) userAgent: String?,
+        request: HttpServletRequest,
+    ): ResponseEntity<Void> {
+        rateLimiter.require(
+            key = "login:${clientAddress(request)}",
+            limit = properties.web.loginPerMinute,
+            window = ONE_MINUTE,
+        )
+        val ref = params["ref"] ?: refCookie
+        val login = try {
+            auth.login(params.minus("ref"), ref, userAgent)
+        } catch (_: WebAuthException) {
+            return ResponseEntity.status(HttpStatus.SEE_OTHER)
+                .location(URI.create("/web/?login=error#/home"))
+                .build()
+        }
+        return signedIn(login)
     }
 
     @DeleteMapping("/session")
@@ -109,6 +139,22 @@ class WebApiController(
             .build()
     }
 
+    @PatchMapping("/me/language")
+    fun updateLanguage(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: LanguageRequest,
+    ): ProfileDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        val locale = GameLocale.entries.firstOrNull { it.code == body.language.trim().lowercase() }
+            ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "unsupported language")
+        users.updateLanguage(context.user.id, locale.code)
+        val fresh = users.findById(context.user.id) ?: context.user
+        return query.profile(fresh, context.record.firstName, context.record.username)
+    }
+
     @GetMapping("/home")
     fun home(
         @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
@@ -121,6 +167,16 @@ class WebApiController(
     fun album(
         @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
     ): CatalogDto = query.catalog(auth.authenticate(token).user)
+
+    @GetMapping("/cards/{cardId}")
+    fun card(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @PathVariable cardId: String,
+    ): CardDto {
+        val context = auth.authenticate(token)
+        return query.card(context.user, cardId)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "unknown card")
+    }
 
     @GetMapping("/album/{collectionId}")
     fun collection(
@@ -187,6 +243,14 @@ class WebApiController(
         return context
     }
 
+    private fun signedIn(login: WebLogin): ResponseEntity<Void> =
+        ResponseEntity.status(HttpStatus.SEE_OTHER)
+            .header(HttpHeaders.SET_COOKIE, sessionCookie(login.token).toString())
+            .header(HttpHeaders.SET_COOKIE, csrfCookie(login.csrfToken).toString())
+            .header(HttpHeaders.SET_COOKIE, clearedCookie(REF_COOKIE_NAME).toString())
+            .location(URI.create("/web/#/home"))
+            .build()
+
     private fun profile(context: WebSessionContext): ProfileDto =
         query.profile(context.user, context.record.firstName, context.record.username)
 
@@ -212,6 +276,14 @@ class WebApiController(
         }
     }
 
+    /**
+     * Session cookies are `Secure` whenever the configured public origin is HTTPS.
+     * A plain-HTTP local run (feature flag on, no Telegram widget domain) still has
+     * to accept its own cookies, and it cannot leak them over a secure transport it
+     * does not use.
+     */
+    private fun secureCookies(): Boolean = publicOrigin().startsWith("https://", ignoreCase = true)
+
     private fun publicOrigin(): String = runCatching {
         val uri = URI.create(properties.publicBaseUrl)
         "${uri.scheme}://${uri.rawAuthority}"
@@ -223,7 +295,7 @@ class WebApiController(
     private fun sessionCookie(token: String): ResponseCookie = ResponseCookie
         .from(WebAuthService.COOKIE_NAME, token)
         .httpOnly(true)
-        .secure(true)
+        .secure(secureCookies())
         .sameSite("Lax")
         .path("/")
         .maxAge(Duration.ofDays(WebAuthService.IDLE_DAYS))
@@ -232,7 +304,7 @@ class WebApiController(
     private fun csrfCookie(token: String): ResponseCookie = ResponseCookie
         .from(WebAuthService.CSRF_COOKIE_NAME, token)
         .httpOnly(false)
-        .secure(true)
+        .secure(secureCookies())
         .sameSite("Lax")
         .path("/")
         .maxAge(Duration.ofDays(WebAuthService.IDLE_DAYS))
@@ -241,7 +313,7 @@ class WebApiController(
     private fun clearedCookie(name: String): ResponseCookie = ResponseCookie
         .from(name, "")
         .httpOnly(name == WebAuthService.COOKIE_NAME)
-        .secure(true)
+        .secure(secureCookies())
         .sameSite("Lax")
         .path("/")
         .maxAge(Duration.ZERO)
@@ -249,6 +321,7 @@ class WebApiController(
 
     private companion object {
         val ONE_MINUTE: Duration = Duration.ofMinutes(1)
+        const val REF_COOKIE_NAME = "purrrfolio_ref"
         const val TELEGRAM_LOGIN_ORIGIN = "https://oauth.telegram.org"
     }
 }

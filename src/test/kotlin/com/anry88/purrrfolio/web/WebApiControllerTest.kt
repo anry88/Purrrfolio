@@ -3,8 +3,10 @@ package com.anry88.purrrfolio.web
 import com.anry88.purrrfolio.config.PurrrfolioProperties
 import com.anry88.purrrfolio.config.TelegramProperties
 import com.anry88.purrrfolio.config.WebProperties
+import com.anry88.purrrfolio.game.PlayerRegistrationResult
 import com.anry88.purrrfolio.game.PlayerRegistrationService
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
+import com.anry88.purrrfolio.miniapp.CardDto
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
@@ -13,6 +15,8 @@ import com.anry88.purrrfolio.observability.GameMetrics
 import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.hasItem
+import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.stubbing.Answer
@@ -22,6 +26,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -33,6 +38,7 @@ import java.util.UUID
 class WebApiControllerTest {
 
     private var activeRecord: WebSessionRecord? = null
+    private val registration = mock(PlayerRegistrationService::class.java)
     private val sessions = mock(WebSessionRepository::class.java, Answer { invocation ->
         when (invocation.method.name) {
             "create" -> UUID.randomUUID()
@@ -53,12 +59,12 @@ class WebApiControllerTest {
     private val auth = WebAuthService(
         properties = properties,
         users = users,
-        registration = mock(PlayerRegistrationService::class.java),
+        registration = registration,
         sessions = sessions,
         metrics = mock(GameMetrics::class.java),
     )
     private val mvc: MockMvc = MockMvcBuilders
-        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game))
+        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, users))
         .build()
 
     private val user = User(
@@ -136,6 +142,36 @@ class WebApiControllerTest {
     }
 
     @Test
+    fun `a plain http origin gets cookies without the secure flag`() {
+        val local = PurrrfolioProperties(
+            publicBaseUrl = "http://localhost:8080",
+            telegram = TelegramProperties(botToken = WebLoginTestData.BOT_TOKEN, botUsername = "PurrrfolioBot"),
+            web = WebProperties(enabled = true),
+        )
+        val localAuth = WebAuthService(
+            properties = local,
+            users = users,
+            registration = registration,
+            sessions = sessions,
+            metrics = mock(GameMetrics::class.java),
+        )
+        val localMvc = MockMvcBuilders
+            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, users))
+            .build()
+        `when`(users.findByTelegramUserId(7001)).thenReturn(user)
+        val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
+        val request = post("/api/web/session")
+            .header("Origin", "http://localhost:8080")
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+        signed.forEach { (key, value) -> request.param(key, value) }
+
+        localMvc.perform(request)
+            .andExpect(status().isSeeOther)
+            .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+            .andExpect(header().string("Set-Cookie", not(containsString("Secure"))))
+    }
+
+    @Test
     fun `mutations need the csrf header`() {
         givenSession()
 
@@ -179,6 +215,98 @@ class WebApiControllerTest {
         ).andExpect(status().isOk)
 
         verify(game).openPack(user, "web:operation-1234")
+    }
+
+    @Test
+    fun `the widget callback signs the player in and redirects to the shell`() {
+        `when`(users.findByTelegramUserId(7001)).thenReturn(user)
+        val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
+        val request = get("/api/web/session/callback")
+        signed.forEach { (key, value) -> request.param(key, value) }
+
+        mvc.perform(request)
+            .andExpect(status().isSeeOther)
+            .andExpect(header().string("Location", "/web/#/home"))
+            .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+            .andExpect(header().stringValues("Set-Cookie", hasItem(containsString("purrrfolio_csrf"))))
+    }
+
+    @Test
+    fun `a referral cookie is used when the callback has no ref parameter`() {
+        `when`(users.findByTelegramUserId(7001)).thenReturn(null)
+        `when`(registration.registerIfMissing(7001, "en", "ref_42"))
+            .thenReturn(PlayerRegistrationResult(user, created = true))
+        val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
+        val request = get("/api/web/session/callback").cookie(Cookie("purrrfolio_ref", "ref_42"))
+        signed.forEach { (key, value) -> request.param(key, value) }
+
+        mvc.perform(request).andExpect(status().isSeeOther)
+
+        verify(registration).registerIfMissing(7001, "en", "ref_42")
+    }
+
+    @Test
+    fun `a forged widget callback returns to the sign-in screen without a cookie`() {
+        val signed = WebLoginTestData.params(id = 7001, breakHash = true)
+        val request = get("/api/web/session/callback")
+        signed.forEach { (key, value) -> request.param(key, value) }
+
+        mvc.perform(request)
+            .andExpect(status().isSeeOther)
+            .andExpect(header().string("Location", "/web/?login=error#/home"))
+            .andExpect(header().doesNotExist("Set-Cookie"))
+    }
+
+    @Test
+    fun `a card lookup returns the shared card read model or 404`() {
+        givenSession()
+        val card = CardDto(
+            id = "sleepy", name = "Sleepy", collectionId = "cozy", collectionName = "Cozy",
+            rarity = "common", rarityLabel = "Common", rarityEmoji = "🌙",
+            image = "/assets/cards/sleepy.png", special = false, limited = false,
+            event = null, owned = 2, droppable = true,
+        )
+        `when`(query.card(user, "sleepy")).thenReturn(card)
+
+        mvc.perform(get("/api/web/cards/sleepy").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.id").value("sleepy"))
+            .andExpect(jsonPath("$.owned").value(2))
+
+        mvc.perform(get("/api/web/cards/missing").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `changing the shared player language needs csrf and persists`() {
+        givenSession()
+
+        mvc.perform(
+            patch("/api/web/me/language")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"language":"ru"}"""),
+        ).andExpect(status().isOk)
+
+        verify(users).updateLanguage(1, "ru")
+    }
+
+    @Test
+    fun `an unsupported language is rejected`() {
+        givenSession()
+
+        mvc.perform(
+            patch("/api/web/me/language")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"language":"de"}"""),
+        ).andExpect(status().isBadRequest)
     }
 
     @Test

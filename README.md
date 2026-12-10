@@ -165,7 +165,7 @@ registrations in a calendar month; later newcomers still receive all 8 packs.
 
 - Implementation spec (bot + Mini App parity): [docs/implementation-spec.md](docs/implementation-spec.md)
 - Mini App screens and parity matrix: [docs/mini-app/design.md](docs/mini-app/design.md)
-- Browser version scope (planned, not shipped): [docs/web/scope.md](docs/web/scope.md)
+- Browser version scope (in progress behind `WEB_CLIENT_ENABLED`): [docs/web/scope.md](docs/web/scope.md)
 - Browser version auth and session model: [docs/web/auth.md](docs/web/auth.md)
 - Browser version screens and accessibility: [docs/web/design.md](docs/web/design.md)
 - Product overview: [docs/product-overview.md](docs/product-overview.md)
@@ -195,8 +195,11 @@ cp src/main/resources/application-local.example.yml src/main/resources/applicati
 # edit application-local.yml with TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 # PAYMENT_PAYLOAD_SECRET, and the private ADMIN_TG_ID used for payment-support decisions.
 # For the Mini App set a public HTTPS PURRRFOLIO_PUBLICBASEURL (or MINIAPP_ENABLED=false).
-# The browser client shell is off by default: set WEB_CLIENT_ENABLED=true to serve
-# /web (docs/web/ has scope, auth and design; the game API is still being built).
+# The browser client is off by default: set WEB_CLIENT_ENABLED=true to serve /web.
+# It has Telegram sign-in, the album, collection and card screens; pack, free card,
+# market, trade and settings screens are still being built (docs/web/).
+# Telegram sign-in requires the public origin to be bound to the bot in BotFather
+# with /setdomain.
 # Telegram only opens Mini Apps over HTTPS: for a real client run a tunnel to :8080
 # and use that origin. MINIAPP_DEV_TELEGRAM_ID is an API-only local escape hatch;
 # the page still requires Telegram.WebApp.initData, and the menu button is skipped

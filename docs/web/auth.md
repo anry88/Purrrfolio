@@ -53,7 +53,7 @@ Mini App остаётся на `initData`; менять его вход эта �
 
 | Свойство | Значение |
 | --- | --- |
-| Cookie | `purrrfolio_web`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, без `Domain` |
+| Cookie | `purrrfolio_web_session`, `HttpOnly`, `Secure` (если публичный origin — HTTPS), `SameSite=Lax`, `Path=/`, без `Domain` |
 | Токен | 32 случайных байта (`SecureRandom`), base64url; в БД хранится только `SHA-256(token)` |
 | Таблица | `web_sessions(id UUID, user_id, token_hash UNIQUE, created_at, last_seen_at, idle_expires_at, absolute_expires_at, csrf_hash, user_agent_hash, revoked_at)` — миграция `V25` в PUR-45 |
 | Idle TTL | 7 дней; продлевается не чаще одного раза в 5 минут, чтобы не писать на каждый запрос |
@@ -80,12 +80,14 @@ Mini App остаётся на `initData`; менять его вход эта �
   origin. Если появится отдельный статический хост, разрешается ровно один origin из
   конфигурации, без `*` и без credentials для чужих origin.
 - **Заголовки.** `Content-Security-Policy: default-src 'self'; img-src 'self' data:;
-  script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none';
+  script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline';
+  connect-src 'self'; frame-src https://oauth.telegram.org; frame-ancestors 'none';
   base-uri 'none'; form-action 'self'`, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`,
   `Permissions-Policy` без камеры/микрофона/геолокации, `Cache-Control: no-store` для
-  API. Инлайновых скриптов в клиенте нет; когда появится виджет входа, `script-src` и
-  `frame-src` дополнятся только доменами Telegram.
+  API. Инлайновых скриптов в клиенте нет; из внешнего разрешён только скрипт виджета
+  Telegram и его iframe, а `'unsafe-inline'` — только для стилей (виджет и полосы
+  прогресса), не для скриптов.
 - **Rate limiting.** Отдельные лимиты на вход (по адресу клиента) и на мутации (по
   сессии); превышение — 429 с `Retry-After`, без деталей о внутреннем состоянии.
   Значения по умолчанию: 10 входов в минуту (`WEB_CLIENT_LOGIN_PER_MINUTE`) и 120
@@ -96,11 +98,11 @@ Mini App остаётся на `initData`; менять его вход эта �
 
 ## 6. Рефералы и атрибуция
 
-- Ссылка вида `/web/?ref=ref_<ownerUserId>`: клиент передаёт `ref` в
-  `POST /api/web/session` вместе с подписанными полями виджета. Отдельная state-cookie
-  не нужна: значение проверяется по шаблону `ref_\d{1,20}` на сервере, а сама
-  регистрация возможна только с валидной подписью Telegram, поэтому подмена `ref` не
-  даёт доступа к чужому аккаунту.
+- Ссылка вида `/web/?ref=ref_<ownerUserId>`: клиент запоминает значение в cookie
+  `purrrfolio_ref` (`Path=/`, `SameSite=Lax`, 10 минут) и передаёт его на сервер при
+  входе. Значение проверяется по шаблону `ref_\d{1,20}`; cookie не подписана, но
+  подмена `ref` не даёт доступа к чужому аккаунту — регистрация возможна только с
+  валидной подписью Telegram, а существующий игрок награду не получает.
 - Источник применяется только при **создании** игрока и передаётся в
   `PlayerRegistrationService.registerIfMissing` в том же формате `ref_<id>`, что у бота,
   поэтому работают существующие лимит в месяц, идемпотентность и проверка self-referral
@@ -138,11 +140,13 @@ Mini App остаётся на `initData`; менять его вход эта �
   свежесть, подмену, чужого бота и отсутствующие поля.
 - Миграция `V25__web_sessions.sql` и `WebSessionRepository`: создание, поиск по хешу,
   продление, отзыв, «выйти везде», счётчик активных; проверено на PostgreSQL.
-- `/api/web/session` (вход по подписанным данным, `me`, logout), CSRF-cookie и
-  проверка, `Origin`-фильтр, rate limiting с 429 и `Retry-After`; заголовки CSP,
-  `nosniff`, `no-referrer`, COOP; `no-store` для API.
+- `/api/web/session` (вход по подписанным данным, `me`, logout) и
+  `/api/web/session/callback` для redirect-режима виджета; CSRF-cookie и проверка,
+  `Origin`-фильтр, rate limiting с 429 и `Retry-After`; заголовки CSP, `nosniff`,
+  `no-referrer`, COOP; `no-store` для API.
 - Тонкий адаптер к общим сервисам: `/api/web/home`, `/api/web/album`,
-  `/api/web/album/{collectionId}`, `/api/web/pack`, `/api/web/freecard` вызывают те же
+  `/api/web/album/{collectionId}`, `/api/web/cards/{cardId}`, `/api/web/me/language`,
+  `/api/web/pack`, `/api/web/freecard` вызывают те же
   `MiniAppQueryService`/`MiniAppGameService`, что и Mini App; квитанции мутаций получают
   префикс `web:`, поэтому не пересекаются с Mini App.
 - Тесты: чужой/просроченный вход, отсутствие сессии, CSRF без заголовка или cookie,
