@@ -265,6 +265,11 @@ h2 {
 
     .rail {
         display: flex;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100dvh;
+        overflow-y: auto;
     }
 
     .rail-link {
@@ -698,5 +703,102 @@ h2 {
 
     .detail {
         grid-template-columns: minmax(280px, 420px) 1fr;
+    }
+}
+
+/* ---- Pack and free-card screens ------------------------------------------ */
+
+.pack-hero {
+    margin: 4px 0;
+    font-size: 3rem;
+    line-height: 1;
+    text-align: center;
+}
+
+.pack-count {
+    margin: 0;
+    text-align: center;
+}
+
+.pack-count strong {
+    font-size: 1.6rem;
+}
+
+.pack-summary {
+    margin: 0;
+    font-weight: 700;
+}
+
+.reveal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reveal-grid.single {
+    grid-template-columns: minmax(0, 200px);
+}
+
+.reveal-card {
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg-2);
+    animation: reveal-in 0.35s ease-out both;
+}
+
+.reveal-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--card);
+}
+
+.reveal-card .card-name {
+    font-weight: 700;
+}
+
+.reveal-card .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+}
+
+.new-badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+}
+
+@keyframes reveal-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (min-width: 640px) {
+    .reveal-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .reveal-grid.single {
+        grid-template-columns: minmax(0, 220px);
     }
 }

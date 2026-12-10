@@ -53,9 +53,11 @@ class WebPageControllerTest {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         val body = requireNotNull(response.body)
-        assertThat(body.keys).containsExactlyInAnyOrder("enabled", "botUsername", "pageSize", "loginUrl")
+        assertThat(body.keys)
+            .containsExactlyInAnyOrder("enabled", "botUsername", "pageSize", "cardsPerPack", "loginUrl")
         assertThat(body["enabled"]).isEqualTo(true)
         assertThat(body["botUsername"]).isEqualTo("PurrrfolioBot")
+        assertThat(body["cardsPerPack"]).isEqualTo(3)
         assertThat(body["loginUrl"]).isNull()
         assertThat(body.values.map { it?.toString().orEmpty() }).noneMatch { it.contains("token", true) }
     }

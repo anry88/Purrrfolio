@@ -39,7 +39,7 @@
 ## 3. Матрица личных сценариев
 
 Столбец «Проверка» указывает, чем сценарий уже покрыт или будет покрыт. Строки без
-готового веб-теста помечены `PUR-45/58` — до их появления публичных заявлений о вебе нет.
+готового веб-теста помечены `PUR-58` — до пилота публичных заявлений о вебе нет.
 
 | Сценарий | Роль/контекст | Веб-экран/действие | Общий серверный код | Проверка |
 | --- | --- | --- | --- | --- |
@@ -47,8 +47,8 @@
 | Существующий игрок | игрок | `home` показывает тот же альбом/паки/XP | `MiniAppQueryService` | совпадение с ботом на одних данных (PUR-45) |
 | Альбом и каталог | игрок | `album` → `collection` → `card` | `MiniAppQueryService.catalog/collection/ownedCards` | прогресс совпадает с ботом (Mini App-тесты) |
 | Награда за коллекцию | игрок | `collection` | `CollectionCompletionRewardService`, версионная квитанция | награда один раз, состояние из общего ledger (PUR-45) |
-| Открытие пака | игрок | `pack` | `PackOpeningTransactionService` | двойной тап/повтор = один пак; гонка с ботом = одно списание (PUR-45/58) |
-| Бесплатная карточка | игрок | `freecard` | `FreeCardClaimTransactionService` | кулдаун общий с ботом; повтор не крутит заново |
+| Открытие пака | игрок | `pack` | `PackOpeningTransactionService` | веб передаёт `web:`-id и тот же повтор возвращает сохранённую выдачу (`WebApiControllerTest`); один пак на гонку с ботом — Mini App-тест |
+| Бесплатная карточка | игрок | `freecard` | `FreeCardClaimTransactionService` | кулдаун общий с ботом; веб передаёт `web:`-id, повтор не крутит заново (`WebApiControllerTest` + Mini App-тест) |
 | Крафт | игрок | `craft` | `CraftService.melt` | последняя копия не сгорает; очки и пак атомарны |
 | Random Trade | игрок | `trade` | `RandomTradeService.offer/returnToOwner` | один пул с ботом; отмена/повтор не удваивают |
 | Биржа | игрок | `market` | `MarketService`, `MarketRepository`, `MarketListingExpiryService` | 5 на страницу; просроченный лот не исполняется; escrow один раз |

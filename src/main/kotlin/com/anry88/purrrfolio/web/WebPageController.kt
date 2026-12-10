@@ -63,6 +63,7 @@ class WebPageController(private val properties: PurrrfolioProperties) {
                     "enabled" to true,
                     "botUsername" to properties.telegram.botUsername,
                     "pageSize" to properties.web.pageSize,
+                    "cardsPerPack" to properties.economy.cardsPerPack,
                     "loginUrl" to null,
                 ),
             )

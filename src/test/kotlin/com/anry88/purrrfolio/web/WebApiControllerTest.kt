@@ -7,6 +7,7 @@ import com.anry88.purrrfolio.game.PlayerRegistrationResult
 import com.anry88.purrrfolio.game.PlayerRegistrationService
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
 import com.anry88.purrrfolio.miniapp.CardDto
+import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
@@ -20,6 +21,7 @@ import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.stubbing.Answer
+import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.springframework.http.MediaType
@@ -215,6 +217,61 @@ class WebApiControllerTest {
         ).andExpect(status().isOk)
 
         verify(game).openPack(user, "web:operation-1234")
+    }
+
+    @Test
+    fun `free card claim passes a web-prefixed operation id to the shared service`() {
+        givenSession()
+        `when`(game.claimFreeCard(user, "web:operation-1234"))
+            .thenReturn(FreeCardResultDto(status = "wait"))
+
+        mvc.perform(
+            post("/api/web/freecard")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"operationId":"operation-1234"}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("wait"))
+
+        verify(game).claimFreeCard(user, "web:operation-1234")
+    }
+
+    @Test
+    fun `the same pack operation retried returns the stored opening`() {
+        givenSession()
+        val opened = PackOpenDto(
+            status = "opened",
+            cards = listOf(
+                CardDto(
+                    id = "sleepy", name = "Sleepy", collectionId = "cozy", collectionName = "Cozy",
+                    rarity = "common", rarityLabel = "Common", rarityEmoji = "🌙",
+                    image = "/assets/cards/sleepy.png", special = false, limited = false,
+                    event = null, owned = 1, droppable = true,
+                ),
+            ),
+            newCardIds = listOf("sleepy"),
+            remainingPacks = 2,
+        )
+        `when`(game.openPack(user, "web:operation-1234")).thenReturn(opened)
+
+        repeat(2) {
+            mvc.perform(
+                post("/api/web/pack")
+                    .header("Origin", "https://purrrfolio.example")
+                    .header(WebAuthService.CSRF_HEADER, csrf)
+                    .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                    .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"operationId":"operation-1234"}"""),
+            ).andExpect(status().isOk)
+                .andExpect(jsonPath("$.cards[0].id").value("sleepy"))
+                .andExpect(jsonPath("$.remainingPacks").value(2))
+        }
+
+        verify(game, times(2)).openPack(user, "web:operation-1234")
     }
 
     @Test

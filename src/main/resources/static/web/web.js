@@ -115,6 +115,24 @@
             rarityEpic: "Epic",
             rarityMythic: "Mythic",
             rarityLegendary: "Legendary",
+            packReady: "Ready to open",
+            packLeft: "Packs left",
+            packHint: "Every pack holds {count} cards. The pack is spent only once; a retry after a network error returns the same cards.",
+            noPacks: "No packs left",
+            noPacksHint: "Packs come from the shop, from duplicate crafting or from referrals. The bot keeps them in the same account.",
+            opening: "Opening the pack…",
+            packOpened: "Pack opened",
+            packSummary: "{count} cards, {new} new",
+            newCard: "New",
+            openAnother: "Open another pack",
+            toAlbum: "Go to the album",
+            claimCard: "Claim the card",
+            claiming: "Claiming…",
+            cardClaimed: "You got {name}",
+            cardOwned: "You own {count} of them",
+            nextCard: "Next card {time}",
+            packPending: "The pack is not opened yet. Try again — the same opening will be returned, not a new one.",
+            collectionDone: "Collection completed: {name}",
             screenshotNote: "Card art loads from the same catalogue as the bot."
         },
         ru: {
@@ -215,6 +233,24 @@
             rarityEpic: "Эпическая",
             rarityMythic: "Мифическая",
             rarityLegendary: "Легендарная",
+            packReady: "Можно открывать",
+            packLeft: "Осталось паков",
+            packHint: "В паке {count} карт. Пак списывается один раз: повтор после ошибки сети вернёт те же карты.",
+            noPacks: "Паков нет",
+            noPacksHint: "Паки дают магазин, крафт дубликатов и рефералы. Бот видит тот же баланс.",
+            opening: "Открываем пак…",
+            packOpened: "Пак открыт",
+            packSummary: "{count} карт, новых: {new}",
+            newCard: "Новая",
+            openAnother: "Открыть ещё пак",
+            toAlbum: "Перейти в альбом",
+            claimCard: "Забрать карту",
+            claiming: "Забираем…",
+            cardClaimed: "Вам выпала {name}",
+            cardOwned: "Таких карт: {count}",
+            nextCard: "Следующая карта {time}",
+            packPending: "Пак ещё не открыт. Повторите — вернётся то же открытие, а не новое.",
+            collectionDone: "Коллекция собрана: {name}",
             screenshotNote: "Арт карт загружается из того же каталога, что у бота."
         }
     };
@@ -521,6 +557,8 @@
         if (state.route === "album") return renderAlbum(view);
         if (state.route === "collection") return renderCollection(view);
         if (state.route === "card") return renderCard(view);
+        if (state.route === "pack") return renderPack(view);
+        if (state.route === "freecard") return renderFreeCard(view);
         if (state.route === "settings") return renderSettings(view);
         if (state.route === "groups") return renderGroups(view);
         if (state.route === "help") return renderHelp(view);
@@ -842,6 +880,260 @@
 
     function disabledAction(text) {
         return el("button", { type: "button", className: "action secondary", text: text, attrs: { disabled: "disabled" } });
+    }
+
+    /** Stable operation id per action, kept across reloads so a retry is never a new opening. */
+    function pendingOperation(kind) {
+        var key = "purrrfolio.op." + kind;
+        var existing = null;
+        try {
+            existing = window.sessionStorage.getItem(key);
+        } catch (_) {
+            existing = null;
+        }
+        if (existing) return existing;
+        var id = (window.crypto && window.crypto.randomUUID)
+            ? window.crypto.randomUUID()
+            : kind + "-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+        try {
+            window.sessionStorage.setItem(key, id);
+        } catch (_) {
+            /* Storage can be refused; the id still holds for this attempt. */
+        }
+        return id;
+    }
+
+    function clearOperation(kind) {
+        try {
+            window.sessionStorage.removeItem("purrrfolio.op." + kind);
+        } catch (_) {
+            /* Nothing to clear. */
+        }
+    }
+
+    function packCardTile(card, isNew) {
+        return el("li", { className: "reveal-card" }, [
+            img(card.image, "", "card-art"),
+            el("span", { className: "card-name", text: card.name }),
+            el("span", { className: "card-meta" }, [
+                el("span", { className: "rarity rarity-" + rarityKey(card.rarity), text: card.rarityLabel }),
+                isNew ? el("span", { className: "new-badge", text: t("newCard") }) : null
+            ])
+        ]);
+    }
+
+    function completedNotes(completions) {
+        if (!completions || !completions.length) return [];
+        return completions.map(function (collection) {
+            return el("p", { className: "notice accent-text", text: t("collectionDone", { name: collection.name }) });
+        });
+    }
+
+    function renderPack(view) {
+        setStatus(t("pack"));
+        var token = ++state.renderToken;
+        view.appendChild(loadingCard());
+        api("/api/web/home").then(function (data) {
+            if (token !== state.renderToken) return;
+            state.profile = data.profile;
+            drawPackOpener(view, data.profile);
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function drawPackOpener(view, profile) {
+        clear(view);
+        view.appendChild(title(t("pack")));
+        if (!profile.packs || profile.packs <= 0) {
+            view.appendChild(card([
+                el("h2", { text: t("noPacks") }),
+                el("p", { className: "muted", text: t("noPacksHint") }),
+                el("div", { className: "button-row" }, [
+                    el("a", { className: "action", href: "#/shop", text: t("shop") }),
+                    el("a", { className: "action secondary", href: "#/craft", text: t("craft") })
+                ])
+            ]));
+            return;
+        }
+        var status = el("p", { className: "error", attrs: { role: "status", "aria-live": "polite" } });
+        var button = el("button", {
+            type: "button",
+            className: "action",
+            text: t("openPack")
+        });
+        button.addEventListener("click", function () {
+            openPack(view, button, status);
+        });
+        view.appendChild(card([
+            el("div", { className: "pack-hero", attrs: { "aria-hidden": "true" }, text: "🎁" }),
+            el("p", { className: "pack-count" }, [
+                el("strong", { text: String(profile.packs) }),
+                el("span", { className: "muted", text: " " + t("packLeft") })
+            ]),
+            el("p", { className: "muted small", text: t("packHint", { count: (state.launch && state.launch.cardsPerPack) || 3 }) }),
+            el("div", { className: "button-row" }, [button]),
+            status
+        ]));
+    }
+
+    function openPack(view, button, status) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.textContent = t("opening");
+        status.textContent = "";
+        api("/api/web/pack", { method: "POST", body: { operationId: pendingOperation("pack") } })
+            .then(function (result) {
+                if (result.status === "no_packs") {
+                    clearOperation("pack");
+                    setStatus(t("noPacks"));
+                    clear(view);
+                    renderPack(view);
+                    return;
+                }
+                clearOperation("pack");
+                cache.catalog = null;
+                cache.collection = null;
+                cache.collectionId = null;
+                state.profile = null;
+                drawPackResult(view, result);
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                button.textContent = t("openPack");
+                if (error.code === 401) return;
+                status.textContent = errorText(error) + " " + t("packPending");
+            });
+    }
+
+    function drawPackResult(view, result) {
+        clear(view);
+        setStatus(t("packOpened"));
+        var newIds = result.newCardIds || [];
+        view.appendChild(title(t("packOpened")));
+        var summary = el("p", {
+            className: "pack-summary",
+            attrs: { role: "status", "aria-live": "polite" },
+            text: t("packSummary", { count: result.cards.length, new: newIds.length })
+        });
+        var list = el("ul", { className: "reveal-grid" }, result.cards.map(function (item, index) {
+            var tile = packCardTile(item, newIds.indexOf(item.id) !== -1);
+            tile.setAttribute("style", "animation-delay:" + Math.min(index * 60, 600) + "ms");
+            return tile;
+        }));
+        view.appendChild(card([summary, list]));
+        completedNotes(result.completedCollections).forEach(function (node) {
+            view.appendChild(node);
+        });
+        var actions = [];
+        if (result.remainingPacks > 0) {
+            var again = el("button", { type: "button", className: "action", text: t("openAnother") });
+            again.addEventListener("click", function () {
+                renderPack(view);
+            });
+            actions.push(again);
+        }
+        actions.push(el("a", { className: "action secondary", href: "#/album", text: t("toAlbum") }));
+        view.appendChild(el("div", { className: "button-row" }, actions));
+        view.appendChild(el("p", { className: "muted small", text: t("packLeft") + ": " + result.remainingPacks }));
+    }
+
+    function renderFreeCard(view) {
+        setStatus(t("freecard"));
+        var token = ++state.renderToken;
+        view.appendChild(loadingCard());
+        api("/api/web/home").then(function (data) {
+            if (token !== state.renderToken) return;
+            state.profile = data.profile;
+            drawFreeCard(view, data.profile);
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function drawFreeCard(view, profile) {
+        clear(view);
+        view.appendChild(title(t("freeCard")));
+        var free = profile.freeCard || { available: false };
+        var status = el("p", { className: "error", attrs: { role: "status", "aria-live": "polite" } });
+        if (!free.available) {
+            view.appendChild(card([
+                el("p", { className: "muted", text: t("freeLater", { time: formatDate(free.nextAvailableAt) }) }),
+                el("div", { className: "button-row" }, [
+                    el("a", { className: "action secondary", href: "#/home", text: t("backHome") })
+                ])
+            ]));
+            return;
+        }
+        var button = el("button", { type: "button", className: "action", text: t("claimCard") });
+        button.addEventListener("click", function () {
+            claimFreeCard(view, button, status);
+        });
+        view.appendChild(card([
+            el("p", { className: "accent-text", text: t("freeNow") }),
+            el("div", { className: "button-row" }, [button]),
+            status
+        ]));
+    }
+
+    function claimFreeCard(view, button, status) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.textContent = t("claiming");
+        status.textContent = "";
+        api("/api/web/freecard", { method: "POST", body: { operationId: pendingOperation("freecard") } })
+            .then(function (result) {
+                clearOperation("freecard");
+                if (result.status !== "claimed" || !result.card) {
+                    clear(view);
+                    drawFreeCard(view, { freeCard: { available: false, nextAvailableAt: result.nextAvailableAt } });
+                    return;
+                }
+                cache.catalog = null;
+                cache.collection = null;
+                cache.collectionId = null;
+                state.profile = null;
+                drawFreeCardResult(view, result);
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                button.textContent = t("claimCard");
+                if (error.code === 401) return;
+                status.textContent = errorText(error);
+            });
+    }
+
+    function drawFreeCardResult(view, result) {
+        clear(view);
+        setStatus(t("freeCard"));
+        var chosen = result.card;
+        view.appendChild(title(t("freeCard")));
+        view.appendChild(card([
+            el("p", {
+                className: "pack-summary",
+                attrs: { role: "status", "aria-live": "polite" },
+                text: t("cardClaimed", { name: chosen.name })
+            }),
+            el("ul", { className: "reveal-grid single" }, [
+                packCardTile(chosen, result.isNew)
+            ]),
+            el("p", { className: "muted small", text: t("nextCard", { time: formatDate(result.nextAvailableAt) }) })
+        ]));
+        completedNotes(result.completedCollections).forEach(function (node) {
+            view.appendChild(node);
+        });
+        view.appendChild(el("div", { className: "button-row" }, [
+            el("a", { className: "action", href: "#/album", text: t("toAlbum") }),
+            el("a", { className: "action secondary", href: "#/home", text: t("backHome") })
+        ]));
     }
 
     function renderSettings(view) {
