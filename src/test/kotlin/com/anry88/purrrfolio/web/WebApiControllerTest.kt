@@ -7,6 +7,8 @@ import com.anry88.purrrfolio.game.PlayerRegistrationResult
 import com.anry88.purrrfolio.game.PlayerRegistrationService
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
 import com.anry88.purrrfolio.miniapp.CardDto
+import com.anry88.purrrfolio.miniapp.CraftResultDto
+import com.anry88.purrrfolio.miniapp.CraftStateDto
 import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
@@ -272,6 +274,57 @@ class WebApiControllerTest {
         }
 
         verify(game, times(2)).openPack(user, "web:operation-1234")
+    }
+
+    @Test
+    fun `craft state comes from the shared service`() {
+        givenSession()
+        `when`(query.craftState(user)).thenReturn(CraftStateDto(craftPoints = 7, pointsPerPack = 15, packs = 0, duplicates = emptyList()))
+
+        mvc.perform(get("/api/web/craft").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.craftPoints").value(7))
+            .andExpect(jsonPath("$.pointsPerPack").value(15))
+
+        verify(query).craftState(user)
+    }
+
+    @Test
+    fun `melting a duplicate passes a web-prefixed operation id and card id`() {
+        givenSession()
+        `when`(game.craft(user, "web:operation-1234", "sleepy"))
+            .thenReturn(CraftResultDto(status = "melted", cardId = "sleepy", gained = 1, craftPoints = 8, availablePacks = 0))
+
+        mvc.perform(
+            post("/api/web/craft")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"operationId":"operation-1234","cardId":"sleepy"}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("melted"))
+            .andExpect(jsonPath("$.craftPoints").value(8))
+
+        verify(game).craft(user, "web:operation-1234", "sleepy")
+    }
+
+    @Test
+    fun `melting without a card id is refused before the shared service`() {
+        givenSession()
+
+        mvc.perform(
+            post("/api/web/craft")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"operationId":"operation-1234","cardId":""}"""),
+        ).andExpect(status().isBadRequest)
+
+        verify(game, times(0)).craft(user, "web:operation-1234", "")
     }
 
     @Test

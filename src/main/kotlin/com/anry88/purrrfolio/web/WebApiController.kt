@@ -3,6 +3,9 @@ package com.anry88.purrrfolio.web
 import com.anry88.purrrfolio.config.PurrrfolioProperties
 import com.anry88.purrrfolio.i18n.GameLocale
 import com.anry88.purrrfolio.miniapp.CardDto
+import com.anry88.purrrfolio.miniapp.CardOperationRequest
+import com.anry88.purrrfolio.miniapp.CraftResultDto
+import com.anry88.purrrfolio.miniapp.CraftStateDto
 import com.anry88.purrrfolio.miniapp.CatalogDto
 import com.anry88.purrrfolio.miniapp.CollectionDetailDto
 import com.anry88.purrrfolio.miniapp.FreeCardAvailabilityDto
@@ -210,6 +213,27 @@ class WebApiController(
     ): FreeCardResultDto {
         val context = authenticateMutation(token, csrf, csrfCookie, request)
         return game.claimFreeCard(context.user, webOperationId(body.operationId))
+    }
+
+    @GetMapping("/craft")
+    fun craft(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): CraftStateDto = query.craftState(auth.authenticate(token).user)
+
+    @PostMapping("/craft")
+    fun meltDuplicate(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: CardOperationRequest,
+    ): CraftResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        val cardId = body.cardId.trim()
+        if (cardId.isEmpty() || cardId.length > 64) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "cardId is required")
+        }
+        return game.craft(context.user, webOperationId(body.operationId), cardId)
     }
 
     @ExceptionHandler(WebAuthException::class)

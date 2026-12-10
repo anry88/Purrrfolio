@@ -49,7 +49,7 @@
 | Награда за коллекцию | игрок | `collection` | `CollectionCompletionRewardService`, версионная квитанция | награда один раз, состояние из общего ledger (PUR-45) |
 | Открытие пака | игрок | `pack` | `PackOpeningTransactionService` | веб передаёт `web:`-id и тот же повтор возвращает сохранённую выдачу (`WebApiControllerTest`); один пак на гонку с ботом — Mini App-тест |
 | Бесплатная карточка | игрок | `freecard` | `FreeCardClaimTransactionService` | кулдаун общий с ботом; веб передаёт `web:`-id, повтор не крутит заново (`WebApiControllerTest` + Mini App-тест) |
-| Крафт | игрок | `craft` | `CraftService.melt` | последняя копия не сгорает; очки и пак атомарны |
+| Крафт | игрок | `craft` | `CraftService.melt` | веб передаёт `web:`-id, после разбора перечитывает состояние (`WebApiControllerTest`); последняя копия не сгорает, очки и пак атомарны — Mini App-тесты |
 | Random Trade | игрок | `trade` | `RandomTradeService.offer/returnToOwner` | один пул с ботом; отмена/повтор не удваивают |
 | Биржа | игрок | `market` | `MarketService`, `MarketRepository`, `MarketListingExpiryService` | 5 на страницу; просроченный лот не исполняется; escrow один раз |
 | Покупка паков | игрок | `shop` → счёт в Telegram | `MiniAppPaymentService` + `StarsPurchaseService.fulfill` | паки только после подтверждённого платежа, ровно один раз |

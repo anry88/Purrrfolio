@@ -86,7 +86,23 @@
             actionCraft: "Craft duplicates",
             actionTrade: "Trade",
             actionShare: "Share",
-            actionsSoon: "Crafting, trading and sharing open in the next screens.",
+            actionsSoon: "Trading and sharing open in the next screens.",
+            craftTitle: "Duplicates to craft",
+            craftPoints: "Craft points",
+            craftHint: "Every {count} points build one pack. The last copy is never melted.",
+            craftXpNote: "Melting changes neither XP nor the album: only extra copies leave.",
+            noDuplicates: "No duplicates yet",
+            noDuplicatesHint: "A duplicate appears when you own two or more copies. One copy always stays in the album.",
+            meltOne: "Melt a copy",
+            craftMeta: "×{quantity} · +{points} points per copy",
+            meltTitle: "Melt one copy?",
+            meltBody: "“{name}”: {quantity} copies. One copy is melted, {left} remain, and you get +{points} craft points.",
+            meltCancel: "Cancel",
+            meltConfirm: "Melt",
+            melting: "Melting…",
+            craftGained: "+{points} craft points. Packs available: {available}.",
+            craftPacksBuilt: "+{points} craft points. Packs built: {packs}. Packs available: {available}.",
+            craftNoDuplicate: "There is no spare copy to melt. The last copy stays in the album.",
             settingsAccount: "Account",
             settingsTelegram: "Telegram",
             settingsSince: "In the game since",
@@ -204,7 +220,23 @@
             actionCraft: "Крафт дубликатов",
             actionTrade: "Обмен",
             actionShare: "Поделиться",
-            actionsSoon: "Крафт, обмен и шеринг откроются на следующих экранах.",
+            actionsSoon: "Обмен и шеринг откроются на следующих экранах.",
+            craftTitle: "Дубликаты для крафта",
+            craftPoints: "Очки крафта",
+            craftHint: "Каждые {count} очков дают пак. Последняя копия не разбирается.",
+            craftXpNote: "Разбор не меняет XP и альбом: уходят только лишние копии.",
+            noDuplicates: "Дубликатов пока нет",
+            noDuplicatesHint: "Дубликат появляется, когда у вас две и более копии карты. Одна копия всегда остаётся в альбоме.",
+            meltOne: "Разобрать копию",
+            craftMeta: "×{quantity} · +{points} очков за копию",
+            meltTitle: "Разобрать одну копию?",
+            meltBody: "«{name}»: {quantity} копий. Одна копия уйдёт, останется {left}, и вы получите +{points} очков крафта.",
+            meltCancel: "Отмена",
+            meltConfirm: "Разобрать",
+            melting: "Разбираем…",
+            craftGained: "+{points} очков крафта. Доступно паков: {available}.",
+            craftPacksBuilt: "+{points} очков крафта. Собрано паков: {packs}. Доступно паков: {available}.",
+            craftNoDuplicate: "Лишней копии для разбора нет. Последняя копия остаётся в альбоме.",
             settingsAccount: "Аккаунт",
             settingsTelegram: "Telegram",
             settingsSince: "В игре с",
@@ -559,6 +591,7 @@
         if (state.route === "card") return renderCard(view);
         if (state.route === "pack") return renderPack(view);
         if (state.route === "freecard") return renderFreeCard(view);
+        if (state.route === "craft") return renderCraft(view);
         if (state.route === "settings") return renderSettings(view);
         if (state.route === "groups") return renderGroups(view);
         if (state.route === "help") return renderHelp(view);
@@ -862,7 +895,9 @@
                 data.event ? el("p", { className: "muted", text: t("eventLabel") + ": " + data.event }) : null,
                 el("h2", { text: t("cardActions") }),
                 el("div", { className: "button-row" }, [
-                    disabledAction(t("actionCraft")),
+                    data.owned > 1
+                        ? el("a", { className: "action", href: "#/craft", text: t("actionCraft") })
+                        : disabledAction(t("actionCraft")),
                     disabledAction(t("actionTrade")),
                     disabledAction(t("actionShare"))
                 ]),
@@ -1134,6 +1169,150 @@
             el("a", { className: "action", href: "#/album", text: t("toAlbum") }),
             el("a", { className: "action secondary", href: "#/home", text: t("backHome") })
         ]));
+    }
+
+    function renderCraft(view, message) {
+        setStatus(t("craft"));
+        var token = ++state.renderToken;
+        clear(view);
+        view.appendChild(loadingCard());
+        api("/api/web/craft").then(function (data) {
+            if (token !== state.renderToken) return;
+            drawCraft(view, data, message || "");
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    /**
+     * The craft state comes from the shared service: points, the pack threshold and the
+     * duplicates it considers spare. The client never decides what is meltable.
+     */
+    function drawCraft(view, craft, message) {
+        clear(view);
+        state.craftTarget = craft.pointsPerPack || state.craftTarget || 15;
+        var target = state.craftTarget;
+        var points = craft.craftPoints || 0;
+        view.appendChild(title(t("craft")));
+        view.appendChild(card([
+            el("div", { className: "craft-points" }, [
+                el("strong", { className: "craft-points-value", text: String(points) }),
+                el("span", { className: "muted", text: " / " + target + " · " + t("craftPoints") })
+            ]),
+            progress(points % target, target),
+            el("p", { className: "muted small", text: t("craftHint", { count: target }) }),
+            el("p", { className: "muted small", text: t("craftXpNote") })
+        ]));
+        var status = el("p", {
+            className: "notice",
+            attrs: { role: "status", "aria-live": "polite" },
+            text: message || ""
+        });
+        if (!message) status.hidden = true;
+        view.appendChild(status);
+        var duplicates = craft.duplicates || [];
+        if (duplicates.length === 0) {
+            view.appendChild(card([
+                el("h2", { text: t("noDuplicates") }),
+                el("p", { className: "muted", text: t("noDuplicatesHint") }),
+                el("div", { className: "button-row" }, [
+                    el("a", { className: "action", href: "#/pack", text: t("openPack") }),
+                    el("a", { className: "action secondary", href: "#/album", text: t("openAlbum") })
+                ])
+            ]));
+            return;
+        }
+        view.appendChild(el("h2", { text: t("craftTitle") }));
+        var list = el("ul", { className: "craft-list" }, duplicates.map(function (item) {
+            return craftRow(view, item);
+        }));
+        view.appendChild(list);
+    }
+
+    function craftRow(view, item) {
+        var button = el("button", { type: "button", className: "action craft-melt", text: t("meltOne") });
+        button.addEventListener("click", function () {
+            confirmMelt(item, function () {
+                meltDuplicate(view, item, button);
+            });
+        });
+        return el("li", { className: "craft-row" }, [
+            img(item.card.image, item.card.name, "craft-thumb"),
+            el("div", { className: "craft-info" }, [
+                el("span", { className: "craft-name", text: item.card.name }),
+                el("span", { className: "craft-meta", text: t("craftMeta", { quantity: item.quantity, points: item.points }) })
+            ]),
+            button
+        ]);
+    }
+
+    /** One copy is melted per call; the confirmation spells out what stays. */
+    function confirmMelt(item, onConfirm) {
+        var heading = el("h2", { text: t("meltTitle"), attrs: { id: "melt-title" } });
+        var cancel = el("button", { type: "button", className: "action secondary", text: t("meltCancel") });
+        var confirm = el("button", { type: "button", className: "action", text: t("meltConfirm") });
+        var dialog = el("dialog", { className: "confirm-dialog", attrs: { "aria-labelledby": "melt-title" } }, [
+            heading,
+            el("p", { className: "muted", text: t("meltBody", {
+                name: item.card.name,
+                quantity: item.quantity,
+                left: item.quantity - 1,
+                points: item.points
+            }) }),
+            el("div", { className: "button-row" }, [confirm, cancel])
+        ]);
+        dialog.addEventListener("close", function () {
+            dialog.remove();
+        });
+        cancel.addEventListener("click", function () {
+            dialog.close();
+        });
+        confirm.addEventListener("click", function () {
+            dialog.close();
+            onConfirm();
+        });
+        document.body.appendChild(dialog);
+        if (typeof dialog.showModal === "function") {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute("open", "open");
+        }
+        cancel.focus();
+    }
+
+    function meltDuplicate(view, item, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.textContent = t("melting");
+        api("/api/web/craft", {
+            method: "POST",
+            body: { operationId: pendingOperation("craft:" + item.card.id), cardId: item.card.id }
+        }).then(function (result) {
+            clearOperation("craft:" + item.card.id);
+            cache.catalog = null;
+            cache.collection = null;
+            cache.collectionId = null;
+            state.profile = null;
+            if (result.status !== "melted") {
+                // The shared service reports no spare copy; the state is re-read so the
+                // points and the duplicate list always come from the server.
+                renderCraft(view, t("craftNoDuplicate"));
+                return;
+            }
+            var message = result.packsBuilt > 0
+                ? t("craftPacksBuilt", { points: result.gained, packs: result.packsBuilt, available: result.availablePacks })
+                : t("craftGained", { points: result.gained, available: result.availablePacks });
+            renderCraft(view, message);
+        }).catch(function (error) {
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+            button.textContent = t("meltOne");
+            if (error.code === 401) return;
+            setStatus(errorText(error));
+        });
     }
 
     function renderSettings(view) {
