@@ -7504,6 +7504,207 @@
           "published_at": "2026-12-05T15:46:51Z"
         }
       ]
+    },
+    "youtube-short-20261211-friday-01": {
+      "manifest": {
+        "expected_channel_id": "UCNugnVbVAECNpMc8oWetZOg",
+        "description_policy": "organic_handle_only",
+        "audio_policy": "required_cleared_instrumental",
+        "creative": {
+          "content_type": "short",
+          "concept_family": "card_micro_story",
+          "visual_grammar": "pilot_and_pontoons_art_windows_to_arrival_card",
+          "hook_style": "pilot_looks_toward_the_bay",
+          "duration_seconds": 25,
+          "card_count": 1,
+          "candidate_count": 4,
+          "cards": [
+            "seaplane"
+          ],
+          "theme_id": "transport",
+          "source_episode_run_id": "youtube-full-20261129-sunday-01",
+          "source_excerpt_id": "water-runway",
+          "editorial": {
+            "topic": "cat_comedy",
+            "premise": "A traveler asks the cat pilot where the runway is, and she looks straight out at the bay.",
+            "payoff": "The floats explain why she needs no paved strip. In the traveler's joke, the whole bay is gate one.",
+            "player_appeal": "Find the goggles, floats and sunset on the Rare Seaplane art, then look for the card in the Transport collection in Telegram."
+          }
+        },
+        "audio": {
+          "track_id": "shop-theme",
+          "arrangement_id": "shop-theme",
+          "title": "Shop Theme",
+          "artist": "Cleyton Kauffman",
+          "source_type": "cc0_curated",
+          "source_reference": "https://opengameart.org/sites/default/files/shop_theme.zip",
+          "license": "CC0 1.0 Universal",
+          "license_evidence": "https://opengameart.org/content/shop-theme",
+          "attribution_required": false,
+          "source_sha256": "127e5556a7ef9d944e5a44b012ffc6f833fa673c4c2091b71909159b9965c836",
+          "mood_evidence": "Bossa nova, flute and a relaxed shopping rhythm; use the full-quality normal version, not the radio effect.",
+          "theme_mood": "playful",
+          "selection_reason": "The relaxed bossa gives the pilot’s matter-of-fact answer a comic lilt and leaves room for the gate-one payoff.",
+          "mood_tags": [
+            "playful"
+          ],
+          "file": "marketing/video/public/audio/generated/youtube-short-20261211-friday-01-music.wav",
+          "excerpt_start_seconds": 8.0,
+          "excerpt_duration_seconds": 25.0,
+          "target_integrated_lufs": -28.5,
+          "fade_in_seconds": 0.7,
+          "fade_out_seconds": 0.9,
+          "measured_integrated_lufs": -28.5,
+          "measured_true_peak_dbfs": -13.7,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "archive_member": "shop_theme/Buy Something!.ogg",
+          "duck_under_speech_db": 3,
+          "playback_review": "Direct listening was unavailable. Applied the documented November 30 owner direction to release using verified source and mood evidence, waveform timing, and measured bed and mix checks.",
+          "checked_bed_integrated_lufs": -28.6,
+          "checked_bed_true_peak_dbtp": -13.7,
+          "final_integrated_lufs": -19.31,
+          "final_true_peak_dbtp": -4.97,
+          "measured_speech_duck_db_range": [
+            3.0,
+            3.0
+          ],
+          "encoded_voice_bed_correlation_min": 0.9822,
+          "encoded_audio_offset_ms": 42.33
+        },
+        "narration": {
+          "voice": "Purrcy, local Kokoro am_fenrir at speed 0.91",
+          "voice_id": "am_fenrir",
+          "speed": 0.91,
+          "source": "marketing/video/scripts/prepare-kokoro-voice.py, local Kokoro-82M, marketing/runs/youtube-short-20261211-friday-01/narration.txt",
+          "processing": "+2.2 dB at 180 Hz, -1.4 dB at 3 kHz, gentle 1.8:1 compression, then -18 LUFS / -3 dBTP",
+          "file": "marketing/video/public/audio/generated/youtube-short-20261211-friday-01-voice.wav",
+          "duration_seconds": 21.345,
+          "start_seconds": 0.23333333333333334,
+          "timeline_end_seconds": 21.578,
+          "caption_source": "marketing/runs/youtube-short-20261211-friday-01/captions/en.json",
+          "caption_timestamps_ms": [
+            [
+              420,
+              2608
+            ],
+            [
+              2608,
+              4395
+            ],
+            [
+              5110,
+              6898
+            ],
+            [
+              6898,
+              8985
+            ],
+            [
+              9675,
+              11962
+            ],
+            [
+              11962,
+              14525
+            ],
+            [
+              15290,
+              18602
+            ],
+            [
+              18602,
+              21465
+            ]
+          ],
+          "measured_integrated_lufs": -18.36,
+          "measured_true_peak_dbfs": -3.0
+        },
+        "thumbnail": {
+          "file": "marketing/video/out/youtube-short-20261211-friday-01/thumbnail-pilot.jpg",
+          "layout": "cockpit_detail",
+          "hook": "Where’s the runway?",
+          "safe_crop": "centered_4_5",
+          "candidates": [
+            "marketing/video/out/youtube-short-20261211-friday-01/thumbnail-pilot.jpg",
+            "marketing/video/out/youtube-short-20261211-friday-01/thumbnail-poster.jpg"
+          ],
+          "selection_reason": "The cockpit layout makes the pilot large enough to read at phone size and preserves the reveal of the floats."
+        },
+        "campaign": {
+          "source": "yt_short_20261211_seaplane_gate_one"
+        },
+        "video_file": "marketing/video/out/youtube-short-20261211-friday-01/video.mp4",
+        "notify_subscribers": true,
+        "snippet": {
+          "title": "I Asked a Cat Pilot for Directions | Purrrfolio #Shorts",
+          "description": "A cat pilot has a surprise for her passenger in this Seaplane card story from the Purrrfolio Telegram collectible card game. Look for the Rare Seaplane in Transport.\n\nFind @PurrrfolioBot in Telegram.\n\n#Purrrfolio #CatCards #Shorts",
+          "tags": [
+            "Purrrfolio",
+            "cat cards",
+            "Seaplane",
+            "Transport collection",
+            "cat pilot",
+            "Telegram collectible card game",
+            "YouTube Shorts"
+          ],
+          "categoryId": "20",
+          "defaultLanguage": "en"
+        },
+        "status": {
+          "privacyStatus": "public",
+          "embeddable": true,
+          "license": "youtube",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false
+        },
+        "captions": [
+          {
+            "language": "en",
+            "name": "English",
+            "file": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/en.srt"
+          },
+          {
+            "language": "ru",
+            "name": "Русский",
+            "file": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/ru.srt"
+          },
+          {
+            "language": "tr",
+            "name": "Türkçe",
+            "file": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/tr.srt"
+          },
+          {
+            "language": "id",
+            "name": "Bahasa Indonesia",
+            "file": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/id.srt"
+          }
+        ]
+      },
+      "media_sha256": "b060c87e08d6af52df203d0c8c6e8a6799e52eb64bfb22a221f9d0a399753807",
+      "events": [
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2026-12-11T21:12:55.182492Z",
+          "note": "Reserved after Friday preflight and final master verification."
+        },
+        {
+          "platform": "youtube",
+          "status": "submitted",
+          "recorded_at": "2026-12-11T21:13:04.435770Z",
+          "note": "Logged immediately after the private upload receipt was written.",
+          "url": "https://www.youtube.com/watch?v=Nb5326Ax7Gs"
+        },
+        {
+          "platform": "youtube",
+          "status": "public",
+          "recorded_at": "2026-12-11T21:14:16.741624Z",
+          "note": "Independent YouTube verification confirmed public visibility, exact metadata, custom thumbnail and serving EN/RU/TR/ID captions for the same staged video.",
+          "url": "https://www.youtube.com/watch?v=Nb5326Ax7Gs",
+          "published_at": "2026-12-11T21:13:31Z"
+        }
+      ]
     }
   },
   "cleanup_events": [

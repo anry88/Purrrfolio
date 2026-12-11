@@ -1444,6 +1444,45 @@
       "video_sha256": "b69e0e19f1735884469ce6ca768629aa6aacbc7222fe1ea9787e842a40855dae",
       "music_track_id": "one-step-at-a-time",
       "music_arrangement_id": "one-step-at-a-time"
+    },
+    {
+      "run_id": "youtube-short-20261211-friday-01",
+      "video_id": "Nb5326Ax7Gs",
+      "campaign_source": "yt_short_20261211_seaplane_gate_one",
+      "title": "I Asked a Cat Pilot for Directions | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=Nb5326Ax7Gs",
+      "content_type": "short",
+      "theme_id": "transport",
+      "cards": [
+        "seaplane"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "pilot_and_pontoons_art_windows_to_arrival_card",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "A traveler asks the cat pilot where the runway is, and she looks straight out at the bay.",
+        "payoff": "The floats explain why she needs no paved strip. In the traveler's joke, the whole bay is gate one.",
+        "player_appeal": "Find the goggles, floats and sunset on the Rare Seaplane art, then look for the card in the Transport collection in Telegram."
+      },
+      "duration_seconds": 25,
+      "source_episode_run_id": "youtube-full-20261129-sunday-01",
+      "source_excerpt_id": "water-runway",
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_relaxed_bossa",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-11T21:13:04.435770Z",
+      "published_at": "2026-12-11T21:13:31Z",
+      "video_sha256": "b060c87e08d6af52df203d0c8c6e8a6799e52eb64bfb22a221f9d0a399753807",
+      "music_track_id": "shop-theme",
+      "music_arrangement_id": "shop-theme"
     }
   ],
   "pending_runs": [],
