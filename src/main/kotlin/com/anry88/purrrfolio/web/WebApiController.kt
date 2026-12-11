@@ -1,6 +1,7 @@
 package com.anry88.purrrfolio.web
 
 import com.anry88.purrrfolio.config.PurrrfolioProperties
+import com.anry88.purrrfolio.game.NotificationPreference
 import com.anry88.purrrfolio.i18n.GameLocale
 import com.anry88.purrrfolio.miniapp.CardDto
 import com.anry88.purrrfolio.miniapp.ChatInvoiceDto
@@ -21,6 +22,7 @@ import com.anry88.purrrfolio.miniapp.MarketDto
 import com.anry88.purrrfolio.miniapp.OfferRequest
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.OperationRequest
+import com.anry88.purrrfolio.miniapp.NotificationRequest
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
 import com.anry88.purrrfolio.miniapp.ShopDto
@@ -30,6 +32,8 @@ import com.anry88.purrrfolio.miniapp.SupportRequest
 import com.anry88.purrrfolio.miniapp.SupportResultDto
 import com.anry88.purrrfolio.miniapp.TradeResultDto
 import com.anry88.purrrfolio.miniapp.TradeStateDto
+import com.anry88.purrrfolio.miniapp.XpPageDto
+import com.anry88.purrrfolio.repository.NotificationRepository
 import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
@@ -84,6 +88,7 @@ class WebApiController(
     private val game: MiniAppGameService,
     private val paymentService: MiniAppPaymentService,
     private val users: UserRepository,
+    private val notifications: NotificationRepository,
 ) {
 
     @GetMapping("/session")
@@ -179,6 +184,27 @@ class WebApiController(
     ): WebHomeDto {
         val context = auth.authenticate(token)
         return WebHomeDto(profile(context), query.config(), query.freeCardAvailability(context.user))
+    }
+
+    @GetMapping("/xp")
+    fun xp(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @RequestParam(defaultValue = "0") page: Int,
+    ): XpPageDto = query.xp(auth.authenticate(token).user, page, properties.web.pageSize)
+
+    @PatchMapping("/me/notifications")
+    fun updateNotifications(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: NotificationRequest,
+    ): ProfileDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        val preference = NotificationPreference.fromMode(body.mode)
+            ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "unsupported notification mode")
+        preference.save(notifications, context.user.id)
+        return profile(context)
     }
 
     @GetMapping("/album")

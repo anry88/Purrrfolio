@@ -198,7 +198,7 @@ data class XpHistoryItemDto(
     val quantity: Int,
     val xpEach: Int,
     val source: String,
-    val receivedAt: OffsetDateTime,
+    val receivedAt: OffsetDateTime?,
 )
 
 data class XpPageDto(

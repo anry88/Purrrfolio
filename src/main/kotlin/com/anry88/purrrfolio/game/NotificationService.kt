@@ -23,6 +23,15 @@ import java.time.format.DateTimeFormatter
 
 enum class NotificationPreference(val callback: String, val hours: Long? = null) {
     ENABLE("on"), TEN_HOURS("10h", 10), ONE_DAY("1d", 24), THREE_DAYS("3d", 72), OFF("off");
+
+    fun save(repository: NotificationRepository, userId: Long, now: OffsetDateTime = OffsetDateTime.now()) {
+        repository.setPreference(userId, this != OFF, hours?.let(now::plusHours))
+    }
+
+    companion object {
+        fun fromMode(value: String): NotificationPreference? =
+            entries.firstOrNull { it.callback == value.trim().lowercase() }
+    }
 }
 
 @Service
@@ -172,7 +181,7 @@ class NotificationService(
         // Settings posted in groups belong to the requesting player, unlike shared game actions.
         if (parts.size != 3 || parts[0] != "notify" || parts[1].toLongOrNull() != userId) return
         val preference = NotificationPreference.entries.firstOrNull { it.callback == parts[2] } ?: return
-        notifications.setPreference(userId, preference != NotificationPreference.OFF, preference.hours?.let(now::plusHours))
+        preference.save(notifications, userId, now)
         showSettings(chatId, userId, now)
     }
 }

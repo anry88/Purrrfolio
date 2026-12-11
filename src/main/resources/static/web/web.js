@@ -192,13 +192,28 @@
             settingsSince: "In the game since",
             settingsLanguage: "Language",
             settingsLanguageNote: "Changes the game language for the bot, the Mini App and the browser.",
-            settingsSessions: "This browser session is protected by Telegram sign-in. Signing out closes it here; use logout everywhere in the bot for all devices.",
+            settingsSessions: "Signing out closes this browser session.",
+            reminders: "Telegram reminders",
+            remindersOn: "On",
+            pause10: "Pause 10 hours",
+            pause24: "Pause 24 hours",
+            pause72: "Pause 72 hours",
+            remindersOff: "Off",
+            pausedUntil: "Paused until {time}",
+            noHistory: "No cards acquired yet.",
+            acquisitionDateUnknown: "Acquisition date unknown",
+            sourcePack: "Pack",
+            sourceFree: "Free card",
+            sourceLegacyPack: "Previous pack",
+            sourceLegacyBaseline: "Estimated starting history",
+            sourceTrade: "Trade",
+            sourceMarket: "Marketplace",
+            sourceInventory: "Inventory credit",
             logoutNote: "You can sign in again at any time with Telegram.",
             groupsTitle: "Group play stays in Telegram",
             groupsText: "Chat ranking, Friends-only drops and group raffles need a verified Telegram chat member, so they are not available in the browser. Your personal album, packs, XP and trades are the same account.",
             helpTitle: "How Purrrfolio works",
             helpText: "The browser, the Mini App and the bot share one account, one collection and one pack balance. Rules, drop rates and prices are the same everywhere.",
-            placeholder: "This screen is not connected yet. It does not read or change any data.",
             back: "Back to home",
             failed: "Something went wrong. Please try again.",
             forbidden: "This action is not allowed for this account.",
@@ -410,7 +425,23 @@
             settingsSince: "В игре с",
             settingsLanguage: "Язык",
             settingsLanguageNote: "Меняет язык игры для бота, Mini App и браузера.",
-            settingsSessions: "Эта сессия браузера защищена входом через Telegram. Выход закрывает её здесь; чтобы закрыть все устройства, используйте выход везде в боте.",
+            settingsSessions: "Выход завершает сессию в этом браузере.",
+            reminders: "Напоминания в Telegram",
+            remindersOn: "Включить",
+            pause10: "Пауза 10 часов",
+            pause24: "Пауза 24 часа",
+            pause72: "Пауза 72 часа",
+            remindersOff: "Выключить",
+            pausedUntil: "На паузе до {time}",
+            noHistory: "Пока нет полученных карт.",
+            acquisitionDateUnknown: "Дата получения неизвестна",
+            sourcePack: "Пак",
+            sourceFree: "Бесплатная карта",
+            sourceLegacyPack: "Пак из прежнего журнала",
+            sourceLegacyBaseline: "Оценка начальной истории",
+            sourceTrade: "Обмен",
+            sourceMarket: "Биржа",
+            sourceInventory: "Зачисление в альбом",
             logoutNote: "Вы можете снова войти через Telegram в любой момент.",
             groupsTitle: "Групповые сценарии остаются в Telegram",
             groupsText: "Рейтинг чата, дропы Friends и розыгрыши групп требуют подтверждённого участника Telegram-чата, поэтому в браузере их нет. Личный альбом, паки, XP и обмен — тот же аккаунт.",
@@ -729,6 +760,7 @@
 
     function renderView() {
         var view = document.getElementById("view");
+        state.renderToken++;
         clear(view);
         if (!state.launch) {
             view.appendChild(loadingCard());
@@ -764,10 +796,10 @@
         if (state.route === "market") return renderMarket(view);
         if (state.route === "shop") return renderShop(view);
         if (state.route === "support") return renderSupport(view);
+        if (state.route === "xp") return renderXp(view);
         if (state.route === "settings") return renderSettings(view);
         if (state.route === "groups") return renderGroups(view);
         if (state.route === "help") return renderHelp(view);
-        return renderPlaceholder(view);
     }
 
     function loginScreen() {
@@ -2218,9 +2250,65 @@
         });
     }
 
+    function renderXp(view) {
+        setStatus(t("xp"));
+        var token = ++state.renderToken;
+        var page = Math.max(0, Number.parseInt(state.query.page, 10) || 0);
+        view.appendChild(loadingCard());
+        api("/api/web/xp?page=" + Math.min(page, 2147483647)).then(function (history) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            view.appendChild(title(t("xp")));
+            view.appendChild(card([stat(String(history.xp), t("statXp"))]));
+            if (!history.items.length) {
+                view.appendChild(notice(t("noHistory")));
+                return;
+            }
+            var list = el("ul", { className: "xp-history" });
+            history.items.forEach(function (item) {
+                var source = {
+                    pack: "sourcePack", free_card: "sourceFree", legacy_pack: "sourceLegacyPack",
+                    legacy_baseline: "sourceLegacyBaseline", random_trade: "sourceTrade",
+                    random_trade_return: "sourceTrade", market_trade: "sourceMarket",
+                    market_return: "sourceMarket", market_expiry_return: "sourceMarket"
+                }[item.source] || "sourceInventory";
+                list.appendChild(el("li", { className: "panel" }, [
+                    el("a", { href: "#/card/" + encodeURIComponent(item.card.id), text: item.card.name }),
+                    el("p", { className: "muted small", text: t(source) + " · " +
+                        (item.receivedAt ? formatDate(item.receivedAt) : t("acquisitionDateUnknown")) }),
+                    el("p", { text: "×" + item.quantity + " · " + (item.quantity * item.xpEach) + " XP" })
+                ]));
+            });
+            view.appendChild(list);
+            view.appendChild(el("div", { className: "button-row" }, [
+                history.page > 0 ? el("a", { className: "action secondary", href: "#/xp?page=" + (history.page - 1), text: t("prevPage") }) : null,
+                history.page + 1 < history.totalPages ? el("a", { className: "action secondary", href: "#/xp?page=" + (history.page + 1), text: t("nextPage") }) : null
+            ]));
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
     function renderSettings(view) {
+        var token = ++state.renderToken;
+        view.appendChild(loadingCard());
+        api("/api/web/session").then(function (data) {
+            if (token !== state.renderToken) return;
+            state.profile = data.profile;
+            state.csrf = data.csrfToken;
+            clear(view);
+            showSettings(view, data.profile);
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function showSettings(view, profile) {
         setStatus(t("settings"));
-        var profile = state.profile;
         view.appendChild(title(t("settings")));
         if (profile) {
             view.appendChild(card([
@@ -2242,11 +2330,34 @@
             ])
         ]));
         view.appendChild(card([
+            el("h2", { text: t("reminders") }),
+            profile.notifications.mode === "paused" ? notice(t("pausedUntil", { time: formatDate(profile.notifications.snoozedUntil) })) : null,
+            filterChips([
+                { id: "on", label: t("remindersOn") },
+                { id: "10h", label: t("pause10") },
+                { id: "1d", label: t("pause24") },
+                { id: "3d", label: t("pause72") },
+                { id: "off", label: t("remindersOff") }
+            ], profile.notifications.mode, updateReminders, false)
+        ]));
+        view.appendChild(card([
             el("p", { className: "muted small", text: t("settingsSessions") }),
             el("button", { type: "button", className: "action danger", text: t("signOut"), children: [] , attrs: { id: "logout" } })
         ]));
         view.appendChild(el("p", { className: "muted small", text: t("logoutNote") }));
         document.getElementById("logout").addEventListener("click", logout);
+    }
+
+    function updateReminders(mode, group) {
+        var buttons = Array.from(group.querySelectorAll("button"));
+        buttons.forEach(function (button) { button.disabled = true; });
+        api("/api/web/me/notifications", { method: "PATCH", body: { mode: mode } }).then(function () {
+            if (group.isConnected) renderView();
+        }).catch(function (error) {
+            if (!group.isConnected) return;
+            setStatus(errorText(error));
+            buttons.forEach(function (button) { button.disabled = false; });
+        });
     }
 
     function languageButton(code, label) {
@@ -2282,15 +2393,6 @@
         ]));
     }
 
-    function renderPlaceholder(view) {
-        setStatus(t(state.route));
-        view.appendChild(title(t(state.route)));
-        view.appendChild(card([
-            el("p", { className: "muted", text: t("placeholder") }),
-            el("a", { className: "action", href: "#/home", text: t("back") })
-        ]));
-    }
-
     function searchField(label, value, onInput) {
         var input = el("input", {
             className: "search",
@@ -2304,7 +2406,7 @@
         return input;
     }
 
-    function filterChips(chips, active, onChange) {
+    function filterChips(chips, active, onChange, optimistic) {
         var group = el("div", { className: "chips", attrs: { role: "group", "aria-label": t("filterGroup") } });
         chips.forEach(function (chip) {
             var button = el("button", {
@@ -2314,7 +2416,8 @@
                 attrs: { "aria-pressed": active === chip.id ? "true" : "false" }
             });
             button.addEventListener("click", function () {
-                onChange(chip.id);
+                onChange(chip.id, group);
+                if (optimistic === false) return;
                 var buttons = group.querySelectorAll("button");
                 Array.prototype.forEach.call(buttons, function (item) {
                     item.classList.remove("is-active");
@@ -2437,7 +2540,7 @@
                 state.auth = "ready";
                 state.profile = data.profile;
                 state.csrf = data.csrfToken;
-                if (!stored("purrrfolio.lang") && data.profile.language) {
+                if (data.profile.language) {
                     state.lang = data.profile.language === "ru" ? "ru" : "en";
                 }
                 renderChrome();

@@ -25,8 +25,10 @@ import com.anry88.purrrfolio.miniapp.SupportPaymentDto
 import com.anry88.purrrfolio.miniapp.SupportResultDto
 import com.anry88.purrrfolio.miniapp.TradeResultDto
 import com.anry88.purrrfolio.miniapp.TradeStateDto
+import com.anry88.purrrfolio.miniapp.XpPageDto
 import com.anry88.purrrfolio.models.User
 import com.anry88.purrrfolio.observability.GameMetrics
+import com.anry88.purrrfolio.repository.NotificationRepository
 import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
@@ -64,6 +66,7 @@ class WebApiControllerTest {
         }
     })
     private val users = mock(UserRepository::class.java)
+    private val notifications = mock(NotificationRepository::class.java)
     private val query = mock(MiniAppQueryService::class.java)
     private val game = mock(MiniAppGameService::class.java)
     private val paymentService = mock(MiniAppPaymentService::class.java)
@@ -81,7 +84,7 @@ class WebApiControllerTest {
         metrics = mock(GameMetrics::class.java),
     )
     private val mvc: MockMvc = MockMvcBuilders
-        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, paymentService, users))
+        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, paymentService, users, notifications))
         .build()
 
     private val user = User(
@@ -132,6 +135,33 @@ class WebApiControllerTest {
     }
 
     @Test
+    fun `xp history uses the authenticated player and browser page size`() {
+        mvc.perform(get("/api/web/xp")).andExpect(status().isUnauthorized)
+        givenSession()
+        `when`(query.xp(user, 2, properties.web.pageSize)).thenReturn(XpPageDto(32, 2, 3, emptyList()))
+
+        mvc.perform(get("/api/web/xp?page=2").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.xp").value(32))
+            .andExpect(jsonPath("$.page").value(2))
+    }
+
+    @Test
+    fun `disabling reminders requires csrf and updates the shared preference`() {
+        givenSession()
+        `when`(query.profile(user, "Web", "webplayer")).thenReturn(mock(ProfileDto::class.java))
+        val request = patch("/api/web/me/notifications")
+            .header("Origin", "https://purrrfolio.example")
+            .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken), Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""{"mode":"off"}""")
+
+        mvc.perform(request).andExpect(status().isForbidden)
+        mvc.perform(request.header(WebAuthService.CSRF_HEADER, csrf)).andExpect(status().isOk)
+        verify(notifications).setPreference(user.id, false, null)
+    }
+
+    @Test
     fun `login from an untrusted origin is refused`() {
         mvc.perform(
             post("/api/web/session")
@@ -173,7 +203,7 @@ class WebApiControllerTest {
             metrics = mock(GameMetrics::class.java),
         )
         val localMvc = MockMvcBuilders
-            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, paymentService, users))
+            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, paymentService, users, notifications))
             .build()
         `when`(users.findByTelegramUserId(7001)).thenReturn(user)
         val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")

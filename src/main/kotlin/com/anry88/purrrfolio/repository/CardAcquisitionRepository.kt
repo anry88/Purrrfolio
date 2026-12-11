@@ -9,7 +9,7 @@ data class CardAcquisitionRow(
     val quantity: Int,
     val xpEach: Int,
     val source: String,
-    val receivedAt: OffsetDateTime,
+    val receivedAt: OffsetDateTime?,
 )
 
 /** Read-only access to the immutable acquisition history used by XP screens. */
@@ -26,11 +26,10 @@ class CardAcquisitionRepository(private val jdbcTemplate: JdbcTemplate) {
     fun findPage(userId: Long, offset: Int, limit: Int): List<CardAcquisitionRow> =
         jdbcTemplate.query(
             """
-                SELECT card_id, quantity, xp_each, source,
-                       COALESCE(received_at, recorded_at) AS received_at
+                SELECT card_id, quantity, xp_each, source, received_at
                 FROM card_acquisitions
                 WHERE user_id = ?
-                ORDER BY COALESCE(received_at, recorded_at) DESC, id DESC
+                ORDER BY received_at DESC NULLS LAST, id DESC
                 LIMIT ? OFFSET ?
             """.trimIndent(),
             { rs, _ ->

@@ -211,9 +211,8 @@ class MiniAppQueryService(
         )
     }
 
-    fun xp(user: User, page: Int): XpPageDto {
+    fun xp(user: User, page: Int, limit: Int = properties.miniapp.pageSize): XpPageDto {
         val fresh = users.findById(user.id) ?: user
-        val limit = properties.miniapp.pageSize
         val total = acquisitions.countForUser(fresh.id)
         val totalPages = maxOf((total + limit - 1) / limit, 1)
         val safePage = page.coerceIn(0, totalPages - 1)

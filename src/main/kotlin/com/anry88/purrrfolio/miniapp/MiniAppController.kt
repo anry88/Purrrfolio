@@ -1,5 +1,6 @@
 package com.anry88.purrrfolio.miniapp
 
+import com.anry88.purrrfolio.game.NotificationPreference
 import com.anry88.purrrfolio.i18n.GameLocale
 import com.anry88.purrrfolio.repository.NotificationRepository
 import com.anry88.purrrfolio.repository.UserRepository
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
-import java.time.OffsetDateTime
 import java.util.UUID
 
 data class LanguageRequest(val language: String = "")
@@ -82,15 +82,9 @@ class MiniAppController(
         @RequestBody request: NotificationRequest,
     ): ProfileDto {
         val session = auth.authenticate(initData)
-        val now = OffsetDateTime.now()
-        when (request.mode.trim().lowercase()) {
-            "on" -> notifications.setPreference(session.user.id, enabled = true, snoozeUntil = null)
-            "off" -> notifications.setPreference(session.user.id, enabled = false, snoozeUntil = null)
-            "10h" -> notifications.setPreference(session.user.id, enabled = true, snoozeUntil = now.plusHours(10))
-            "1d" -> notifications.setPreference(session.user.id, enabled = true, snoozeUntil = now.plusHours(24))
-            "3d" -> notifications.setPreference(session.user.id, enabled = true, snoozeUntil = now.plusHours(72))
-            else -> throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported notification mode")
-        }
+        val preference = NotificationPreference.fromMode(request.mode)
+            ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported notification mode")
+        preference.save(notifications, session.user.id)
         return query.profile(session.user, session.telegram.firstName, session.telegram.username)
     }
 
