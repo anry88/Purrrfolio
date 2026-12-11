@@ -69,6 +69,7 @@ class WebAuthService(
             is TelegramLoginWidget.Result.Invalid -> {
                 // Reason only: never the payload, hash or bot token.
                 logger.info("Rejected browser login: {}", result.reason)
+                metrics.webLogin(accepted = false)
                 throw WebAuthException(result.reason)
             }
 
@@ -102,6 +103,7 @@ class WebAuthService(
             idleExpiresAt = now.plusDays(IDLE_DAYS),
             absoluteExpiresAt = now.plusDays(ABSOLUTE_DAYS),
         )
+        metrics.webLogin(accepted = true)
         return WebLogin(user, token, csrfToken, created)
     }
 

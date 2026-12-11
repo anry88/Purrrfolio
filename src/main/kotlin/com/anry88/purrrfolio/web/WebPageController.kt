@@ -33,9 +33,11 @@ import java.net.URI
 class WebPageController(private val properties: PurrrfolioProperties) {
 
     @GetMapping("/web")
-    fun web(): ResponseEntity<Void> =
+    fun web(request: HttpServletRequest? = null): ResponseEntity<Void> =
         if (properties.web.enabled) {
-            ResponseEntity.status(HttpStatus.FOUND).location(URI.create("/web/")).build()
+            val source = webRegistrationSource(request?.getParameter("ref"))
+            val location = if (source == null) "/web/" else "/web/?ref=$source"
+            ResponseEntity.status(HttpStatus.FOUND).location(URI.create(location)).build()
         } else {
             ResponseEntity.status(HttpStatus.NOT_FOUND).build()
         }
@@ -64,7 +66,7 @@ class WebPageController(private val properties: PurrrfolioProperties) {
                     "botUsername" to properties.telegram.botUsername,
                     "pageSize" to properties.web.pageSize,
                     "cardsPerPack" to properties.economy.cardsPerPack,
-                    "loginUrl" to null,
+                    "botId" to properties.telegram.botToken.substringBefore(':').toLongOrNull(),
                 ),
             )
         } else {
@@ -83,7 +85,7 @@ class WebPageController(private val properties: PurrrfolioProperties) {
 class WebClientGate(private val properties: PurrrfolioProperties) : OncePerRequestFilter() {
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        properties.web.enabled || !WebPaths.matches(request.requestURI)
+        properties.web.enabled || !WebPaths.matches(WebPaths.path(request))
 
     override fun doFilterInternal(
         request: HttpServletRequest,

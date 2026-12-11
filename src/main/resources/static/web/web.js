@@ -42,7 +42,7 @@
             unavailableText: "The client is prepared but disabled on this server. The bot and the Telegram Mini App keep working.",
             signInTitle: "Sign in with Telegram",
             signInText: "One account for the bot, the Mini App and the browser: the same cards, packs and XP. No separate profile or password.",
-            signInHint: "Use the Telegram button below. Your language and collection stay as they are in the game.",
+            signInButton: "Continue with Telegram",
             signInError: "Telegram did not confirm the sign-in. Please try again.",
             signInUnavailable: "Telegram sign-in is not configured on this server.",
             widgetMissing: "The Telegram button did not load. Check your connection and reload the page.",
@@ -278,7 +278,7 @@
             unavailableText: "Клиент готов, но выключен на этом сервере. Бот и Telegram Mini App продолжают работать.",
             signInTitle: "Вход через Telegram",
             signInText: "Один аккаунт для бота, Mini App и браузера: те же карты, паки и XP. Отдельного профиля и пароля нет.",
-            signInHint: "Нажмите кнопку Telegram ниже. Язык и коллекция останутся такими же, как в игре.",
+            signInButton: "Войти через Telegram",
             signInError: "Telegram не подтвердил вход. Попробуйте ещё раз.",
             signInUnavailable: "Вход через Telegram не настроен на этом сервере.",
             widgetMissing: "Кнопка Telegram не загрузилась. Проверьте соединение и обновите страницу.",
@@ -503,7 +503,6 @@
         auth: "loading",
         profile: null,
         csrf: null,
-        loginError: false,
         albumQuery: "",
         albumFilter: "all",
         collectionQuery: "",
@@ -595,18 +594,17 @@
 
     function readRoute() {
         var hash = window.location.hash.replace(/^#\/?/, "");
-        var parts = hash.split("?");
+        var parts = hash.split(/\?(.*)/s);
         var segments = parts[0].split("/");
         var route = segments[0] || "home";
         if (ROUTES.indexOf(route) === -1) route = "home";
         state.route = route;
-        state.param = segments[1] ? decodeURIComponent(segments[1]) : null;
-        state.query = {};
-        (parts[1] || "").split("&").forEach(function (pair) {
-            if (!pair) return;
-            var kv = pair.split("=");
-            state.query[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "");
-        });
+        try {
+            state.param = segments[1] ? decodeURIComponent(segments[1]) : null;
+        } catch (_) {
+            state.param = null;
+        }
+        state.query = Object.fromEntries(new URLSearchParams(parts[1] || ""));
     }
 
     function go(route) {
@@ -809,37 +807,47 @@
     }
 
     function loginScreen() {
-        try {
-            window.sessionStorage.setItem("purrrfolio.returnHash", window.location.hash);
-        } catch (_) { /* Sign-in remains available with storage disabled. */ }
         var wrapper = el("section", { className: "auth" });
         wrapper.appendChild(title(t("signInTitle")));
         wrapper.appendChild(el("p", { className: "auth-lead", text: t("signInText") }));
-        if (state.loginError) wrapper.appendChild(el("p", { className: "error", text: t("signInError") }));
-        var slot = el("div", { className: "tg-login", attrs: { id: "tg-login" } });
-        wrapper.appendChild(slot);
-        var username = state.launch && state.launch.botUsername;
-        if (!username) {
+        if (!state.launch.botId) {
             wrapper.appendChild(el("p", { className: "error", text: t("signInUnavailable") }));
-        } else {
+            return wrapper;
+        }
+        var button = el("button", { type: "button", className: "action", text: t("signInButton") });
+        var message = el("p", { className: "error", attrs: { role: "status" } });
+        wrapper.append(button, message);
+        if (!window.Telegram || !window.Telegram.Login) {
+            button.disabled = true;
             var script = document.createElement("script");
             script.async = true;
             script.src = "https://telegram.org/js/telegram-widget.js?22";
-            script.setAttribute("data-telegram-login", username);
-            script.setAttribute("data-size", "large");
-            script.setAttribute("data-radius", "12");
-            script.setAttribute("data-request-access", "write");
-            script.setAttribute("data-auth-url", "/api/web/session/callback");
-            slot.appendChild(script);
-            /* The widget refuses to render for an origin not bound to the bot in
-               BotFather, and it renders nothing offline. Say so instead of leaving
-               an empty gap under the instructions. */
-            window.setTimeout(function () {
-                if (!slot.isConnected || slot.querySelector("a, button, iframe")) return;
-                slot.appendChild(el("p", { className: "error", text: t("widgetMissing") }));
-            }, 5000);
+            script.addEventListener("load", function () { button.disabled = false; });
+            script.addEventListener("error", function () { message.textContent = t("widgetMissing"); });
+            wrapper.appendChild(script);
         }
-        wrapper.appendChild(el("p", { className: "muted small", text: t("signInHint") }));
+        button.addEventListener("click", function () {
+            message.textContent = "";
+            window.Telegram.Login.auth({ bot_id: state.launch.botId, request_access: "write", lang: state.lang }, function (user) {
+                if (!button.isConnected) return;
+                if (!user || !user.hash) {
+                    message.textContent = t("signInError");
+                    return;
+                }
+                button.disabled = true;
+                fetch("/api/web/session", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    body: new URLSearchParams(user)
+                }).then(function (response) {
+                    if (!response.ok) throw new Error("login failed");
+                    return loadSession();
+                }).catch(function () {
+                    message.textContent = t("signInError");
+                    button.disabled = false;
+                });
+            });
+        });
         return wrapper;
     }
 
@@ -2531,14 +2539,13 @@
 
     function rememberRef() {
         var params = new URLSearchParams(window.location.search);
-        state.loginError = params.get("login") === "error";
         var ref = (params.get("ref") || "").trim().toLowerCase();
         if (/^[a-z0-9_-]{1,64}$/.test(ref)) {
             var secure = window.location.protocol === "https:" ? "; Secure" : "";
             document.cookie = "purrrfolio_ref=" + encodeURIComponent(ref) +
                 "; Path=/; Max-Age=600; SameSite=Lax" + secure;
         }
-        if (ref || params.has("login")) {
+        if (params.has("ref")) {
             window.history.replaceState(null, "", window.location.pathname + window.location.hash);
         }
     }
@@ -2588,14 +2595,6 @@
                 state.auth = "ready";
                 state.profile = data.profile;
                 state.csrf = data.csrfToken;
-                try {
-                    var returnHash = window.sessionStorage.getItem("purrrfolio.returnHash");
-                    window.sessionStorage.removeItem("purrrfolio.returnHash");
-                    if (returnHash && window.location.hash === "#/home") {
-                        window.history.replaceState(null, "", window.location.pathname + returnHash);
-                        readRoute();
-                    }
-                } catch (_) { /* The current route is still available. */ }
                 if (data.profile.language) {
                     state.lang = data.profile.language === "ru" ? "ru" : "en";
                 }

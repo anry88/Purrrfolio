@@ -104,30 +104,9 @@ class WebApiController(
             .body(WebSessionDto(profile(context), context.csrfToken))
     }
 
-    /** Telegram Login Widget posts its signed fields here as a form. */
+    /** The browser posts the signed Telegram result from its own origin. */
     @PostMapping("/session", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
     fun login(
-        @RequestParam params: Map<String, String>,
-        @RequestHeader(HttpHeaders.USER_AGENT, required = false) userAgent: String?,
-        request: HttpServletRequest,
-    ): ResponseEntity<Void> {
-        rateLimiter.require(
-            key = "login:${clientAddress(request)}",
-            limit = properties.web.loginPerMinute,
-            window = ONE_MINUTE,
-        )
-        requireLoginOrigin(request)
-        return signedIn(auth.login(params.minus("ref"), params["ref"], userAgent))
-    }
-
-    /**
-     * Telegram Login Widget `data-auth-url` target: the widget redirects here with
-     * the signed fields as a query. There is no request Origin on a top-level
-     * navigation, so the signature and the 5-minute auth_date window are the
-     * authentication. Failures go back to the shell without a reason.
-     */
-    @GetMapping("/session/callback")
-    fun loginCallback(
         @RequestParam params: Map<String, String>,
         @CookieValue(REF_COOKIE_NAME, required = false) refCookie: String?,
         @RequestHeader(HttpHeaders.USER_AGENT, required = false) userAgent: String?,
@@ -138,15 +117,8 @@ class WebApiController(
             limit = properties.web.loginPerMinute,
             window = ONE_MINUTE,
         )
-        val ref = params["ref"] ?: refCookie
-        val login = try {
-            auth.login(params.minus("ref"), ref, userAgent)
-        } catch (_: WebAuthException) {
-            return ResponseEntity.status(HttpStatus.SEE_OTHER)
-                .location(URI.create("/web/?login=error#/home"))
-                .build()
-        }
-        return signedIn(login)
+        requireSameOrigin(request)
+        return signedIn(auth.login(params.minus("ref"), params["ref"] ?: refCookie, userAgent))
     }
 
     @DeleteMapping("/session")
@@ -498,13 +470,6 @@ class WebApiController(
         return "web:$id"
     }
 
-    private fun requireLoginOrigin(request: HttpServletRequest) {
-        val origin = request.getHeader(HttpHeaders.ORIGIN)?.trimEnd('/')
-        val allowed = origin != null &&
-            (origin.equals(publicOrigin(), ignoreCase = true) || origin == TELEGRAM_LOGIN_ORIGIN)
-        if (!allowed) throw ResponseStatusException(HttpStatus.FORBIDDEN, "untrusted origin")
-    }
-
     private fun requireSameOrigin(request: HttpServletRequest) {
         val origin = request.getHeader(HttpHeaders.ORIGIN)?.trimEnd('/') ?: ""
         if (!origin.equals(publicOrigin(), ignoreCase = true)) {
@@ -558,6 +523,5 @@ class WebApiController(
     private companion object {
         val ONE_MINUTE: Duration = Duration.ofMinutes(1)
         const val REF_COOKIE_NAME = "purrrfolio_ref"
-        const val TELEGRAM_LOGIN_ORIGIN = "https://oauth.telegram.org"
     }
 }

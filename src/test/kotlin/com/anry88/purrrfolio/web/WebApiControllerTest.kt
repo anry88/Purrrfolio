@@ -33,7 +33,6 @@ import com.anry88.purrrfolio.repository.NotificationRepository
 import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
-import org.hamcrest.Matchers.hasItem
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
@@ -192,7 +191,7 @@ class WebApiControllerTest {
         `when`(users.findByTelegramUserId(7001)).thenReturn(player)
         val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
         val request = post("/api/web/session")
-            .header("Origin", "https://oauth.telegram.org")
+            .header("Origin", "https://purrrfolio.example")
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
         signed.forEach { (key, value) -> request.param(key, value) }
         mvc.perform(request)
@@ -668,26 +667,27 @@ class WebApiControllerTest {
     }
 
     @Test
-    fun `the widget callback signs the player in and redirects to the shell`() {
+    fun `a top-level navigation cannot create a session with signed query fields`() {
         `when`(users.findByTelegramUserId(7001)).thenReturn(user)
         val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
         val request = get("/api/web/session/callback")
         signed.forEach { (key, value) -> request.param(key, value) }
 
         mvc.perform(request)
-            .andExpect(status().isSeeOther)
-            .andExpect(header().string("Location", "/web/#/home"))
-            .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
-            .andExpect(header().stringValues("Set-Cookie", hasItem(containsString("purrrfolio_csrf"))))
+            .andExpect(status().isNotFound)
+            .andExpect(header().doesNotExist("Set-Cookie"))
     }
 
     @Test
-    fun `a referral cookie is used when the callback has no ref parameter`() {
+    fun `a referral cookie is used when the sign-in has no ref parameter`() {
         `when`(users.findByTelegramUserId(7001)).thenReturn(null)
         `when`(registration.registerIfMissing(7001, "en", "ref_42"))
             .thenReturn(PlayerRegistrationResult(user, created = true))
         val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
-        val request = get("/api/web/session/callback").cookie(Cookie("purrrfolio_ref", "ref_42"))
+        val request = post("/api/web/session")
+            .header("Origin", "https://purrrfolio.example")
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            .cookie(Cookie("purrrfolio_ref", "ref_42"))
         signed.forEach { (key, value) -> request.param(key, value) }
 
         mvc.perform(request).andExpect(status().isSeeOther)
@@ -696,14 +696,15 @@ class WebApiControllerTest {
     }
 
     @Test
-    fun `a forged widget callback returns to the sign-in screen without a cookie`() {
+    fun `forged Telegram data does not set a cookie`() {
         val signed = WebLoginTestData.params(id = 7001, breakHash = true)
-        val request = get("/api/web/session/callback")
+        val request = post("/api/web/session")
+            .header("Origin", "https://purrrfolio.example")
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
         signed.forEach { (key, value) -> request.param(key, value) }
 
         mvc.perform(request)
-            .andExpect(status().isSeeOther)
-            .andExpect(header().string("Location", "/web/?login=error#/home"))
+            .andExpect(status().isUnauthorized)
             .andExpect(header().doesNotExist("Set-Cookie"))
     }
 

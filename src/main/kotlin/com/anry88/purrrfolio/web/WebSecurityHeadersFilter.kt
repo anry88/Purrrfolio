@@ -10,6 +10,8 @@ import org.springframework.web.filter.OncePerRequestFilter
 
 /** The browser surface: its pages, its assets and its API. Never `/bot` or the Mini App. */
 internal object WebPaths {
+    fun path(request: HttpServletRequest): String = request.servletPath.ifEmpty { request.requestURI }
+
     fun matches(uri: String): Boolean =
         uri == "/web" || uri.startsWith("/web/") || uri == "/api/web" || uri.startsWith("/api/web/")
 
@@ -28,7 +30,7 @@ internal object WebPaths {
 class WebSecurityHeadersFilter : OncePerRequestFilter() {
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        !WebPaths.matches(request.requestURI)
+        !WebPaths.matches(WebPaths.path(request))
 
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -38,16 +40,16 @@ class WebSecurityHeadersFilter : OncePerRequestFilter() {
         response.setHeader("Content-Security-Policy", CSP)
         response.setHeader("X-Content-Type-Options", "nosniff")
         response.setHeader("Referrer-Policy", "no-referrer")
-        response.setHeader("Cross-Origin-Opener-Policy", "same-origin")
+        response.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
         response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-        if (WebPaths.isApi(request.requestURI)) response.setHeader("Cache-Control", "no-store")
+        if (WebPaths.isApi(WebPaths.path(request))) response.setHeader("Cache-Control", "no-store")
         filterChain.doFilter(request, response)
     }
 
     private companion object {
         const val CSP = "default-src 'self'; img-src 'self' data:; " +
             "script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; " +
-            "connect-src 'self'; frame-src https://oauth.telegram.org; " +
+            "connect-src 'self' https://oauth.telegram.org; frame-src https://oauth.telegram.org; " +
             "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     }
 }

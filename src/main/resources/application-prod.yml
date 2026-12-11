@@ -8,6 +8,9 @@ spring:
 
 purrrfolio:
   public-base-url: ${PUBLIC_BASE_URL:https://purrrfolio.tg-games.com}
+  miniapp:
+    enabled: ${MINIAPP_ENABLED:false}
+    dev-telegram-id: 0
   telegram:
     bot-token: ${TELEGRAM_BOT_TOKEN}
     webhook-secret: ${TELEGRAM_WEBHOOK_SECRET}

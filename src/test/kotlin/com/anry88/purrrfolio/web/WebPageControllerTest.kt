@@ -16,7 +16,7 @@ import org.springframework.mock.web.MockHttpServletResponse
 class WebPageControllerTest {
 
     private fun properties(enabled: Boolean) = PurrrfolioProperties(
-        telegram = TelegramProperties(botUsername = "PurrrfolioBot"),
+        telegram = TelegramProperties(botUsername = "PurrrfolioBot", botToken = "1234:test-token"),
         web = WebProperties(enabled = enabled),
     )
 
@@ -65,11 +65,11 @@ class WebPageControllerTest {
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         val body = requireNotNull(response.body)
         assertThat(body.keys)
-            .containsExactlyInAnyOrder("enabled", "botUsername", "pageSize", "cardsPerPack", "loginUrl")
+            .containsExactlyInAnyOrder("enabled", "botUsername", "pageSize", "cardsPerPack", "botId")
         assertThat(body["enabled"]).isEqualTo(true)
         assertThat(body["botUsername"]).isEqualTo("PurrrfolioBot")
         assertThat(body["cardsPerPack"]).isEqualTo(3)
-        assertThat(body["loginUrl"]).isNull()
+        assertThat(body["botId"]).isEqualTo(1234L)
         assertThat(body.values.map { it?.toString().orEmpty() }).noneMatch { it.contains("token", true) }
     }
 
@@ -115,7 +115,7 @@ class WebPageControllerTest {
         assertThat(script).contains("/api/web/launch")
         assertThat(script).contains("/api/web/session")
         assertThat(script).contains("telegram-widget.js")
-        assertThat(script).contains("/api/web/session/callback")
+        assertThat(script).contains("Telegram.Login.auth").doesNotContain("/api/web/session/callback")
         assertThat(script).doesNotContain("localStorage.setItem(\"purrrfolio.csrf")
         assertThat(styles).contains(".card-grid").contains(".collection-grid")
     }

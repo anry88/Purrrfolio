@@ -50,6 +50,10 @@ class GameMetrics(
         registry.counter("purrrfolio.registration", "source", normalizeRegistrationSource(source)).increment()
     }
 
+    fun webLogin(accepted: Boolean) {
+        registry.counter("purrrfolio.web.login", "result", if (accepted) "accepted" else "rejected").increment()
+    }
+
     fun stars(stage: String, pack: String? = null) {
         registry.counter("purrrfolio.stars.purchase", "stage", stage, "pack", pack ?: "unknown").increment()
     }
