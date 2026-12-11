@@ -423,6 +423,36 @@ class MiniAppPostgresIntegrationTest {
     }
 
     @Test
+    fun `browser pack changes are visible to the bot and Mini App for the same Telegram player`() {
+        val user = registrationService.registerIfMissing(9001, "en", "direct").user
+        val browser = browserMvc()
+        val login = post("/api/web/session").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+        WebLoginTestData.params(id = 9001, botToken = botToken).forEach { (key, value) -> login.param(key, value) }
+        val signedIn = browser.perform(login).andExpect(status().isSeeOther).andReturn()
+        val session = browserCookie(signedIn, WebAuthService.COOKIE_NAME)
+        val csrf = browserCookie(signedIn, WebAuthService.CSRF_COOKIE_NAME)
+        val opening = post("/api/web/pack").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .header(WebAuthService.CSRF_HEADER, csrf.value).cookie(session, csrf)
+            .contentType(MediaType.APPLICATION_JSON).content("""{"operationId":"parity-test-opening"}""")
+        val first = browser.perform(opening).andExpect(status().isOk).andExpect(jsonPath("$.status").value("opened")).andReturn()
+        val retry = browser.perform(opening).andExpect(status().isOk).andReturn()
+        assertThat(retry.response.contentAsString).isEqualTo(first.response.contentAsString)
+
+        val miniApp = auth.authenticate(initData(9001))
+        val miniProfile = query.profile(miniApp.user, miniApp.telegram.firstName, miniApp.telegram.username)
+        val browserCards = objectMapper.readTree(first.response.contentAsString)["cards"].map { it["id"].asText() }
+        assertThat(userCardRepository.findByUserId(user.id).map { it.cardId }).containsExactlyInAnyOrderElementsOf(browserCards.distinct())
+        assertThat(miniApp.user.id).isEqualTo(user.id)
+        assertThat(miniProfile.packs).isZero()
+        assertThat(miniProfile.xp).isGreaterThan(0)
+        browser.perform(get("/api/web/home").cookie(session))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.profile.id").value(user.id.toInt()))
+            .andExpect(jsonPath("$.profile.xp").value(miniProfile.xp.toInt()))
+    }
+
+    @Test
     fun `invalid and expired init data never create a session or a player`() {
         val tampered = initData(9003).replace("hash=", "hash=00")
         assertThatThrownBy { auth.authenticate(tampered) }
