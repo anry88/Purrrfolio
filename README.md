@@ -235,9 +235,11 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 ## Client deployment and rollback
 
 Build `./gradlew test bootJar` and run the executable JAR over HTTPS with PostgreSQL.
-Flyway applies V23–V25 at startup. Set `PUBLIC_BASE_URL` to the public origin and enable
+Flyway applies V23–V26 at startup. Set `PUBLIC_BASE_URL` to the public origin and enable
 `MINIAPP_ENABLED` and `WEB_CLIENT_ENABLED` independently. The browser supports the personal
-game, payment support and card sharing. Group gameplay and Stars confirmation use Telegram.
+game, payment support and card sharing. Players can sign up with email and a password or
+sign in through Telegram. Connect an unused Telegram account from Settings to carry the same
+progress into the bot and Mini App and receive Stars invoices. Group gameplay uses Telegram.
 
 Disable either client with its flag and restart. Its routes return 404, and the bot continues
 using the same player state. Reset a registered Mini App menu button in BotFather. Keep the

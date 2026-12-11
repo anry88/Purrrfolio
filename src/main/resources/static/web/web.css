@@ -342,6 +342,18 @@ h2 {
     color: var(--muted);
 }
 
+.password-form {
+    display: grid;
+    gap: 0.65rem;
+    width: min(100%, 24rem);
+    margin: 0 auto 0.75rem;
+    text-align: left;
+}
+
+.password-form .search {
+    width: 100%;
+}
+
 .tg-login {
     min-height: 48px;
     display: flex;

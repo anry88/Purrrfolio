@@ -37,10 +37,8 @@ class WebCsrfException(message: String) : RuntimeException(message)
 /**
  * Browser sign-in and session handling.
  *
- * Identity is the existing `users.telegram_user_id`, so the browser, Mini App and bot
- * always share one player. The cookie carries a random token; only its SHA-256 is
- * stored. The CSRF token is derived from the cookie token with a server-side key, so a
- * database leak contains neither a usable cookie nor a usable CSRF token.
+ * Both sign-in methods issue a session for an existing internal `users.id`.
+ * The cookie carries a random token and the database stores only its SHA-256 hash.
  */
 @Service
 class WebAuthService(
@@ -60,7 +58,20 @@ class WebAuthService(
         now: OffsetDateTime = OffsetDateTime.now(),
     ): WebLogin {
         requireEnabled()
-        val valid = when (val result = TelegramLoginWidget.verify(
+        val valid = verifyTelegram(params, now)
+
+        val existing = users.findByTelegramUserId(valid.id)
+        if (existing != null) return newSession(existing, valid.firstName, valid.username, false, userAgent, now)
+
+        val locale = GameLocale.fromTelegramLanguageCode(params["language_code"])
+        val source = GameMetrics.normalizeRegistrationSource(webRegistrationSource(ref))
+        val result = registration.registerIfMissing(valid.id, locale.code, source)
+        if (result.created) metrics.registration(source)
+        return newSession(result.user, valid.firstName, valid.username, result.created, userAgent, now)
+    }
+
+    internal fun verifyTelegram(params: Map<String, String>, now: OffsetDateTime = OffsetDateTime.now()) =
+        when (val result = TelegramLoginWidget.verify(
             params = params,
             botToken = properties.telegram.botToken,
             now = now,
@@ -76,21 +87,14 @@ class WebAuthService(
             is TelegramLoginWidget.Result.Ok -> result.profile
         }
 
-        val existing = users.findByTelegramUserId(valid.id)
-        val user: User
-        val created: Boolean
-        if (existing != null) {
-            user = existing
-            created = false
-        } else {
-            val locale = GameLocale.fromTelegramLanguageCode(params["language_code"])
-            val source = GameMetrics.normalizeRegistrationSource(webRegistrationSource(ref))
-            val registrationResult = registration.registerIfMissing(valid.id, locale.code, source)
-            user = registrationResult.user
-            created = registrationResult.created
-            if (created) metrics.registration(source)
-        }
-
+    internal fun newSession(
+        user: User,
+        firstName: String,
+        username: String?,
+        created: Boolean,
+        userAgent: String?,
+        now: OffsetDateTime = OffsetDateTime.now(),
+    ): WebLogin {
         val token = newToken()
         val csrfToken = csrfToken(token)
         sessions.create(
@@ -98,8 +102,8 @@ class WebAuthService(
             tokenHash = sha256Hex(token),
             csrfHash = sha256Hex(csrfToken),
             userAgentHash = sha256Hex(userAgent.orEmpty()),
-            firstName = valid.firstName,
-            username = valid.username,
+            firstName = firstName,
+            username = username,
             idleExpiresAt = now.plusDays(IDLE_DAYS),
             absoluteExpiresAt = now.plusDays(ABSOLUTE_DAYS),
         )

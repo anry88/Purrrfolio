@@ -4,7 +4,7 @@ import java.time.OffsetDateTime
 
 data class User(
     val id: Long,
-    val telegramUserId: Long,
+    val telegramUserId: Long?,
     val language: String,
     val lastFreePackOpenedAt: OffsetDateTime?,
     val lastFreeCardAt: OffsetDateTime?,

@@ -76,7 +76,7 @@ class MiniAppAuthService(
     }
 
     private fun devProfile(user: User) = TelegramInitData.TelegramUser(
-        id = user.telegramUserId,
+        id = requireNotNull(user.telegramUserId),
         firstName = "Dev",
         lastName = null,
         username = null,

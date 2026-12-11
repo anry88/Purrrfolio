@@ -14,7 +14,7 @@ class UserRepository(private val jdbcTemplate: JdbcTemplate) {
         User(
             id = rs.getLong("id"),
             xp = rs.getLong("xp"),
-            telegramUserId = rs.getLong("telegram_user_id"),
+            telegramUserId = rs.getObject("telegram_user_id", Long::class.javaObjectType),
             language = rs.getString("language"),
             lastFreePackOpenedAt = rs.getObject("last_free_pack_opened_at", OffsetDateTime::class.java),
             lastFreeCardAt = rs.getObject("last_free_card_at", OffsetDateTime::class.java),
@@ -38,7 +38,7 @@ class UserRepository(private val jdbcTemplate: JdbcTemplate) {
         return results.firstOrNull()
     }
 
-    fun create(telegramUserId: Long, language: String, registrationSource: String = "direct"): User {
+    fun create(telegramUserId: Long?, language: String, registrationSource: String = "direct"): User {
         val sql = """
             INSERT INTO users (telegram_user_id, language, registration_source, available_packs)
             VALUES (?, ?, ?, 0)
@@ -57,6 +57,11 @@ class UserRepository(private val jdbcTemplate: JdbcTemplate) {
         """.trimIndent()
         return jdbcTemplate.query(sql, userRowMapper, telegramUserId, language, registrationSource).firstOrNull()
     }
+
+    fun attachTelegram(userId: Long, telegramId: Long): Boolean = jdbcTemplate.update(
+        "UPDATE users SET telegram_user_id = ? WHERE id = ? AND telegram_user_id IS NULL",
+        telegramId, userId,
+    ) == 1
 
     /** Must be called inside the transaction that mutates this player's pack balance. */
     fun lockById(userId: Long): Boolean {

@@ -36,6 +36,7 @@ import com.anry88.purrrfolio.miniapp.XpPageDto
 import com.anry88.purrrfolio.repository.NotificationRepository
 import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.HttpServletRequest
+import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -56,6 +57,7 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import java.net.URI
 import java.util.UUID
+import java.util.HexFormat
 import java.time.Duration
 
 data class WebSessionDto(
@@ -70,6 +72,8 @@ data class WebHomeDto(
 )
 
 data class WebShareDto(val url: String)
+
+class WebCredentialsRequest(val email: String = "", val password: String = "", val language: String? = null)
 
 /**
  * Browser API.
@@ -91,6 +95,7 @@ class WebApiController(
     private val paymentService: MiniAppPaymentService,
     private val users: UserRepository,
     private val notifications: NotificationRepository,
+    private val passwords: WebPasswordService,
 ) {
 
     @GetMapping("/session")
@@ -119,6 +124,43 @@ class WebApiController(
         )
         requireSameOrigin(request)
         return signedIn(auth.login(params.minus("ref"), params["ref"] ?: refCookie, userAgent))
+    }
+
+    @PostMapping("/session/password")
+    fun passwordSignIn(@RequestBody body: WebCredentialsRequest, request: HttpServletRequest): ResponseEntity<Void> {
+        val email = authenticateCredentialsRequest(body, request)
+        return signedIn(passwords.signIn(email, body.password, request.getHeader(HttpHeaders.USER_AGENT)))
+    }
+
+    @PostMapping("/account")
+    fun register(
+        @RequestBody body: WebCredentialsRequest,
+        @CookieValue(REF_COOKIE_NAME, required = false) refCookie: String?,
+        request: HttpServletRequest,
+    ): ResponseEntity<Void> {
+        val email = authenticateCredentialsRequest(body, request)
+        return signedIn(passwords.signUp(email, body.password, body.language, refCookie, request.getHeader(HttpHeaders.USER_AGENT)))
+    }
+
+    @PostMapping("/me/telegram", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
+    fun connectTelegram(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        @RequestParam params: Map<String, String>,
+        request: HttpServletRequest,
+    ): ProfileDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        val telegram = auth.verifyTelegram(params)
+        if (context.user.telegramUserId != telegram.id) {
+            val attached = try {
+                users.attachTelegram(context.user.id, telegram.id)
+            } catch (_: DuplicateKeyException) {
+                false
+            }
+            if (!attached) throw ResponseStatusException(HttpStatus.CONFLICT, "telegram account is already linked")
+        }
+        return profile(context)
     }
 
     @DeleteMapping("/session")
@@ -437,6 +479,18 @@ class WebApiController(
         return context
     }
 
+    private fun authenticateCredentialsRequest(body: WebCredentialsRequest, request: HttpServletRequest): String {
+        requireSameOrigin(request)
+        rateLimiter.require("login:${clientAddress(request)}", properties.web.loginPerMinute, ONE_MINUTE)
+        val email = body.email.trim().lowercase()
+        if (email.length > 254 || !EMAIL.matches(email)) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid email")
+        }
+        val emailKey = HexFormat.of().formatHex(TelegramLoginWidget.sha256(email))
+        rateLimiter.require("email:$emailKey", properties.web.loginPerMinute, ONE_MINUTE)
+        return email
+    }
+
     private fun signedIn(login: WebLogin): ResponseEntity<Void> =
         ResponseEntity.status(HttpStatus.SEE_OTHER)
             .header(HttpHeaders.SET_COOKIE, sessionCookie(login.token).toString())
@@ -521,6 +575,7 @@ class WebApiController(
         .build()
 
     private companion object {
+        val EMAIL = Regex("[a-z0-9.!#$%&'*+/=?^_{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+")
         val ONE_MINUTE: Duration = Duration.ofMinutes(1)
         const val REF_COOKIE_NAME = "purrrfolio_ref"
     }

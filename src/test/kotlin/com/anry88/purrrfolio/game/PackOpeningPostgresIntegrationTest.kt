@@ -612,7 +612,7 @@ class PackOpeningPostgresIntegrationTest {
         val gameService = createGameService(telegramClient, gameMetrics = metrics)
         val user = registrationService.registerIfMissing(8300, "en", "direct").user
         val stars = GameService.starsForPacks(3)!!
-        val payload = GameService.starsPayload(3, stars, user.telegramUserId, "test-secret")
+        val payload = GameService.starsPayload(3, stars, requireNotNull(user.telegramUserId), "test-secret")
 
         gameService.handle(TelegramUpdate(updateId = 9500, message = TelegramMessage(
             chat = TelegramChat(8300, "private"),

@@ -91,6 +91,7 @@ class MiniAppQueryService(
             ),
             referralUrl = cardShareLinkService.referralUrl(fresh.id),
             createdAt = fresh.createdAt,
+            telegramConnected = fresh.telegramUserId != null,
         )
     }
 
@@ -280,6 +281,7 @@ class MiniAppQueryService(
                 StarsBundleDto(10, pricing.tenPacks),
             ),
             availablePacks = packs.getTotalAvailablePacks(user.id),
+            telegramConnected = user.telegramUserId != null,
         )
     }
 

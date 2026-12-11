@@ -24,8 +24,8 @@ class MiniAppGroupService(
     private val gameService: GameService,
 ) {
     fun rank(user: User, chatId: Long, page: Int): RankDto {
-        requireMember(user, chatId)
-        return when (val result = leaderboard.page(chatId, user.telegramUserId, user.id, page, localeOf(user))) {
+        val telegramId = requireMember(user, chatId)
+        return when (val result = leaderboard.page(chatId, telegramId, user.id, page, localeOf(user))) {
             ChatLeaderboardResult.Unavailable ->
                 throw ResponseStatusException(HttpStatus.FORBIDDEN, "Ranking is available to group members only")
             is ChatLeaderboardResult.Page -> RankDto(
@@ -60,19 +60,19 @@ class MiniAppGroupService(
     }
 
     /** True only when the caller is a current human member of that chat. */
-    fun isMember(user: User, chatId: Long): Boolean =
-        ChatLeaderboardService.isCurrentMember(
-            telegramClient.getChatMember(chatId, user.telegramUserId),
-            user.telegramUserId,
-        )
+    fun isMember(user: User, chatId: Long): Boolean {
+        val telegramId = user.telegramUserId ?: return false
+        return ChatLeaderboardService.isCurrentMember(telegramClient.getChatMember(chatId, telegramId), telegramId)
+    }
 
-    private fun requireMember(user: User, chatId: Long) {
+    private fun requireMember(user: User, chatId: Long): Long {
         if (chatId >= 0) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Group chat id is required")
         }
         if (!isMember(user, chatId)) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN, "Group membership could not be verified")
         }
+        return requireNotNull(user.telegramUserId)
     }
 
     private fun localeOf(user: User) = com.anry88.purrrfolio.i18n.GameLocale.fromCode(user.language)

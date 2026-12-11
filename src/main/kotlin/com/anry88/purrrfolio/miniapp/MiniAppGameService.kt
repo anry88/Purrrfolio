@@ -249,7 +249,8 @@ class MiniAppGameService(
      */
     private fun verifiedGroupContext(user: User, chatId: Long?): Boolean {
         if (chatId == null || chatId >= 0) return false
-        val member = telegramClient.getChatMember(chatId, user.telegramUserId) ?: return false
-        return ChatLeaderboardService.isCurrentMember(member, user.telegramUserId)
+        val telegramId = user.telegramUserId ?: return false
+        val member = telegramClient.getChatMember(chatId, telegramId) ?: return false
+        return ChatLeaderboardService.isCurrentMember(member, telegramId)
     }
 }

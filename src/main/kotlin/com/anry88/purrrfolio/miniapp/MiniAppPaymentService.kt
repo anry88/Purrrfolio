@@ -46,10 +46,11 @@ class MiniAppPaymentService(
     private val logger = LoggerFactory.getLogger(javaClass)
 
     fun invoice(user: User, packs: Int): InvoiceDto {
+        val telegramId = requireTelegramAccount(user)
         val stars = starsFor(packs)
             ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported pack bundle")
         val locale = query.locale(user)
-        val payload = GameService.starsPayload(packs, stars, user.telegramUserId, paymentSecret())
+        val payload = GameService.starsPayload(packs, stars, telegramId, paymentSecret())
         val link = try {
             telegramClient.createInvoiceLink(
                 title = Messages.t("buy.invoiceTitle", locale, packs),
@@ -75,16 +76,17 @@ class MiniAppPaymentService(
      * payment path and no client-side secret.
      */
     fun invoiceToChat(user: User, packs: Int): ChatInvoiceDto {
+        val telegramId = requireTelegramAccount(user)
         val stars = starsFor(packs)
             ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported pack bundle")
         if (!telegramClient.isConfigured()) {
             throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "Telegram is not configured")
         }
         val locale = query.locale(user)
-        val payload = GameService.starsPayload(packs, stars, user.telegramUserId, paymentSecret())
+        val payload = GameService.starsPayload(packs, stars, telegramId, paymentSecret())
         try {
             telegramClient.sendInvoice(
-                chatId = user.telegramUserId,
+                chatId = telegramId,
                 title = Messages.t("buy.invoiceTitle", locale, packs),
                 description = Messages.t("buy.invoiceDesc", locale),
                 payload = payload,
@@ -166,6 +168,7 @@ class MiniAppPaymentService(
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found")
         val owner = users.findById(request.userId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found")
+        val telegramId = requireTelegramAccount(owner)
         if (payment.userId != request.userId) {
             throw ResponseStatusException(HttpStatus.CONFLICT, "Request and payment do not match")
         }
@@ -182,7 +185,7 @@ class MiniAppPaymentService(
             return SupportResultDto(status = "already_processing", requestId = requestId)
         }
         try {
-            telegramClient.refundStarPayment(owner.telegramUserId, payment.telegramPaymentId)
+            telegramClient.refundStarPayment(telegramId, payment.telegramPaymentId)
         } catch (e: Exception) {
             support.resetAfterRefundFailure(requestId, "Telegram refund failed")
             logger.error("Telegram Stars refund failed for Mini App request {}", requestId, e)
@@ -230,7 +233,7 @@ class MiniAppPaymentService(
         }
         val locale = query.locale(owner)
         telegramClient.sendMessage(
-            owner.telegramUserId,
+            requireTelegramAccount(owner),
             Messages.t("paysupport.ask", locale, requestId, text, requestId),
             parseMode = null,
         )
@@ -239,6 +242,9 @@ class MiniAppPaymentService(
 
     fun isAdmin(user: User): Boolean =
         properties.telegram.adminTgId != 0L && user.telegramUserId == properties.telegram.adminTgId
+
+    private fun requireTelegramAccount(user: User): Long = user.telegramUserId
+        ?: throw ResponseStatusException(HttpStatus.FORBIDDEN, "Connect Telegram to use Stars")
 
     private fun requireAdmin(user: User) {
         if (!isAdmin(user)) throw MiniAppForbiddenException("Administrator access required")
@@ -273,7 +279,7 @@ class MiniAppPaymentService(
     private fun notifyRefunded(user: User, requestId: Long) {
         runCatching {
             telegramClient.sendMessage(
-                user.telegramUserId,
+                requireTelegramAccount(user),
                 Messages.t("paysupport.refunded", query.locale(user), requestId),
                 parseMode = null,
             )
@@ -283,7 +289,7 @@ class MiniAppPaymentService(
     private fun notifyRejected(user: User, requestId: Long, reason: String) {
         runCatching {
             telegramClient.sendMessage(
-                user.telegramUserId,
+                requireTelegramAccount(user),
                 Messages.t("paysupport.rejected", query.locale(user), requestId, reason),
                 parseMode = null,
             )

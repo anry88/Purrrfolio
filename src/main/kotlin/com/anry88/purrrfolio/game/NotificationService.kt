@@ -99,7 +99,8 @@ class NotificationService(
         // Shared with free-card claims, pack openings and preference updates. Concurrent workers
         // skip this player while delivery is in flight; no in-memory timers or Redis are required.
         val state = notifications.find(userId, lock = true)
-        if (state == null || !state.canNotify(now)) {
+        val telegramId = state?.telegramUserId
+        if (state == null || telegramId == null || !state.canNotify(now)) {
             metrics.notification("skipped")
             return SendResult.SKIPPED
         }
@@ -123,7 +124,7 @@ class NotificationService(
         }
         try {
             try {
-                telegram.sendMessage(state.telegramUserId, text, TelegramReplyMarkup(inlineKeyboard = buttons))
+                telegram.sendMessage(telegramId, text, TelegramReplyMarkup(inlineKeyboard = buttons))
             } finally {
                 pacer.attemptFinished()
             }
@@ -132,7 +133,7 @@ class NotificationService(
             return SendResult.SENT
         } catch (error: Exception) {
             if (TelegramClient.isUnreachableRecipient(error)) {
-                users.markTelegramBlocked(state.telegramUserId)
+                users.markTelegramBlocked(telegramId)
                 metrics.notification("blocked")
             } else {
                 // retry_after starts when the error is received, after pacing and HTTP latency.

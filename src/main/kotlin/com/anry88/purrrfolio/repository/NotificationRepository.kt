@@ -7,7 +7,7 @@ import java.time.OffsetDateTime
 
 data class NotificationState(
     val userId: Long,
-    val telegramUserId: Long,
+    val telegramUserId: Long?,
     val language: String,
     val enabled: Boolean,
     val snoozeUntil: OffsetDateTime?,
@@ -36,7 +36,7 @@ class NotificationRepository(private val jdbc: JdbcTemplate) {
         { rs, _ ->
             NotificationState(
                 userId = rs.getLong("id"),
-                telegramUserId = rs.getLong("telegram_user_id"),
+                telegramUserId = rs.getObject("telegram_user_id", Long::class.javaObjectType),
                 language = rs.getString("language"),
                 enabled = rs.getBoolean("notifications_enabled"),
                 snoozeUntil = rs.getObject("notification_snooze_until", OffsetDateTime::class.java),
@@ -55,7 +55,7 @@ class NotificationRepository(private val jdbc: JdbcTemplate) {
     fun candidates(now: OffsetDateTime, intervalHours: Int, packDate: LocalDate?, limit: Int): List<Long> = jdbc.query(
         """
         SELECT u.id FROM users u
-        WHERE notifications_enabled AND telegram_blocked_at IS NULL
+        WHERE notifications_enabled AND telegram_blocked_at IS NULL AND telegram_user_id IS NOT NULL
           AND (notification_snooze_until IS NULL OR notification_snooze_until <= ?)
           AND (notification_retry_at IS NULL OR notification_retry_at <= ?)
           AND (
@@ -80,7 +80,7 @@ class NotificationRepository(private val jdbc: JdbcTemplate) {
         if (prepared) jdbc.update(
             """
             UPDATE users u SET pack_notification_due_date = ?
-            WHERE notifications_enabled AND telegram_blocked_at IS NULL
+            WHERE notifications_enabled AND telegram_blocked_at IS NULL AND telegram_user_id IS NOT NULL
               AND (SELECT COALESCE(SUM(quantity), 0) FROM pack_ledger WHERE user_id = u.id) > 0
             """.trimIndent(), date,
         )

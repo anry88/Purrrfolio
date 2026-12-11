@@ -55,7 +55,7 @@ AI-oriented repository guide for coding assistants and code-review tools.
 ## Key Runtime Facts
 
 - Runtime stack: Kotlin + Spring Boot + JDBC + Flyway + PostgreSQL.
-- Player surfaces: Telegram bot commands and keyboards, `/app` with Telegram initData, and `/web` with Telegram Login and a server-side cookie session. The web clients have independent production flags and share the same game state.
+- Player surfaces: Telegram bot commands and keyboards, `/app` with Telegram initData, and `/web` with Telegram Login or email/password and a server-side cookie session. Game state is keyed by `users.id`. Treat `users.telegram_user_id` as optional and send Telegram notifications only to linked players.
 - There is no in-game currency. Pack availability is derived from positive and negative rows in `pack_ledger`; duplicate crafting uses `users.craft_points`.
 - Card definitions, collection metadata, pack definitions, and rarity weights are data-driven through `cards.json`; economy timing and Stars prices live under `purrrfolio.economy.*` in application configuration.
 - Optional paired `availableFrom` / `availableThrough` ISO dates limit new drops inclusively in the configured game timezone. Both pack and free-card rolls use the full local date; Calendar month and Friends group restrictions remain conjunctive. Existing owned cards and retry receipts are not filtered by the drop window.

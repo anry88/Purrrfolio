@@ -38,11 +38,7 @@ class PlayerRegistrationService(
         transactionTemplate.execute {
             val created = userRepository.createIfAbsent(telegramUserId, language, registrationSource)
             if (created != null) {
-                packLedgerRepository.addPacks(
-                    created.id,
-                    STARTER_PACK_SOURCE,
-                    properties.economy.starterPacks,
-                )
+                grantStarterPacks(created)
                 PlayerRegistrationResult(
                     user = created,
                     created = true,
@@ -55,6 +51,15 @@ class PlayerRegistrationService(
                 PlayerRegistrationResult(existing, created = false)
             }
         } ?: error("Player registration transaction returned no result")
+
+    fun registerBrowserPlayer(language: String, registrationSource: String): User =
+        checkNotNull(transactionTemplate.execute {
+            userRepository.create(null, language, registrationSource).also(::grantStarterPacks)
+        })
+
+    private fun grantStarterPacks(user: User) {
+        packLedgerRepository.addPacks(user.id, STARTER_PACK_SOURCE, properties.economy.starterPacks)
+    }
 
     private fun grantReferralReward(created: User, registrationSource: String): ReferralRewardResult? {
         val packsEach = properties.economy.referralBonusPacks

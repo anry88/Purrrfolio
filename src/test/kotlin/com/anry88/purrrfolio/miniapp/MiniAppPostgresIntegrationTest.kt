@@ -7,6 +7,7 @@ import com.anry88.purrrfolio.collection.CollectionService
 import com.anry88.purrrfolio.config.EconomyProperties
 import com.anry88.purrrfolio.config.PurrrfolioProperties
 import com.anry88.purrrfolio.config.TelegramProperties
+import com.anry88.purrrfolio.config.WebProperties
 import com.anry88.purrrfolio.game.CardShareLinkService
 import com.anry88.purrrfolio.game.CraftOutcome
 import com.anry88.purrrfolio.game.CraftService
@@ -43,6 +44,13 @@ import com.anry88.purrrfolio.repository.TelegramCardFileRepository
 import com.anry88.purrrfolio.repository.UserCardRepository
 import com.anry88.purrrfolio.repository.CardDrawSource
 import com.anry88.purrrfolio.repository.UserRepository
+import com.anry88.purrrfolio.web.WebApiController
+import com.anry88.purrrfolio.web.WebAuthService
+import com.anry88.purrrfolio.web.WebLoginTestData
+import com.anry88.purrrfolio.web.WebPasswordRepository
+import com.anry88.purrrfolio.web.WebPasswordService
+import com.anry88.purrrfolio.web.WebRateLimiter
+import com.anry88.purrrfolio.web.WebSessionRepository
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.kotlinModule
 import org.assertj.core.api.Assertions.assertThat
@@ -61,9 +69,20 @@ import org.mockito.Mockito.anyString
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.spy
 import org.mockito.Mockito.`when`
+import jakarta.servlet.http.Cookie
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.DataSourceTransactionManager
 import org.springframework.jdbc.datasource.DriverManagerDataSource
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.MvcResult
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.server.ResponseStatusException
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -317,6 +336,90 @@ class MiniAppPostgresIntegrationTest {
         assertThat(packLedgerRepository.getTotalAvailablePacks(first.user.id)).isEqualTo(1)
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Int::class.java)).isEqualTo(1)
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pack_ledger", Int::class.java)).isEqualTo(1)
+    }
+
+    @Test
+    fun `email registration and sign in use the shared player without Telegram calls`() {
+        val browser = browserMvc()
+        val email = "cat@example.com"
+        val password = "a long password for testing"
+        val requestBody = objectMapper.writeValueAsString(mapOf("email" to "Cat@Example.com", "password" to password))
+        val signUp = post("/api/web/account")
+            .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .contentType(MediaType.APPLICATION_JSON).content(requestBody)
+        val created = browser.perform(signUp).andExpect(status().isSeeOther).andReturn()
+        val session = browserCookie(created, WebAuthService.COOKIE_NAME)
+        val csrf = browserCookie(created, WebAuthService.CSRF_COOKIE_NAME)
+        val account = checkNotNull(WebPasswordRepository(jdbc).find(email))
+
+        assertThat(userRepository.findById(account.userId)?.telegramUserId).isNull()
+        assertThat(account.hash).hasSize(32)
+        assertThat(account.salt).hasSize(16)
+        assertThat(NotificationRepository(jdbc).candidates(OffsetDateTime.now(), 3, null, 10)).isEmpty()
+        browser.perform(get("/api/web/home").cookie(session))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.profile.packs").value(1))
+            .andExpect(jsonPath("$.profile.telegramConnected").value(false))
+        browser.perform(post("/api/web/shop/invoice")
+            .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .header(WebAuthService.CSRF_HEADER, csrf.value).cookie(session, csrf)
+            .contentType(MediaType.APPLICATION_JSON).content("""{"packs":1}"""))
+            .andExpect(status().isForbidden)
+        browser.perform(signUp).andExpect(status().isConflict)
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Int::class.java)).isEqualTo(1)
+        assertThat(packLedgerRepository.getTotalAvailablePacks(account.userId)).isEqualTo(1)
+
+        browser.perform(delete("/api/web/session").cookie(session, csrf)
+            .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .header(WebAuthService.CSRF_HEADER, csrf.value)).andExpect(status().isNoContent)
+        browser.perform(get("/api/web/home").cookie(session)).andExpect(status().isUnauthorized)
+        browser.perform(post("/api/web/session/password").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .contentType(MediaType.APPLICATION_JSON).content("""{"email":"$email","password":"wrong"}"""))
+            .andExpect(status().isUnauthorized)
+        browser.perform(post("/api/web/session/password").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .contentType(MediaType.APPLICATION_JSON).content(requestBody)).andExpect(status().isSeeOther)
+    }
+
+    @Test
+    fun `password player can attach a new Telegram account while a linked identity stays with its owner`() {
+        val browser = browserMvc()
+        val owner = registrationService.registerIfMissing(9001, "en", "direct").user
+        val created = browser.perform(post("/api/web/account").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""{"email":"cat@example.com","password":"a long password for testing"}"""))
+            .andExpect(status().isSeeOther).andReturn()
+        val session = browserCookie(created, WebAuthService.COOKIE_NAME)
+        val csrf = browserCookie(created, WebAuthService.CSRF_COOKIE_NAME)
+
+        for ((telegramId, expectedStatus) in listOf(9001L to 409, 9002L to 200)) {
+            val link = post("/api/web/me/telegram")
+                .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+                .header(WebAuthService.CSRF_HEADER, csrf.value).cookie(session, csrf)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            WebLoginTestData.params(id = telegramId, botToken = botToken).forEach { (key, value) -> link.param(key, value) }
+            browser.perform(link).andExpect(status().`is`(expectedStatus))
+        }
+
+        val account = checkNotNull(WebPasswordRepository(jdbc).find("cat@example.com"))
+        assertThat(auth.authenticate(initData(9001)).user.id).isEqualTo(owner.id)
+        assertThat(auth.authenticate(initData(9002)).user.id).isEqualTo(account.userId)
+        assertThat(packLedgerRepository.getTotalAvailablePacks(account.userId)).isEqualTo(1)
+    }
+
+    private fun browserMvc(): MockMvc {
+        val webProperties = properties.copy(web = WebProperties(enabled = true))
+        val webAuth = WebAuthService(webProperties, userRepository, registrationService, WebSessionRepository(jdbc), marketMetrics)
+        val passwords = WebPasswordService(
+            webProperties, WebPasswordRepository(jdbc), userRepository, registrationService, webAuth, marketMetrics, transactionManager,
+        )
+        return MockMvcBuilders.standaloneSetup(
+            WebApiController(webProperties, webAuth, WebRateLimiter(), query, game, paymentService, userRepository, NotificationRepository(jdbc), passwords),
+        ).build()
+    }
+
+    private fun browserCookie(result: MvcResult, name: String): Cookie {
+        val header = result.response.getHeaders(HttpHeaders.SET_COOKIE).single { it.startsWith("$name=") }
+        return Cookie(name, header.substringAfter('=').substringBefore(';'))
     }
 
     @Test
@@ -1276,8 +1379,9 @@ class MiniAppPostgresIntegrationTest {
                 .filter { invocation -> invocation.method.name == "claimForMiniApp" }
                 .map { invocation -> invocation.arguments[3] as Boolean }
 
-        `when`(telegram.getChatMember(-100L, user.telegramUserId)).thenReturn(
-            TelegramChatMember(TelegramChatMemberUser(user.telegramUserId, isBot = false), "member"),
+        val telegramId = requireNotNull(user.telegramUserId)
+        `when`(telegram.getChatMember(-100L, telegramId)).thenReturn(
+            TelegramChatMember(TelegramChatMemberUser(telegramId, isBot = false), "member"),
         )
         gameWithSpies.openPack(user, "pack-group-verified", -100L)
         gameWithSpies.claimFreeCard(user, "free-group-verified", -100L)
@@ -1285,8 +1389,8 @@ class MiniAppPostgresIntegrationTest {
         assertThat(freeFlags().last()).isTrue()
 
         // A left member and a personal launch draw from the normal pool only.
-        `when`(telegram.getChatMember(-100L, user.telegramUserId)).thenReturn(
-            TelegramChatMember(TelegramChatMemberUser(user.telegramUserId, isBot = false), "left"),
+        `when`(telegram.getChatMember(-100L, telegramId)).thenReturn(
+            TelegramChatMember(TelegramChatMemberUser(telegramId, isBot = false), "left"),
         )
         gameWithSpies.openPack(user, "pack-group-left", -100L)
         gameWithSpies.claimFreeCard(user, "free-group-left", -100L)

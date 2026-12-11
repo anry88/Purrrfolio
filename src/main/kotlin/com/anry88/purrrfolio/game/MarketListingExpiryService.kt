@@ -83,8 +83,9 @@ class MarketListingExpiryService(
         for ((sellerId, cardIds) in returnedBySeller) {
             runCatching {
                 val owner = userRepository.findById(sellerId) ?: return@runCatching
+                val telegramId = owner.telegramUserId ?: return@runCatching
                 val locale = GameLocale.fromCode(owner.language)
-                telegramClient.sendMessage(owner.telegramUserId, expiryMessage(cardIds, locale))
+                telegramClient.sendMessage(telegramId, expiryMessage(cardIds, locale))
             }.onFailure { error ->
                 logger.warn("Failed to notify seller {} about expired market listings", sellerId, error)
             }

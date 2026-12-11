@@ -87,6 +87,7 @@ data class ProfileDto(
     val notifications: NotificationSettingsDto,
     val referralUrl: String,
     val createdAt: OffsetDateTime,
+    val telegramConnected: Boolean = true,
 )
 
 data class ProgressDto(
@@ -226,6 +227,7 @@ data class ShopDto(
     val currency: String,
     val bundles: List<StarsBundleDto>,
     val availablePacks: Int,
+    val telegramConnected: Boolean = true,
 )
 
 data class SupportPaymentDto(

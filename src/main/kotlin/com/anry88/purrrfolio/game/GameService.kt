@@ -543,9 +543,10 @@ class GameService(
         )
 
         if (!reward.referrerRewarded) return
+        val referrerTelegramId = reward.referrer.telegramUserId ?: return
         runCatching {
             telegramClient.sendMessage(
-                reward.referrer.telegramUserId,
+                referrerTelegramId,
                 Messages.t("referral.referrerReward", gameLocale(reward.referrer), reward.packsEach),
                 openPackKeyboard(
                     gameLocale(reward.referrer),
@@ -637,7 +638,8 @@ class GameService(
             telegramClient.sendMessage(chatId, Messages.t("rank.groupOnly", locale))
             return
         }
-        when (val result = leaderboardService.page(chatId, user.telegramUserId, user.id, page, locale)) {
+        val telegramId = user.telegramUserId ?: return
+        when (val result = leaderboardService.page(chatId, telegramId, user.id, page, locale)) {
             ChatLeaderboardResult.Unavailable -> telegramClient.sendMessage(chatId, Messages.t("rank.unavailable", locale))
             is ChatLeaderboardResult.Page -> {
                 val text = buildString {
@@ -881,7 +883,7 @@ class GameService(
 
     private fun handleCraft(chatId: Long, user: User) {
         val locale = gameLocale(user)
-        val fresh = userRepository.findByTelegramUserId(user.telegramUserId) ?: user
+        val fresh = userRepository.findById(user.id) ?: user
         val duplicates = userCardRepository.findByUserId(fresh.id)
             .filter { TradePolicy.canOfferDuplicate(it.quantity) }
         val header = Messages.t("craft.title", locale, fresh.craftPoints, CraftPolicy.POINTS_PER_PACK)
@@ -908,7 +910,7 @@ class GameService(
 
     private fun handleCraftAdd(chatId: Long, user: User, cardId: String) {
         // Re-read for double-tap safety.
-        val fresh = userRepository.findByTelegramUserId(user.telegramUserId) ?: user
+        val fresh = userRepository.findById(user.id) ?: user
         val locale = gameLocale(fresh)
         val owned = userCardRepository.findByUserIdAndCardId(fresh.id, cardId)
         val card = runCatching { cardCatalog.card(cardId) }.getOrNull()
@@ -970,7 +972,7 @@ class GameService(
                 chatId = chatId,
                 title = Messages.t("buy.invoiceTitle", locale, packs),
                 description = Messages.t("buy.invoiceDesc", locale),
-                payload = starsPayload(packs, stars, user.telegramUserId, paymentPayloadSecret()),
+                payload = starsPayload(packs, stars, requireNotNull(user.telegramUserId), paymentPayloadSecret()),
                 currency = STARS_CURRENCY,
                 prices = listOf(TelegramLabeledPrice(Messages.t("buy.invoiceTitle", locale, packs), stars)),
             )
@@ -1231,7 +1233,7 @@ class GameService(
         }
 
         try {
-            telegramClient.refundStarPayment(user.telegramUserId, payment.telegramPaymentId)
+            telegramClient.refundStarPayment(requireNotNull(user.telegramUserId), payment.telegramPaymentId)
         } catch (e: Exception) {
             paymentSupportRepository.resetAfterRefundFailure(requestId, "Telegram refund failed")
             logger.error("Telegram Stars refund failed for request {}", requestId, e)
@@ -1254,8 +1256,9 @@ class GameService(
     }
 
     private fun notifyUserRefunded(user: User, requestId: Long) {
+        val telegramId = user.telegramUserId ?: return
         telegramClient.sendMessage(
-            user.telegramUserId,
+            telegramId,
             Messages.t("paysupport.refunded", gameLocale(user), requestId),
             mainMenuKeyboard(gameLocale(user), packLedgerRepository.getTotalAvailablePacks(user.id)),
         )
@@ -1268,10 +1271,11 @@ class GameService(
         }
         val request = paymentSupportRepository.findById(requestId)
         val user = request?.let { userRepository.findById(it.userId) }
-        if (request != null && user != null && request.status == PaymentSupportStatus.REJECTED) {
+        val telegramId = user?.telegramUserId
+        if (request != null && user != null && telegramId != null && request.status == PaymentSupportStatus.REJECTED) {
             val savedReason = request.adminMessage ?: reason
             telegramClient.sendMessage(
-                user.telegramUserId,
+                telegramId,
                 Messages.t("paysupport.rejected", gameLocale(user), requestId, savedReason),
                 mainMenuKeyboard(gameLocale(user), packLedgerRepository.getTotalAvailablePacks(user.id)),
                 parseMode = null,
@@ -1279,13 +1283,13 @@ class GameService(
             telegramClient.sendMessage(chatId, "Запрос #$requestId уже отклонён.", parseMode = null)
             return
         }
-        if (request == null || user == null || !paymentSupportRepository.resolvePending(requestId, PaymentSupportStatus.REJECTED, reason)) {
+        if (request == null || user == null || telegramId == null || !paymentSupportRepository.resolvePending(requestId, PaymentSupportStatus.REJECTED, reason)) {
             telegramClient.sendMessage(chatId, "Запрос не найден или уже закрыт.", parseMode = null)
             return
         }
         telegramClient.sendMessage(chatId, "Запрос #$requestId отклонён.", parseMode = null)
         telegramClient.sendMessage(
-            user.telegramUserId,
+            telegramId,
             Messages.t("paysupport.rejected", gameLocale(user), requestId, reason),
             mainMenuKeyboard(gameLocale(user), packLedgerRepository.getTotalAvailablePacks(user.id)),
             parseMode = null,
@@ -1299,13 +1303,14 @@ class GameService(
         }
         val request = paymentSupportRepository.findById(requestId)
         val user = request?.let { userRepository.findById(it.userId) }
-        if (request == null || user == null || !paymentSupportRepository.resolvePending(requestId, PaymentSupportStatus.INFO, question)) {
+        val telegramId = user?.telegramUserId
+        if (request == null || user == null || telegramId == null || !paymentSupportRepository.resolvePending(requestId, PaymentSupportStatus.INFO, question)) {
             telegramClient.sendMessage(chatId, "Запрос не найден или уже закрыт.", parseMode = null)
             return
         }
         telegramClient.sendMessage(chatId, "Вопрос по запросу #$requestId отправлен.", parseMode = null)
         telegramClient.sendMessage(
-            user.telegramUserId,
+            telegramId,
             Messages.t("paysupport.ask", gameLocale(user), requestId, question, requestId),
             mainMenuKeyboard(gameLocale(user), packLedgerRepository.getTotalAvailablePacks(user.id)),
             parseMode = null,
@@ -1369,7 +1374,7 @@ class GameService(
                 gameMetrics.tradeMatched()
                 runCatching {
                     sendTradeResultReveal(
-                        chatId = user.telegramUserId,
+                        chatId = requireNotNull(user.telegramUserId),
                         cardId = outcome.receivedCard.id,
                         userId = user.id,
                         locale = locale,
@@ -1380,14 +1385,9 @@ class GameService(
                 // The waiting side has no other way to learn about the swap.
                 runCatching {
                     userRepository.findById(outcome.peerUserId)?.let { peer ->
-                        val peerLocale = gameLocale(peer)
-                        sendTradeResultReveal(
-                            chatId = peer.telegramUserId,
-                            cardId = outcome.offeredCard.id,
-                            userId = peer.id,
-                            locale = peerLocale,
-                            headerKey = "trade.matched",
-                        )
+                        peer.telegramUserId?.let { peerChatId ->
+                            sendTradeResultReveal(peerChatId, outcome.offeredCard.id, peer.id, gameLocale(peer), "trade.matched")
+                        }
                         claimAndNotifyCollectionRewards(peer.telegramUserId, peer)
                     }
                 }.onFailure { logger.warn("Failed to notify random-trade peer {}", outcome.peerUserId, it) }
@@ -1499,7 +1499,7 @@ class GameService(
     private fun verifySellerDirectMessages(originChatId: Long, user: User, locale: GameLocale, cardId: String): Boolean {
         val cardName = runCatching { cardCatalog.card(cardId).nameFor(locale) }.getOrElse { cardId }
         return try {
-            telegramClient.sendMessage(user.telegramUserId, Messages.t("market.listedDm", locale, cardName))
+            user.telegramUserId?.let { telegramClient.sendMessage(it, Messages.t("market.listedDm", locale, cardName)) }
             true
         } catch (e: Exception) {
             if (!TelegramClient.isUnreachableRecipient(e)) {
@@ -1630,8 +1630,9 @@ class GameService(
             }
             // Notify the owner with accept/reject buttons.
             val owner = userRepository.findById(target.sellerId)
+            val ownerChatId = owner?.telegramUserId
             // Best effort: we can only notify if we knew the owner's chat id (= telegram id for 1:1 chats).
-            if (owner != null) {
+            if (owner != null && ownerChatId != null) {
                 val ownerLocale = gameLocale(owner)
                 val ownerQuantities = ownedQuantities(owner.id)
                 val targetCard = runCatching { cardCatalog.card(target.cardId) }.getOrNull()
@@ -1640,7 +1641,7 @@ class GameService(
                 val offeredLine = offeredCard?.let { formatMarketCard(it, ownerLocale, ownerQuantities[it.id] ?: 0) } ?: offered.cardId
                 try {
                     telegramClient.sendMessage(
-                        owner.telegramUserId,
+                        ownerChatId,
                         Messages.t("market.offerReceived", ownerLocale, targetLine, offeredLine),
                         TelegramReplyMarkup(
                             inlineKeyboard = listOf(
@@ -1717,28 +1718,16 @@ class GameService(
             telegramClient.sendMessage(chatId, Messages.t("market.settlementFailed", locale), mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(user.id)))
             return
         }
-        val targetLocale = gameLocale(settled.targetOwner)
-        runCatching {
-            sendTradeResultReveal(
-                chatId = settled.targetOwner.telegramUserId,
-                cardId = settled.offeredCardId,
-                userId = settled.targetOwner.id,
-                locale = targetLocale,
-                headerKey = "market.offerAccepted",
-            )
-        }.onFailure { logger.warn("Failed to notify accepted market target owner {}", settled.targetOwner.id, it) }
-        claimAndNotifyCollectionRewards(settled.targetOwner.telegramUserId, settled.targetOwner)
-        val peerLocale = gameLocale(settled.offerOwner)
-        runCatching {
-            sendTradeResultReveal(
-                chatId = settled.offerOwner.telegramUserId,
-                cardId = settled.targetCardId,
-                userId = settled.offerOwner.id,
-                locale = peerLocale,
-                headerKey = "market.offerAccepted",
-            )
-        }.onFailure { logger.warn("Failed to notify accepted market offer owner {}", settled.offerOwner.id, it) }
-        claimAndNotifyCollectionRewards(settled.offerOwner.telegramUserId, settled.offerOwner)
+        notifyMarketTransfer(settled.targetOwner, settled.offeredCardId)
+        notifyMarketTransfer(settled.offerOwner, settled.targetCardId)
+    }
+
+    private fun notifyMarketTransfer(owner: User, cardId: String) {
+        val telegramId = owner.telegramUserId
+        if (telegramId != null) runCatching {
+            sendTradeResultReveal(telegramId, cardId, owner.id, gameLocale(owner), "market.offerAccepted")
+        }.onFailure { logger.warn("Failed to notify accepted market offer recipient {}", owner.id, it) }
+        claimAndNotifyCollectionRewards(telegramId, owner)
     }
 
     private fun handleMarketReject(chatId: Long, user: User, offerId: UUID) {
@@ -1749,16 +1738,18 @@ class GameService(
             return
         }
         runCatching {
+            val telegramId = rejected.targetOwner.telegramUserId ?: return@runCatching
             telegramClient.sendMessage(
-                rejected.targetOwner.telegramUserId,
+                telegramId,
                 Messages.t("market.offerRejectedByYou", locale),
                 mainMenuKeyboard(locale, packLedgerRepository.getTotalAvailablePacks(rejected.targetOwner.id)),
             )
         }.onFailure { logger.warn("Failed to notify rejecting market target owner {}", rejected.targetOwner.id, it) }
         val peerLocale = gameLocale(rejected.offerOwner)
         runCatching {
+            val telegramId = rejected.offerOwner.telegramUserId ?: return@runCatching
             telegramClient.sendMessage(
-                rejected.offerOwner.telegramUserId,
+                telegramId,
                 Messages.t("market.offerRejectedNotice", peerLocale),
                 mainMenuKeyboard(peerLocale, packLedgerRepository.getTotalAvailablePacks(rejected.offerOwner.id)),
             )
@@ -1821,8 +1812,9 @@ class GameService(
         telegramClient.sendMessage(chatId, header, TelegramReplyMarkup(inlineKeyboard = buttons))
     }
 
-    private fun claimAndNotifyCollectionRewards(chatId: Long, user: User) {
-        sendCollectionCompletionRewards(chatId, user, claimCollectionCompletionRewards(user.id))
+    private fun claimAndNotifyCollectionRewards(chatId: Long?, user: User) {
+        val rewards = claimCollectionCompletionRewards(user.id)
+        if (chatId != null) sendCollectionCompletionRewards(chatId, user, rewards)
     }
 
     private fun claimCollectionCompletionRewards(userId: Long): List<ThemeDefinition> =

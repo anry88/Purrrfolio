@@ -75,8 +75,9 @@ class MarketNotificationService(
     }
 
     private fun send(user: User, text: String, markup: TelegramReplyMarkup? = null) {
+        val telegramId = user.telegramUserId ?: return
         runCatching {
-            telegramClient.sendMessage(user.telegramUserId, text, markup)
+            telegramClient.sendMessage(telegramId, text, markup)
         }.onFailure { logger.warn("Failed to send Mini App market notification to player {}", user.id, it) }
     }
 }

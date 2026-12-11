@@ -67,6 +67,7 @@ class WebApiControllerTest {
     })
     private val users = mock(UserRepository::class.java)
     private val notifications = mock(NotificationRepository::class.java)
+    private val passwords = mock(WebPasswordService::class.java)
     private val query = mock(MiniAppQueryService::class.java)
     private val game = mock(MiniAppGameService::class.java)
     private val paymentService = mock(MiniAppPaymentService::class.java)
@@ -84,7 +85,7 @@ class WebApiControllerTest {
         metrics = mock(GameMetrics::class.java),
     )
     private val mvc: MockMvc = MockMvcBuilders
-        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, paymentService, users, notifications))
+        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, paymentService, users, notifications, passwords))
         .build()
 
     private val user = User(
@@ -217,7 +218,7 @@ class WebApiControllerTest {
             metrics = mock(GameMetrics::class.java),
         )
         val localMvc = MockMvcBuilders
-            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, paymentService, users, notifications))
+            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, paymentService, users, notifications, passwords))
             .build()
         `when`(users.findByTelegramUserId(7001)).thenReturn(user)
         val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")

@@ -40,9 +40,20 @@
             retry: "Retry",
             unavailable: "The browser version is not open yet.",
             unavailableText: "The client is prepared but disabled on this server. The bot and the Telegram Mini App keep working.",
-            signInTitle: "Sign in with Telegram",
-            signInText: "One account for the bot, the Mini App and the browser: the same cards, packs and XP. No separate profile or password.",
+            signInTitle: "Sign in to Purrrfolio",
             signInButton: "Continue with Telegram",
+            email: "Email",
+            password: "Password",
+            passwordLength: "Use at least 15 characters.",
+            passwordSignIn: "Sign in",
+            register: "Create an account",
+            haveAccount: "I already have an account",
+            credentialsInvalid: "Check your email and password and try again.",
+            registrationFailed: "Could not create an account with these details. If you already registered, sign in.",
+            connectTelegram: "Connect Telegram",
+            telegramForStars: "Connect Telegram in Settings to receive Stars invoices.",
+            telegramAlreadyLinked: "This Telegram account is already linked to a Purrrfolio profile.",
+            playerName: "Player name",
             signInError: "Telegram did not confirm the sign-in. Please try again.",
             signInUnavailable: "Telegram sign-in is not configured on this server.",
             widgetMissing: "The Telegram button did not load. Check your connection and reload the page.",
@@ -277,9 +288,20 @@
             retry: "Повторить",
             unavailable: "Браузерная версия пока закрыта.",
             unavailableText: "Клиент готов, но выключен на этом сервере. Бот и Telegram Mini App продолжают работать.",
-            signInTitle: "Вход через Telegram",
-            signInText: "Один аккаунт для бота, Mini App и браузера: те же карты, паки и XP. Отдельного профиля и пароля нет.",
+            signInTitle: "Вход в Purrrfolio",
             signInButton: "Войти через Telegram",
+            email: "Email",
+            password: "Пароль",
+            passwordLength: "Минимум 15 символов.",
+            passwordSignIn: "Войти",
+            register: "Создать аккаунт",
+            haveAccount: "У меня уже есть аккаунт",
+            credentialsInvalid: "Проверьте email и пароль и попробуйте ещё раз.",
+            registrationFailed: "Не удалось создать аккаунт с этими данными. Если вы уже регистрировались, войдите.",
+            connectTelegram: "Привязать Telegram",
+            telegramForStars: "Привяжите Telegram в настройках, чтобы получать счета Stars.",
+            telegramAlreadyLinked: "Этот Telegram уже привязан к профилю Purrrfolio.",
+            playerName: "Имя игрока",
             signInError: "Telegram не подтвердил вход. Попробуйте ещё раз.",
             signInUnavailable: "Вход через Telegram не настроен на этом сервере.",
             widgetMissing: "Кнопка Telegram не загрузилась. Проверьте соединение и обновите страницу.",
@@ -503,6 +525,7 @@
         query: {},
         launch: null,
         auth: "loading",
+        signUp: false,
         profile: null,
         csrf: null,
         albumQuery: "",
@@ -810,13 +833,65 @@
 
     function loginScreen() {
         var wrapper = el("section", { className: "auth" });
-        wrapper.appendChild(title(t("signInTitle")));
-        wrapper.appendChild(el("p", { className: "auth-lead", text: t("signInText") }));
-        if (!state.launch.botId) {
-            wrapper.appendChild(el("p", { className: "error", text: t("signInUnavailable") }));
-            return wrapper;
-        }
-        var button = el("button", { type: "button", className: "action", text: t("signInButton") });
+        var register = state.signUp;
+        wrapper.appendChild(title(t(register ? "register" : "signInTitle")));
+        wrapper.appendChild(passwordForm(register));
+        var toggle = el("button", { type: "button", className: "action secondary", text: t(register ? "haveAccount" : "register") });
+        toggle.addEventListener("click", function () {
+            state.signUp = !register;
+            renderView();
+            document.getElementById("login-email").focus();
+        });
+        wrapper.appendChild(toggle);
+        if (state.launch.botId) wrapper.appendChild(telegramButton(false));
+        return wrapper;
+    }
+
+    function passwordForm(register) {
+        var email = el("input", { type: "email", className: "search", attrs: {
+            id: "login-email", name: "email", autocomplete: "username", maxlength: "254", required: "required"
+        } });
+        var password = el("input", { type: "password", className: "search", attrs: {
+            id: "login-password", name: "password", autocomplete: register ? "new-password" : "current-password",
+            maxlength: "128", required: "required"
+        } });
+        if (register) password.minLength = 15;
+        var message = el("p", { className: "error", attrs: { role: "status" } });
+        var submit = el("button", { type: "submit", className: "action", text: t(register ? "register" : "passwordSignIn") });
+        var form = el("form", { className: "password-form" }, [
+            el("label", { text: t("email"), attrs: { for: "login-email" } }), email,
+            el("label", { text: t("password"), attrs: { for: "login-password" } }), password,
+            register ? el("p", { className: "muted small", text: t("passwordLength") }) : null,
+            submit, message
+        ]);
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (submit.disabled) return;
+            submit.disabled = true;
+            message.textContent = "";
+            fetch(register ? "/api/web/account" : "/api/web/session/password", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email.value, password: password.value, language: state.lang })
+            }).then(function (response) {
+                if (!response.ok) {
+                    message.textContent = t(response.status === 429 ? "tooMany" : register ? "registrationFailed" : "credentialsInvalid");
+                    return;
+                }
+                password.value = "";
+                state.signUp = false;
+                return loadSession();
+            }).catch(function () {
+                message.textContent = t("failed");
+            }).finally(function () { submit.disabled = false; });
+        });
+        return form;
+    }
+
+    function telegramButton(connecting) {
+        var wrapper = el("div", { className: "tg-login" });
+        var button = el("button", { type: "button", className: "action secondary", text: t(connecting ? "connectTelegram" : "signInButton") });
         var message = el("p", { className: "error", attrs: { role: "status" } });
         wrapper.append(button, message);
         if (!window.Telegram || !window.Telegram.Login) {
@@ -837,11 +912,17 @@
                     return;
                 }
                 button.disabled = true;
-                fetch("/api/web/session", {
+                fetch(connecting ? "/api/web/me/telegram" : "/api/web/session", {
                     method: "POST",
                     credentials: "same-origin",
+                    headers: connecting ? { "X-CSRF-Token": state.csrf } : {},
                     body: new URLSearchParams(user)
                 }).then(function (response) {
+                    if (connecting && response.status === 409) {
+                        message.textContent = t("telegramAlreadyLinked");
+                        button.disabled = false;
+                        return;
+                    }
                     if (!response.ok) throw new Error("login failed");
                     return loadSession();
                 }).catch(function () {
@@ -2146,6 +2227,11 @@
             el("h2", { text: t("shopAvailable", { count: shop.availablePacks }) }),
             el("p", { className: "muted small", text: "Telegram Stars · XTR" })
         ]));
+        if (shop.telegramConnected === false) {
+            view.appendChild(notice(t("telegramForStars")));
+            view.appendChild(el("a", { className: "action secondary", href: "#/settings", text: t("settings") }));
+            return;
+        }
         view.appendChild(el("ul", { className: "craft-list" }, (shop.bundles || []).map(function (bundle) {
             var button = el("button", {
                 type: "button",
@@ -2381,11 +2467,12 @@
             view.appendChild(card([
                 el("h2", { text: t("settingsAccount") }),
                 el("dl", { className: "facts" }, [
-                    el("dt", { text: t("settingsTelegram") }),
+                    el("dt", { text: t(profile.telegramConnected ? "settingsTelegram" : "playerName") }),
                     el("dd", { text: profile.firstName + (profile.username ? " @" + profile.username : "") }),
                     el("dt", { text: t("settingsSince") }),
                     el("dd", { text: formatDate(profile.createdAt) })
-                ])
+                ]),
+                !profile.telegramConnected && state.launch.botId ? telegramButton(true) : null
             ]));
         }
         view.appendChild(card([
