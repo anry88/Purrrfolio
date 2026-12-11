@@ -1,19 +1,21 @@
-# Mini App pilot and release runbook
+# Mini App and browser pilot
 
-The Mini App is part of the existing deployable: Spring Boot serves `/app` and
-`/api/miniapp/**` from the same build as the bot. A pilot therefore needs no second
-service, queue or database. This runbook prepares a repeatable test deploy and keeps
-pilot enablement separate from public enablement.
+Spring Boot serves `/app/`, `/web/` and their APIs from the same build as the bot.
+For a pilot, use a dedicated PostgreSQL database and the `@PoGoVoteBot` test bot.
+For public rollout, use the production bot and its production database.
 
 ## 1. Test deploy prerequisites
 
 1. A public HTTPS origin that reaches this service, for example a tunnel in front of
    `:8080` for a test bot. Telegram rejects plain HTTP Mini App URLs.
 2. The test bot token, webhook secret and payment payload secret.
-3. PostgreSQL and the normal Flyway run, including `V24__miniapp_operations.sql`.
-4. `purrrfolio.miniapp.enabled=true`, `purrrfolio.public-base-url=<https origin>`,
-   `MINIAPP_MAX_AUTH_AGE_SECONDS` and `MINIAPP_PAGE_SIZE` as needed.
-   Keep `MINIAPP_DEV_TELEGRAM_ID=0` outside local development.
+3. Build `./gradlew test bootJar`. Start the executable JAR with the `prod` profile
+   or build the `Dockerfile` image. Verify PostgreSQL migrations through V25.
+4. Set `PUBLIC_BASE_URL` to the HTTPS origin, `TELEGRAM_BOT_USERNAME` to the test bot,
+   and enable `MINIAPP_ENABLED=true` and `WEB_CLIENT_ENABLED=true`. Test browser login
+   through BotFather `/setdomain` for that hostname. Set the webhook to `$PUBLIC_BASE_URL/bot`
+   with the same `TELEGRAM_WEBHOOK_SECRET` configured in the runtime. Keep polling off when
+   using the webhook and `MINIAPP_DEV_TELEGRAM_ID=0` outside local development.
 5. Restart once so `MiniAppMenuRegistrar` registers the menu button. If it was skipped,
    check that the origin starts with `https://` and the bot token is configured.
 
@@ -22,6 +24,10 @@ pilot enablement separate from public enablement.
 Record the result of each item for the test deploy:
 
 - Bot menu button opens `/app`; the session is created without a second registration.
+- `/web/` opens in a normal browser. Sign in with the same Telegram account and compare
+  balance, XP, packs and inventory with the Mini App after claiming a card.
+- Check mobile and desktop layout, browser sign-out, a shared card preview and a fresh
+  browser sign-in following its referral link.
 - Empty account sees starter packs; an existing bot account sees the same album, XP,
   packs and craft points.
 - Album → collection → card, pack reveal, free card, craft, random trade, market,
@@ -46,9 +52,9 @@ Record the result of each item for the test deploy:
 
 ## 4. Rollback
 
-- Client/entry point: set `MINIAPP_ENABLED=false` and restart. The bot keeps running;
-  API calls are rejected; no table is dropped and no player state changes. Reset the menu
-  button in BotFather if needed.
+- Set `MINIAPP_ENABLED=false` or `WEB_CLIENT_ENABLED=false` and restart. The affected
+  client routes return 404 while the bot keeps running. Reset the menu button in BotFather
+  when disabling the Mini App.
 - Version: redeploy the previous build. Keep the additive migrations applied; rolling the
   schema back would orphan stored operation receipts.
 - Public enablement: a separate owner decision after the pilot checklist, the automated

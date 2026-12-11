@@ -1,8 +1,8 @@
 # Purrrfolio Architecture
 
 This document describes the architecture of Purrrfolio: one Kotlin/Spring Boot/PostgreSQL
-backend with two clients — the Telegram bot and the Telegram Mini App. Both clients call
-the same services and read the same tables; the Mini App is not a second game.
+backend for the Telegram bot, the Telegram Mini App and the browser client. All three use
+the same gameplay services, PostgreSQL tables and catalogue.
 
 ## Overview
 
@@ -21,8 +21,9 @@ Core business logic is split into small packages:
 - `miniapp/` — Mini App initData authentication, REST API, operation receipts
 - `telegram/` — Telegram API integration
 - `observability/` — Micrometer counters and database gauges
-- `web/` — HTTP entrypoints
+- `web/` — Telegram webhook, browser authentication and REST entry points
 - `src/main/resources/static/app/` — vanilla-JS Mini App client (no build step)
+- `src/main/resources/static/web/` — vanilla-JS browser client (no build step)
 
 ## Runtime Surfaces
 
@@ -33,6 +34,7 @@ Core business logic is split into small packages:
 | Telegram long polling | Implemented for local/optional runtime use (`TelegramPollingRunner`) |
 | TikTok marketing API demo | Implemented as a private admin surface (`/go/tiktok`) |
 | Mini App (Telegram WebApp at `/app`) | Implemented (`MiniAppController`, `static/app/`) |
+| Browser client (`/web`) | Pilot (`WebApiController`, `static/web/`) |
 | Admin UI | Mini App admin section for payment support; no separate admin web app |
 
 ## Data Flow
@@ -226,7 +228,7 @@ All player-facing copy is centralized in `i18n/Messages.kt` as EN/RU keyed strin
 
 ## Persistence
 
-PostgreSQL schema is defined in `src/main/resources/db/migration/` (currently V1–V24). V1 is the legacy fish schema; V3 introduces the command-only Stars schema; later migrations fix card/ledger types and add free-card timing, crafting, registration attribution, payment support, versioned collection rewards, group raffles, update-claim lifecycle, idempotent pack-opening receipts, referral rewards, persisted Telegram card file ids, the capped-referrer reward flag, the private TikTok review schema (`V18`), durable notification preferences/delivery state and daily pack snapshots (`V19`), the shared notification dispatch pause (`V20`), acquisition history/free-card receipts/cumulative XP with an estimated historical backfill (`V21`), weekly free-card reminder timestamps (`V22`), durable pack delivery jobs and chat dispatch timing (`V23`), Mini App operation receipts (`V24`), and the market-listing expiry backfill/index (`V17`: `created_at IS NULL → NOW()`, index on `(status, created_at)`).
+PostgreSQL schema is defined in `src/main/resources/db/migration/` (currently V1–V25). V1 is the legacy fish schema; V3 introduces the command-only Stars schema; later migrations fix card/ledger types and add free-card timing, crafting, registration attribution, payment support, versioned collection rewards, group raffles, update-claim lifecycle, idempotent pack-opening receipts, referral rewards, persisted Telegram card file ids, the capped-referrer reward flag, the private TikTok review schema (`V18`), durable notification preferences/delivery state and daily pack snapshots (`V19`), the shared notification dispatch pause (`V20`), acquisition history/free-card receipts/cumulative XP with an estimated historical backfill (`V21`), weekly free-card reminder timestamps (`V22`), durable pack delivery jobs and chat dispatch timing (`V23`), shared web-client operation receipts (`V24`), browser sessions (`V25`), and the market-listing expiry backfill/index (`V17`: `created_at IS NULL → NOW()`, index on `(status, created_at)`).
 
 Main tables:
 
@@ -291,7 +293,8 @@ Application settings are in `src/main/resources/application.yml` under the `purr
 - `purrrfolio.telegram.admin-tg-id` / `ADMIN_TG_ID` — private admin identity for payment refunds
 - `purrrfolio.telegram.payment-payload-secret` / `PAYMENT_PAYLOAD_SECRET` — HMAC key for Stars orders; a blank value falls back to the webhook secret
 - `purrrfolio.economy.*` — starter packs, referral bonus packs (`REFERRAL_BONUS_PACKS`, default 5), monthly rewarded-referral cap (`REFERRAL_MONTHLY_LIMIT`, default 10), free-card interval, cards per pack, and Stars bundle prices
-- `purrrfolio.miniapp.*` — `MINIAPP_ENABLED` (default `true`), `MINIAPP_MAX_AUTH_AGE_SECONDS`, `MINIAPP_PAGE_SIZE`, and the local-only `MINIAPP_DEV_TELEGRAM_ID`
+- `purrrfolio.miniapp.*` — `MINIAPP_ENABLED` (off by default in production), `MINIAPP_MAX_AUTH_AGE_SECONDS`, `MINIAPP_PAGE_SIZE`, and the local-only `MINIAPP_DEV_TELEGRAM_ID`
+- `purrrfolio.web.*` — `WEB_CLIENT_ENABLED` (off by default), `WEB_CLIENT_PAGE_SIZE`, `WEB_CLIENT_LOGIN_PER_MINUTE` and `WEB_CLIENT_MUTATIONS_PER_MINUTE`
 - `purrrfolio.marketing.admin-token` / `MARKETING_ADMIN_TOKEN` — private token required to open marketing integrations such as `/go/tiktok`
 - `purrrfolio.marketing.tiktok.*` — TikTok Developer client key/secret, redirect URI, requested scopes, and demo video URL used by the private TikTok API review flow
 
@@ -300,27 +303,26 @@ Local overrides: copy `application-local.example.yml` to `application-local.yml`
 ## Operations
 
 - **Schema updates.** Flyway runs on application startup and owns the schema
-  (`V1`–`V24`). V24 adds `miniapp_operations` and is additive. Deploy the migration
-  together with the matching application build: an old application ignores the new
-  table, but a Mini App build must not run against a schema without it. Never edit or
+  (`V1`–`V25`). V23 adds pack delivery state, V24 adds `miniapp_operations`, and V25 adds `web_sessions`.
+  Deploy the migrations with the matching application build. Never edit or
   renumber an applied migration; add a new one.
-- **Two clients, one database.** The bot and Mini App are the same deployable. There is
-  no Mini-App-only service or queue to scale separately; scale the whole application and
-  keep one writer of game state.
+- **Deployment.** One Spring Boot process serves both web clients and the bot. It applies
+  the normal migrations and uses the existing database, delivery and notification workers.
 - **Alerts.** Scrape `:9090/actuator/prometheus`. Alert on `/health` failures, a growing
   `pack_delivery_jobs` backlog or stuck delivery rows, repeated Telegram 429s / the shared
   notification dispatch pause, `purrrfolio.stars.purchase{stage="failed"}` growth, and a
-  drop in `purrrfolio.bot.command` or Mini App request latency/5xx. The Grafana board in
+  drop in `purrrfolio.bot.command`, browser login rejection spikes (`purrrfolio.web.login`),
+  or sustained latencies and 5xx responses in `http.server.requests` for `/api/miniapp/**`
+  and `/api/web/**`. The Grafana board in
   `docs/grafana/` covers the main counters and database gauges.
 - **Recovery.** A lost Mini App response is safe to retry with the same `operationId`;
   the stored result is returned. Pack delivery and notification queues survive restarts.
   Do not delete `miniapp_operations` or `pack_opening_receipts` to "fix" a stuck client
   retry: they are the idempotency ledger. Investigate the failed Telegram call or the
   player row instead.
-- **Rollback.** Set `MINIAPP_ENABLED=false` and restart to withdraw the client and menu
-  button while the bot continues. `/api/miniapp/**` then rejects requests; no table is
-  dropped and no player state changes. Keep V24 applied: rolling the schema back would
-  orphan operation receipts. Re-enable the same way once the issue is resolved.
+- **Rollback.** Set `MINIAPP_ENABLED=false` or `WEB_CLIENT_ENABLED=false` and restart.
+  The disabled routes return 404. Reset the Telegram menu in BotFather if it still points
+  at a disabled Mini App. Keep the applied migrations and operation receipts.
 - **Secrets and logs.** `initData`, bot tokens, payment payloads and TikTok tokens are
   never logged. Player-related logs use the internal user id.
 

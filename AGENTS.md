@@ -23,7 +23,7 @@ AI-oriented repository guide for coding assistants and code-review tools.
 
 ## Current State
 
-- This repository contains a working command-only Telegram collectible card bot backend.
+- One backend serves the Telegram bot, the Telegram Mini App, and the browser client.
 - Implemented today: JDBC persistence, Flyway migrations, retryable update claims, atomic registration/starter and monthly-capped referrer grants, concurrency-safe transactional pack openings, idempotent pack/free-card receipts, transactional free cards, cumulative rarity XP, persistent card-acquisition history, chat-scoped XP rankings, photo reveals and galleries, collection progress and versioned completion rewards, cached-photo inline card sharing with named referral links, crafting, random-trade matching, marketplace settlement, paginated market lists (5 per page), daily expiry returning 7-day-old listings to owners, Telegram Stars purchases/refunds, payment support, group raffles, campaign/referral-source attribution, private TikTok marketing API review flow, and metrics.
 - The JSON catalog contains 453 cards in 24 collections, including Calendar, group-only Friends, and four date-limited Special collections. Standalone card art is mirrored into the runtime resources.
 - Known gaps: Telegram delivery is at-least-once (a crash between Telegram accepting a message and the local acknowledgement can duplicate that message); PostgreSQL integration coverage does not yet cover every trade/payment/raffle path; referral abuse across multiple Telegram accounts is not identity-verified beyond one reward per newly registered account.
@@ -55,7 +55,7 @@ AI-oriented repository guide for coding assistants and code-review tools.
 ## Key Runtime Facts
 
 - Runtime stack: Kotlin + Spring Boot + JDBC + Flyway + PostgreSQL.
-- Player surface in MVP: Telegram bot commands, reply keyboard, inline callbacks only. **No Mini App.**
+- Player surfaces: Telegram bot commands and keyboards, `/app` with Telegram initData, and `/web` with Telegram Login and a server-side cookie session. The web clients have independent production flags and share the same game state.
 - There is no in-game currency. Pack availability is derived from positive and negative rows in `pack_ledger`; duplicate crafting uses `users.craft_points`.
 - Card definitions, collection metadata, pack definitions, and rarity weights are data-driven through `cards.json`; economy timing and Stars prices live under `purrrfolio.economy.*` in application configuration.
 - Optional paired `availableFrom` / `availableThrough` ISO dates limit new drops inclusively in the configured game timezone. Both pack and free-card rolls use the full local date; Calendar month and Friends group restrictions remain conjunctive. Existing owned cards and retry receipts are not filtered by the drop window.

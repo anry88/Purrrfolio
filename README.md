@@ -2,10 +2,9 @@
 
 Purrrfolio (КотоКоллекция) is a Telegram-first collectible card game about cozy kawaii cats. Players open fluffy packs, complete themed sets, and trade duplicates. There is no in-game currency; extra packs are bought with Telegram Stars.
 
-The repository contains one Kotlin/Spring Boot/PostgreSQL backend with two clients:
-the Telegram bot and a Telegram Mini App served at `/app`. Both use the same player
-identity, inventory, XP, pack ledger, trade pool, marketplace and payment records —
-there is no second database and no duplicated game rules. Implemented today: JDBC
+One Kotlin/Spring Boot/PostgreSQL backend serves the Telegram bot and two clients in pilot,
+the Telegram Mini App at `/app` and the browser version at `/web`. They share player
+identity, inventory, XP, pack ledger, trade pool, marketplace and payment records. The backend provides JDBC
 persistence, pack and free-card claims, collection galleries, crafting, random trades,
 a card-for-card marketplace, Telegram Stars purchases and refunds, group raffles,
 Prometheus metrics, and a private TikTok API demo surface for marketing review.
@@ -63,7 +62,7 @@ launch link only hints at the chat: ranking, the daily raffle and Friends-only
 draws all re-check `getChatMember` on the server, so a private launch or a stale
 link cannot open another group's ranking or the Friends drop.
 
-Enable or disable the client with `MINIAPP_ENABLED` (default `true`). The menu button
+Enable the client with `MINIAPP_ENABLED=true`. The production profile defaults to off. The menu button
 is registered only when `publicBaseUrl` is HTTPS. `MINIAPP_DEV_TELEGRAM_ID` is a
 local-only escape hatch that authenticates a fixed Telegram user without `initData`;
 keep it `0` in production. `MINIAPP_MAX_AUTH_AGE_SECONDS` bounds `initData` freshness
@@ -194,13 +193,8 @@ docker compose up -d
 cp src/main/resources/application-local.example.yml src/main/resources/application-local.yml
 # edit application-local.yml with TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 # PAYMENT_PAYLOAD_SECRET, and the private ADMIN_TG_ID used for payment-support decisions.
-# For the Mini App set a public HTTPS PURRRFOLIO_PUBLICBASEURL (or MINIAPP_ENABLED=false).
-# The browser client is off by default: set WEB_CLIENT_ENABLED=true to serve /web.
-# It has Telegram sign-in, the album, collection and card screens, pack, free card,
-# craft, random trade, market, shop, payment support and settings; XP and reminders
-# are still being built (docs/web/).
-# Telegram sign-in requires the public origin to be bound to the bot in BotFather
-# with /setdomain.
+# Set PUBLIC_BASE_URL to the public HTTPS origin for a real Telegram pilot.
+# Set WEB_CLIENT_ENABLED=true to serve /web. Bind the domain to the bot with /setdomain in BotFather.
 # Telegram only opens Mini Apps over HTTPS: for a real client run a tunnel to :8080
 # and use that origin. MINIAPP_DEV_TELEGRAM_ID is an API-only local escape hatch;
 # the page still requires Telegram.WebApp.initData, and the menu button is skipped
@@ -238,19 +232,16 @@ docs/source/   original concept and sprite sheet images
 
 Apache License 2.0 — see [LICENSE](LICENSE).
 
-## Mini App deployment and rollback
+## Client deployment and rollback
 
-The Mini App is static files plus REST endpoints on the existing service; it has no
-separate deployable and no build step. To roll it out:
+Build `./gradlew test bootJar` and run the executable JAR over HTTPS with PostgreSQL.
+Flyway applies V23–V25 at startup. Set `PUBLIC_BASE_URL` to the public origin and enable
+`MINIAPP_ENABLED` and `WEB_CLIENT_ENABLED` independently. The browser supports the personal
+game, payment support and card sharing. Group gameplay and Stars confirmation use Telegram.
 
-1. Serve the app over HTTPS and set `publicBaseUrl` to that origin.
-2. Keep `MINIAPP_ENABLED=true`; the bot registers the menu button on startup when the
-   URL is HTTPS.
-3. Apply Flyway `V24` (adds `miniapp_operations`) with the normal migration run.
-
-To roll back the client without touching game data, set `MINIAPP_ENABLED=false` and
-restart. The bot keeps working; `/api/miniapp/*` returns 401 and the menu button can
-be reset in BotFather. No table is dropped and no player state changes.
+Disable either client with its flag and restart. Its routes return 404, and the bot continues
+using the same player state. Reset a registered Mini App menu button in BotFather. Keep the
+applied migrations during rollback. See [pilot and rollout](docs/mini-app/pilot.md).
 
 Free-card reminders arrive when a card becomes available and repeat every seven days
 until it is claimed, respecting notification pauses, permanent opt-out, and bot blocks.
