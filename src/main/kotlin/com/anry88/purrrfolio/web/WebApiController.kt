@@ -69,6 +69,8 @@ data class WebHomeDto(
     val freeCard: FreeCardAvailabilityDto,
 )
 
+data class WebShareDto(val url: String)
+
 /**
  * Browser API.
  *
@@ -220,6 +222,18 @@ class WebApiController(
         val context = auth.authenticate(token)
         return query.card(context.user, cardId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "unknown card")
+    }
+
+    @GetMapping("/cards/{cardId}/share")
+    fun share(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @PathVariable cardId: String,
+    ): WebShareDto {
+        val user = auth.authenticate(token).user
+        val shared = query.share(user, requireCardId(cardId))
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Card is not in the collection")
+        val base = properties.publicBaseUrl.trimEnd('/')
+        return WebShareDto("$base/web/share/${shared.card.id}?ref=ref_${user.id}")
     }
 
     @GetMapping("/album/{collectionId}")

@@ -1,6 +1,8 @@
 package com.anry88.purrrfolio.web
 
 import com.anry88.purrrfolio.config.PurrrfolioProperties
+import com.anry88.purrrfolio.catalog.CardCatalog
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.anry88.purrrfolio.config.TelegramProperties
 import com.anry88.purrrfolio.config.WebProperties
 import org.assertj.core.api.Assertions.assertThat
@@ -37,6 +39,15 @@ class WebPageControllerTest {
         assertThat(response.headers.cacheControl).isEqualTo("no-cache")
         val html = requireNotNull(response.body).inputStream.bufferedReader().use { it.readText() }
         assertThat(html).contains("web.js").contains("web.css")
+    }
+
+    @Test
+    fun `shared preview serves public artwork and preserves the referral in its play link`() {
+        val controller = WebSharedCardController(properties(enabled = true), CardCatalog(jacksonObjectMapper()))
+        val response = controller.preview("sleepy", "ref_42", "en")
+
+        assertThat(response.body).contains("og:image", "/assets/cards/sleepy.png", "/web/?ref=ref_42#/card/sleepy")
+        assertThat(controller.preview("sleepy", "\"><script>", "en").body).doesNotContain("<script>", "?ref=")
     }
 
     @Test

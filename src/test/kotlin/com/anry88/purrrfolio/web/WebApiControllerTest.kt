@@ -19,6 +19,7 @@ import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
 import com.anry88.purrrfolio.miniapp.ShopDto
+import com.anry88.purrrfolio.miniapp.ShareDto
 import com.anry88.purrrfolio.miniapp.StarsBundleDto
 import com.anry88.purrrfolio.miniapp.SupportDto
 import com.anry88.purrrfolio.miniapp.SupportPaymentDto
@@ -144,6 +145,20 @@ class WebApiControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.xp").value(32))
             .andExpect(jsonPath("$.page").value(2))
+    }
+
+    @Test
+    fun `browser sharing uses shared ownership checks and returns a card referral link`() {
+        givenSession()
+        val card = mock(CardDto::class.java)
+        `when`(card.id).thenReturn("sleepy")
+        `when`(query.share(user, "sleepy")).thenReturn(ShareDto(card, "unused", "unused", "unused", "unused"))
+        val cookie = Cookie(WebAuthService.COOKIE_NAME, rawToken)
+
+        mvc.perform(get("/api/web/cards/sleepy/share").cookie(cookie))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.url").value("https://purrrfolio.example/web/share/sleepy?ref=ref_1"))
+        mvc.perform(get("/api/web/cards/other/share").cookie(cookie)).andExpect(status().isNotFound)
     }
 
     @Test

@@ -83,7 +83,7 @@ class WebAuthService(
             created = false
         } else {
             val locale = GameLocale.fromTelegramLanguageCode(params["language_code"])
-            val source = registrationSource(ref)
+            val source = GameMetrics.normalizeRegistrationSource(webRegistrationSource(ref))
             val registrationResult = registration.registerIfMissing(valid.id, locale.code, source)
             user = registrationResult.user
             created = registrationResult.created
@@ -153,18 +153,6 @@ class WebAuthService(
         if (!properties.web.enabled) throw WebAuthException("web client is disabled")
     }
 
-    /**
-     * Referral links keep the bot's `ref_<telegramUserId>` shape and go through the
-     * existing capped, self-referral-safe grant. Anything else is a direct launch.
-     */
-    private fun registrationSource(ref: String?): String {
-        val trimmed = ref?.trim()
-        if (trimmed.isNullOrEmpty() || !REFERRAL_PATTERN.matches(trimmed)) {
-            return GameMetrics.normalizeRegistrationSource(null)
-        }
-        return GameMetrics.normalizeRegistrationSource(trimmed)
-    }
-
     private fun newToken(): String {
         val bytes = ByteArray(32)
         random.nextBytes(bytes)
@@ -191,6 +179,5 @@ class WebAuthService(
         const val LOGIN_MAX_AGE_SECONDS = 300L
         const val TOUCH_AFTER_SECONDS = 300L
         private const val CSRF_DERIVATION_LABEL = "|purrrfolio-web-csrf"
-        private val REFERRAL_PATTERN = Regex("ref_\\d{1,20}")
     }
 }

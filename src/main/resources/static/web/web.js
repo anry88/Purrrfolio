@@ -86,7 +86,10 @@
             actionCraft: "Craft duplicates",
             actionTrade: "Trade",
             actionShare: "Share",
-            actionsSoon: "Trading and sharing open in the next screens.",
+            shareTelegram: "Share in Telegram",
+            copyShareLink: "Copy card link",
+            shareCopied: "Link copied.",
+            shareLink: "Card link",
             craftTitle: "Duplicates to craft",
             craftPoints: "Craft points",
             craftHint: "Every {count} points build one pack. The last copy is never melted.",
@@ -319,7 +322,10 @@
             actionCraft: "Крафт дубликатов",
             actionTrade: "Обмен",
             actionShare: "Поделиться",
-            actionsSoon: "Обмен и шеринг откроются на следующих экранах.",
+            shareTelegram: "Поделиться в Telegram",
+            copyShareLink: "Скопировать ссылку на карту",
+            shareCopied: "Ссылка скопирована.",
+            shareLink: "Ссылка на карту",
             craftTitle: "Дубликаты для крафта",
             craftPoints: "Очки крафта",
             craftHint: "Каждые {count} очков дают пак. Последняя копия не разбирается.",
@@ -803,6 +809,9 @@
     }
 
     function loginScreen() {
+        try {
+            window.sessionStorage.setItem("purrrfolio.returnHash", window.location.hash);
+        } catch (_) { /* Sign-in remains available with storage disabled. */ }
         var wrapper = el("section", { className: "auth" });
         wrapper.appendChild(title(t("signInTitle")));
         wrapper.appendChild(el("p", { className: "auth-lead", text: t("signInText") }));
@@ -1105,9 +1114,8 @@
                     data.owned > 1
                         ? el("a", { className: "action secondary", href: "#/trade", text: t("actionTrade") })
                         : disabledAction(t("actionTrade")),
-                    disabledAction(t("actionShare"))
-                ]),
-                el("p", { className: "muted small", text: t("actionsSoon") })
+                    data.owned > 0 ? shareCardButton(data) : null
+                ])
             ]);
             view.appendChild(el("div", { className: "detail" }, [figure, body]));
         }).catch(function (error) {
@@ -1121,6 +1129,46 @@
 
     function disabledAction(text) {
         return el("button", { type: "button", className: "action secondary", text: text, attrs: { disabled: "disabled" } });
+    }
+
+    function shareCardButton(cardData) {
+        var button = el("button", { type: "button", className: "action secondary", text: t("actionShare") });
+        var actions = el("div", { className: "share-actions" });
+        button.addEventListener("click", function () {
+            button.disabled = true;
+            api("/api/web/cards/" + encodeURIComponent(cardData.id) + "/share").then(function (data) {
+                if (!actions.isConnected) return;
+                var copy = el("input", { type: "url", attrs: { readonly: "readonly", "aria-label": t("shareLink") } });
+                copy.value = data.url;
+                copy.addEventListener("focus", function () { copy.select(); });
+                clear(actions);
+                actions.appendChild(el("div", { className: "button-row" }, [
+                    el("a", {
+                        className: "action secondary",
+                        href: "https://t.me/share/url?url=" + encodeURIComponent(data.url),
+                        text: t("shareTelegram")
+                    }),
+                    el("a", { className: "action secondary", href: data.url, text: t("shareLink"), attrs: { target: "_blank", rel: "noopener" } })
+                ]));
+                if (navigator.clipboard) {
+                    var copyButton = el("button", { type: "button", className: "action secondary", text: t("copyShareLink") });
+                    copyButton.addEventListener("click", function () {
+                        navigator.clipboard.writeText(data.url).then(function () {
+                            setStatus(t("shareCopied"));
+                        }).catch(function () { copy.focus(); });
+                    });
+                    actions.appendChild(copyButton);
+                }
+                actions.appendChild(copy);
+                actions.querySelector("a").focus();
+            }).catch(function (error) {
+                if (!actions.isConnected) return;
+                setStatus(errorText(error));
+                button.disabled = false;
+            });
+        });
+        actions.appendChild(button);
+        return actions;
     }
 
     /** Stable operation id per action, kept across reloads so a retry is never a new opening. */
@@ -2484,8 +2532,8 @@
     function rememberRef() {
         var params = new URLSearchParams(window.location.search);
         state.loginError = params.get("login") === "error";
-        var ref = params.get("ref");
-        if (ref && /^ref_\d{1,20}$/.test(ref)) {
+        var ref = (params.get("ref") || "").trim().toLowerCase();
+        if (/^[a-z0-9_-]{1,64}$/.test(ref)) {
             var secure = window.location.protocol === "https:" ? "; Secure" : "";
             document.cookie = "purrrfolio_ref=" + encodeURIComponent(ref) +
                 "; Path=/; Max-Age=600; SameSite=Lax" + secure;
@@ -2540,6 +2588,14 @@
                 state.auth = "ready";
                 state.profile = data.profile;
                 state.csrf = data.csrfToken;
+                try {
+                    var returnHash = window.sessionStorage.getItem("purrrfolio.returnHash");
+                    window.sessionStorage.removeItem("purrrfolio.returnHash");
+                    if (returnHash && window.location.hash === "#/home") {
+                        window.history.replaceState(null, "", window.location.pathname + returnHash);
+                        readRoute();
+                    }
+                } catch (_) { /* The current route is still available. */ }
                 if (data.profile.language) {
                     state.lang = data.profile.language === "ru" ? "ru" : "en";
                 }
