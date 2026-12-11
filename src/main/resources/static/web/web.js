@@ -124,6 +124,40 @@
             tradeNoDuplicatesHint: "A duplicate appears when you own two or more copies. The bot and Mini App see the same inventory.",
             tradeEmptyHint: "Nothing is waiting. Offered copies appear here until a random match or your return.",
             tradeAgain: "Back to trades",
+            tabBrowse: "Browse",
+            tabMine: "My lots",
+            tabOffers: "Offers",
+            marketHint: "Lots from other players. A lot holds one copy, stays for 7 days and returns to its owner if nobody takes it.",
+            marketMineHint: "Your lots. A held copy leaves the album until you return it or the lot is taken.",
+            marketOffersHint: "Offers are paid with your own lot: both copies are held until the offer is answered.",
+            noListings: "No lots yet",
+            noOffers: "No offers yet",
+            listCard: "List on the market",
+            offer: "Offer a trade",
+            offerPickerTitle: "Which lot do you offer?",
+            offerPickerNote: "“{offered}” will be offered for “{target}”. Both copies are held until the answer or the lot expiry.",
+            offerConfirm: "Send an offer",
+            offerSent: "The offer is sent: the other player sees it on their lot.",
+            offerAccepted: "Offer accepted: the copies changed hands.",
+            offerRejected: "Offer rejected: both copies stay with their owners.",
+            offerIncoming: "Wants your lot",
+            offerOutgoing: "Waiting for an answer",
+            acceptOffer: "Accept",
+            rejectOffer: "Reject",
+            listedNotice: "“{name}” is on the market for 7 days.",
+            listingReturned: "“{name}” is back in the album.",
+            listingNotFound: "That lot is no longer available.",
+            listOneTitle: "List one copy?",
+            listOneBody: "“{name}”: {quantity} copies. One copy is held on the market for 7 days, you keep {left}. If nobody takes it, it comes back.",
+            listConfirm: "List it",
+            duplicatesToList: "Duplicates to list",
+            marketMeta: "×{quantity} · one copy is held by the lot",
+            offerNeedsListing: "List a duplicate first: a market offer is paid with your own lot.",
+            noDuplicateListing: "There is no spare copy left, or it is already on the market.",
+            offerFailed: "The offer was not created: the lot or the copy is no longer available.",
+            pageOf: "Page {page} of {total}",
+            prevPage: "Previous page",
+            nextPage: "Next page",
             settingsAccount: "Account",
             settingsTelegram: "Telegram",
             settingsSince: "In the game since",
@@ -279,6 +313,40 @@
             tradeNoDuplicatesHint: "Дубликат появляется, когда у вас две и более копий. Бот и Mini App видят тот же инвентарь.",
             tradeEmptyHint: "Здесь пока пусто. Отданные копии видны тут до совпадения или возврата.",
             tradeAgain: "К обмену",
+            tabBrowse: "Лоты",
+            tabMine: "Мои лоты",
+            tabOffers: "Предложения",
+            marketHint: "Лоты других игроков. В лоте одна копия, лот живёт 7 дней и возвращается владельцу, если его никто не забрал.",
+            marketMineHint: "Ваши лоты. Отданная копия уходит из альбома, пока вы её не вернёте или лот не заберут.",
+            marketOffersHint: "Предложение оплачивается своим лотом: обе копии удерживаются до ответа.",
+            noListings: "Лотов пока нет",
+            noOffers: "Предложений пока нет",
+            listCard: "Выставить на биржу",
+            offer: "Предложить обмен",
+            offerPickerTitle: "Какой лот предложить?",
+            offerPickerNote: "«{offered}» будет предложен за «{target}». Обе копии удерживаются до ответа или истечения лота.",
+            offerConfirm: "Отправить предложение",
+            offerSent: "Предложение отправлено: владелец увидит его на своём лоте.",
+            offerAccepted: "Предложение принято: карты перешли новым владельцам.",
+            offerRejected: "Предложение отклонено: копии остались у владельцев.",
+            offerIncoming: "Хочет ваш лот",
+            offerOutgoing: "Ждёт ответа",
+            acceptOffer: "Принять",
+            rejectOffer: "Отклонить",
+            listedNotice: "«{name}» на бирже 7 дней.",
+            listingReturned: "«{name}» снова в альбоме.",
+            listingNotFound: "Этого лота больше нет.",
+            listOneTitle: "Выставить одну копию?",
+            listOneBody: "«{name}»: {quantity} копий. Одна копия будет на бирже 7 дней, у вас останется {left}. Если её не заберут, она вернётся.",
+            listConfirm: "Выставить",
+            duplicatesToList: "Дубликаты для биржи",
+            marketMeta: "×{quantity} · одна копия уйдёт в лот",
+            offerNeedsListing: "Сначала выставьте дубликат: предложение на бирже оплачивается своим лотом.",
+            noDuplicateListing: "Свободной копии нет или она уже на бирже.",
+            offerFailed: "Предложение не создано: лота или копии больше нет.",
+            pageOf: "Страница {page} из {total}",
+            prevPage: "Предыдущая страница",
+            nextPage: "Следующая страница",
             settingsAccount: "Аккаунт",
             settingsTelegram: "Telegram",
             settingsSince: "В игре с",
@@ -635,6 +703,7 @@
         if (state.route === "freecard") return renderFreeCard(view);
         if (state.route === "craft") return renderCraft(view);
         if (state.route === "trade") return renderTrade(view);
+        if (state.route === "market") return renderMarket(view);
         if (state.route === "settings") return renderSettings(view);
         if (state.route === "groups") return renderGroups(view);
         if (state.route === "help") return renderHelp(view);
@@ -1342,10 +1411,7 @@
             body: { operationId: pendingOperation("craft:" + item.card.id), cardId: item.card.id }
         }).then(function (result) {
             clearOperation("craft:" + item.card.id);
-            cache.catalog = null;
-            cache.collection = null;
-            cache.collectionId = null;
-            state.profile = null;
+            invalidateCollection();
             if (result.status !== "melted") {
                 // The shared service reports no spare copy; the state is re-read so the
                 // points and the duplicate list always come from the server.
@@ -1457,10 +1523,7 @@
             body: { operationId: pendingOperation("trade:" + item.card.id), cardId: item.card.id }
         }).then(function (result) {
             clearOperation("trade:" + item.card.id);
-            cache.catalog = null;
-            cache.collection = null;
-            cache.collectionId = null;
-            state.profile = null;
+            invalidateCollection();
             if (result.status === "matched") {
                 drawTradeResult(view, result);
                 return;
@@ -1508,10 +1571,7 @@
         button.setAttribute("aria-busy", "true");
         api("/api/web/trade/" + encodeURIComponent(item.tradeId) + "/return", { method: "POST", body: {} })
             .then(function (result) {
-                cache.catalog = null;
-                cache.collection = null;
-                cache.collectionId = null;
-                state.profile = null;
+                invalidateCollection();
                 if (result.status !== "returned") {
                     renderTrade(view, t("tradeNotFound"));
                     return;
@@ -1524,6 +1584,326 @@
                 if (error.code === 401) return;
                 renderTrade(view, errorText(error));
             });
+    }
+
+    function marketHash(tab, page) {
+        return "#/market?tab=" + encodeURIComponent(tab) + "&page=" + page;
+    }
+
+    function renderMarket(view, message) {
+        setStatus(t("market"));
+        var tab = ["browse", "mine", "offers"].indexOf(state.query.tab) === -1 ? "browse" : state.query.tab;
+        var page = parseInt(state.query.page || "0", 10);
+        if (isNaN(page) || page < 0) page = 0;
+        var token = ++state.renderToken;
+        clear(view);
+        view.appendChild(loadingCard());
+        api("/api/web/market?page=" + page).then(function (data) {
+            if (token !== state.renderToken) return;
+            drawMarket(view, data, tab, message || "");
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function drawMarket(view, market, tab, message) {
+        clear(view);
+        view.appendChild(title(t("market")));
+        var status = el("p", {
+            className: "notice",
+            attrs: { role: "status", "aria-live": "polite" },
+            text: message || ""
+        });
+        if (!message) status.hidden = true;
+        view.appendChild(status);
+        view.appendChild(el("div", { className: "chips", attrs: { role: "tablist" } }, [
+            marketTab("browse", t("tabBrowse"), tab),
+            marketTab("mine", t("tabMine"), tab),
+            marketTab("offers", t("tabOffers"), tab)
+        ]));
+        if (tab === "browse") drawMarketBrowse(view, market);
+        else if (tab === "mine") drawMarketMine(view, market);
+        else drawMarketOffers(view, market);
+    }
+
+    function marketTab(id, label, active) {
+        var button = el("button", {
+            type: "button",
+            className: "chip" + (id === active ? " is-active" : ""),
+            text: label,
+            attrs: {
+                role: "tab",
+                "aria-selected": id === active ? "true" : "false",
+                "data-market-tab": id
+            }
+        });
+        button.addEventListener("click", function () {
+            window.location.hash = marketHash(id, 0);
+        });
+        return button;
+    }
+
+    function listingRow(item, actions) {
+        return el("li", { className: "craft-row" }, [
+            img(item.card.image, item.card.name, "craft-thumb"),
+            el("div", { className: "craft-info" }, [
+                el("span", { className: "craft-name", text: item.card.name }),
+                el("span", { className: "craft-meta" }, [
+                    el("span", { className: "rarity rarity-" + rarityKey(item.card.rarity), text: item.card.rarityLabel }),
+                    document.createTextNode(" · " + formatDate(item.createdAt))
+                ])
+            ]),
+            el("div", { className: "row-actions" }, actions)
+        ]);
+    }
+
+    function drawMarketBrowse(view, market) {
+        view.appendChild(el("p", { className: "muted small", text: t("marketHint") }));
+        if (market.browse.items.length === 0) {
+            view.appendChild(card([
+                el("h2", { text: t("noListings") }),
+                el("a", { className: "action", href: "#/album", text: t("openAlbum") })
+            ]));
+        } else {
+            view.appendChild(el("ul", { className: "craft-list" }, market.browse.items.map(function (item) {
+                var actions = [];
+                if (market.myListings.length > 0) {
+                    var button = el("button", { type: "button", className: "action row-action", text: t("offer") });
+                    button.addEventListener("click", function () {
+                        offerPicker(item, market.myListings, view);
+                    });
+                    actions.push(button);
+                }
+                return listingRow(item, actions);
+            })));
+            if (market.myListings.length === 0) {
+                view.appendChild(el("p", { className: "muted small", text: t("offerNeedsListing") }));
+            }
+            view.appendChild(pager(market.browse.page, market.browse.totalPages, "browse"));
+        }
+    }
+
+    function drawMarketMine(view, market) {
+        view.appendChild(el("p", { className: "muted small", text: t("marketMineHint") }));
+        if (market.myListings.length === 0) {
+            view.appendChild(card([el("h2", { text: t("noListings") })]));
+        } else {
+            view.appendChild(el("ul", { className: "craft-list" }, market.myListings.map(function (item) {
+                var button = el("button", { type: "button", className: "action secondary row-action", text: t("tradeReturn") });
+                button.addEventListener("click", function () {
+                    returnListing(view, item, button);
+                });
+                return listingRow(item, [button]);
+            })));
+        }
+        var duplicates = market.duplicates || [];
+        if (duplicates.length === 0) return;
+        view.appendChild(el("h2", { text: t("duplicatesToList") }));
+        view.appendChild(el("ul", { className: "craft-list" }, duplicates.map(function (item) {
+            var button = el("button", { type: "button", className: "action row-action", text: t("listCard") });
+            button.addEventListener("click", function () {
+                confirmAction(
+                    t("listOneTitle"),
+                    t("listOneBody", { name: item.card.name, quantity: item.quantity, left: item.quantity - 1 }),
+                    t("listConfirm"),
+                    function () { listCard(view, item, button); }
+                );
+            });
+            return el("li", { className: "craft-row" }, [
+                img(item.card.image, item.card.name, "craft-thumb"),
+                el("div", { className: "craft-info" }, [
+                    el("span", { className: "craft-name", text: item.card.name }),
+                    el("span", { className: "craft-meta", text: t("marketMeta", { quantity: item.quantity }) })
+                ]),
+                button
+            ]);
+        })));
+    }
+
+    function drawMarketOffers(view, market) {
+        view.appendChild(el("p", { className: "muted small", text: t("marketOffersHint") }));
+        var offers = (market.incomingOffers || []).concat(market.outgoingOffers || []);
+        if (offers.length === 0) {
+            view.appendChild(card([el("h2", { text: t("noOffers") })]));
+            return;
+        }
+        view.appendChild(el("ul", { className: "craft-list" }, offers.map(function (offer) {
+            var meta = el("span", { className: "craft-meta", text: offer.status.toLowerCase() + " · " + formatDate(offer.createdAt) });
+            var label = el("span", { className: "craft-name", text: offer.offeredCard.name + " ⇄ " + offer.targetCard.name });
+            var actions = [];
+            if (offer.canRespond) {
+                var accept = el("button", { type: "button", className: "action row-action", text: t("acceptOffer") });
+                accept.addEventListener("click", function () {
+                    respondOffer(view, offer, "accept", accept);
+                });
+                var reject = el("button", { type: "button", className: "action secondary row-action", text: t("rejectOffer") });
+                reject.addEventListener("click", function () {
+                    respondOffer(view, offer, "reject", reject);
+                });
+                actions.push(accept, reject);
+            } else {
+                actions.push(el("span", { className: "muted small", text: t("offerOutgoing") }));
+            }
+            return el("li", { className: "craft-row" }, [
+                img(offer.offeredCard.image, offer.offeredCard.name, "craft-thumb"),
+                el("div", { className: "craft-info" }, [label, meta]),
+                el("div", { className: "row-actions" }, actions)
+            ]);
+        })));
+    }
+
+    function pager(page, totalPages, tab) {
+        var wrap = el("div", { className: "button-row pager" });
+        var prev = el("button", { type: "button", className: "action secondary", text: t("prevPage") });
+        var next = el("button", { type: "button", className: "action secondary", text: t("nextPage") });
+        if (page <= 0) prev.disabled = true;
+        if (page >= totalPages - 1) next.disabled = true;
+        prev.addEventListener("click", function () {
+            window.location.hash = marketHash(tab, Math.max(0, page - 1));
+        });
+        next.addEventListener("click", function () {
+            window.location.hash = marketHash(tab, Math.min(totalPages - 1, page + 1));
+        });
+        wrap.appendChild(prev);
+        wrap.appendChild(next);
+        wrap.appendChild(el("span", { className: "muted small", text: t("pageOf", { page: page + 1, total: totalPages }) }));
+        return wrap;
+    }
+
+    function listCard(view, item, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        api("/api/web/market/listings", {
+            method: "POST",
+            body: { operationId: pendingOperation("market-list:" + item.card.id), cardId: item.card.id }
+        }).then(function (result) {
+            if (result.status !== "listed") {
+                renderMarket(view, result.status === "no_duplicate" ? t("noDuplicateListing") : t("listingNotFound"));
+                return;
+            }
+            clearOperation("market-list:" + item.card.id);
+            invalidateCollection();
+            renderMarket(view, t("listedNotice", { name: item.card.name }));
+        }).catch(function (error) {
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+            if (error.code === 401) return;
+            renderMarket(view, errorText(error));
+        });
+    }
+
+    function returnListing(view, item, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        api("/api/web/market/listings/" + encodeURIComponent(item.id) + "/return", { method: "POST", body: {} })
+            .then(function (result) {
+                if (result.status !== "returned") {
+                    renderMarket(view, t("listingNotFound"));
+                    return;
+                }
+                invalidateCollection();
+                renderMarket(view, t("listingReturned", { name: item.card.name }));
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                if (error.code === 401) return;
+                renderMarket(view, errorText(error));
+            });
+    }
+
+    function offerPicker(target, myListings, view) {
+        var select = el("select", { className: "select" }, myListings.map(function (listing) {
+            var option = el("option", { text: listing.card.name, attrs: { value: listing.id } });
+            return option;
+        }));
+        var heading = el("h2", { text: t("offerPickerTitle"), attrs: { id: "offer-title" } });
+        var note = el("p", { className: "muted", text: t("offerPickerNote", {
+            offered: myListings[0] ? myListings[0].card.name : "",
+            target: target.card.name
+        }) });
+        var cancel = el("button", { type: "button", className: "action secondary", text: t("meltCancel") });
+        var confirm = el("button", { type: "button", className: "action", text: t("offerConfirm") });
+        var dialog = el("dialog", { className: "confirm-dialog", attrs: { "aria-labelledby": "offer-title" } }, [
+            heading,
+            note,
+            el("label", { className: "field" }, [
+                el("span", { className: "muted small", text: t("offerPickerTitle") }),
+                select
+            ]),
+            el("div", { className: "button-row" }, [confirm, cancel])
+        ]);
+        select.addEventListener("change", function () {
+            var chosen = myListings.find(function (listing) { return listing.id === select.value; });
+            note.textContent = t("offerPickerNote", {
+                offered: chosen ? chosen.card.name : "",
+                target: target.card.name
+            });
+        });
+        dialog.addEventListener("close", function () { dialog.remove(); });
+        cancel.addEventListener("click", function () { dialog.close(); });
+        confirm.addEventListener("click", function () {
+            var offeredId = select.value;
+            dialog.close();
+            sendOffer(view, target, offeredId);
+        });
+        document.body.appendChild(dialog);
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "open");
+        select.focus();
+    }
+
+    function sendOffer(view, target, offeredListingId) {
+        api("/api/web/market/offers", {
+            method: "POST",
+            body: {
+                operationId: pendingOperation("market-offer:" + target.id + ":" + offeredListingId),
+                targetListingId: target.id,
+                offeredListingId: offeredListingId
+            }
+        }).then(function (result) {
+            clearOperation("market-offer:" + target.id + ":" + offeredListingId);
+            if (result.status !== "pending") {
+                renderMarket(view, t("offerFailed"));
+                return;
+            }
+            invalidateCollection();
+            renderMarket(view, t("offerSent"));
+        }).catch(function (error) {
+            if (error.code === 401) return;
+            renderMarket(view, errorText(error));
+        });
+    }
+
+    function respondOffer(view, offer, action, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        api("/api/web/market/offers/" + encodeURIComponent(offer.id) + "/" + action, { method: "POST", body: {} })
+            .then(function (result) {
+                invalidateCollection();
+                if (result.status !== "accepted" && result.status !== "rejected") {
+                    renderMarket(view, t("listingNotFound"));
+                    return;
+                }
+                renderMarket(view, action === "accept" ? t("offerAccepted") : t("offerRejected"));
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                if (error.code === 401) return;
+                renderMarket(view, errorText(error));
+            });
+    }
+
+    /** Album, craft and trade read models change with every inventory transfer. */
+    function invalidateCollection() {
+        cache.catalog = null;
+        cache.collection = null;
+        cache.collectionId = null;
+        state.profile = null;
     }
 
     function renderSettings(view) {

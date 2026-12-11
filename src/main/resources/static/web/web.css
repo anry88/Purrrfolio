@@ -883,3 +883,33 @@ h2 {
 .confirm-dialog .button-row {
     margin-top: 12px;
 }
+
+/* ---- Market ------------------------------------------------------------- */
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-self: end;
+}
+
+.select {
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-2);
+    color: var(--ink);
+    font: inherit;
+}
+
+.field {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.pager {
+    align-items: center;
+}

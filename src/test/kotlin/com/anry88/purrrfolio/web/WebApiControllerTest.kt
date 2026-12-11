@@ -10,6 +10,9 @@ import com.anry88.purrrfolio.miniapp.CardDto
 import com.anry88.purrrfolio.miniapp.CraftResultDto
 import com.anry88.purrrfolio.miniapp.CraftStateDto
 import com.anry88.purrrfolio.miniapp.FreeCardResultDto
+import com.anry88.purrrfolio.miniapp.MarketActionResultDto
+import com.anry88.purrrfolio.miniapp.MarketDto
+import com.anry88.purrrfolio.miniapp.MarketPageDto
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
@@ -276,6 +279,105 @@ class WebApiControllerTest {
         }
 
         verify(game, times(2)).openPack(user, "web:operation-1234")
+    }
+
+    private fun emptyMarket() = MarketDto(
+        myListings = emptyList(),
+        duplicates = emptyList(),
+        browse = MarketPageDto(page = 1, totalPages = 3, items = emptyList()),
+        incomingOffers = emptyList(),
+        outgoingOffers = emptyList(),
+    )
+
+    @Test
+    fun `market page comes from the shared service with the requested page`() {
+        givenSession()
+        `when`(query.market(user, 1)).thenReturn(emptyMarket())
+
+        mvc.perform(get("/api/web/market?page=1").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.browse.page").value(1))
+            .andExpect(jsonPath("$.browse.totalPages").value(3))
+
+        verify(query).market(user, 1)
+    }
+
+    @Test
+    fun `listing a duplicate passes a web-prefixed operation id`() {
+        givenSession()
+        `when`(game.listCard(user, "web:operation-1234", "sleepy"))
+            .thenReturn(MarketActionResultDto(status = "listed", listingId = UUID.randomUUID().toString()))
+
+        mvc.perform(
+            post("/api/web/market/listings")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"operationId":"operation-1234","cardId":"sleepy"}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("listed"))
+
+        verify(game).listCard(user, "web:operation-1234", "sleepy")
+    }
+
+    @Test
+    fun `a market offer passes both parsed listing ids to the shared service`() {
+        givenSession()
+        val target = UUID.randomUUID()
+        val offered = UUID.randomUUID()
+        `when`(game.createOffer(user, "web:operation-1234", target, offered))
+            .thenReturn(MarketActionResultDto(status = "pending", offerId = UUID.randomUUID().toString()))
+
+        mvc.perform(
+            post("/api/web/market/offers")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{"operationId":"operation-1234","targetListingId":"$target","offeredListingId":"$offered"}""",
+                ),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("pending"))
+
+        verify(game).createOffer(user, "web:operation-1234", target, offered)
+    }
+
+    @Test
+    fun `a malformed listing id is refused before the shared service`() {
+        givenSession()
+
+        mvc.perform(
+            post("/api/web/market/listings/not-a-uuid/return")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf)),
+        ).andExpect(status().isBadRequest)
+
+        verify(game, times(0)).returnListing(user, UUID.randomUUID())
+    }
+
+    @Test
+    fun `accepting an offer reaches the shared service`() {
+        givenSession()
+        val offerId = UUID.randomUUID()
+        `when`(game.acceptOffer(user, offerId))
+            .thenReturn(MarketActionResultDto(status = "accepted", offerId = offerId.toString()))
+
+        mvc.perform(
+            post("/api/web/market/offers/$offerId/accept")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf)),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("accepted"))
+
+        verify(game).acceptOffer(user, offerId)
     }
 
     @Test

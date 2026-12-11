@@ -537,6 +537,35 @@ class MiniAppPostgresIntegrationTest {
     }
 
     @Test
+    fun `market read model lists the player's offers and lots without a reserved alias`() {
+        val alice = registrationService.registerIfMissing(9016, "en", "direct").user
+        val bob = registrationService.registerIfMissing(9017, "en", "direct").user
+        val aliceCard = catalog.cardsByRarity(CardRarity.EPIC).first().id
+        val bobCard = catalog.cardsByRarity(CardRarity.LEGENDARY).first().id
+        userCardRepository.addCards(alice.id, listOf(aliceCard, aliceCard), "test")
+        userCardRepository.addCards(bob.id, listOf(bobCard, bobCard), "test")
+        val aliceListing = game.listCard(alice, "alice-list-read", aliceCard)
+        val bobListing = game.listCard(bob, "bob-list-read", bobCard)
+        game.createOffer(
+            bob,
+            "offer-operation-read",
+            java.util.UUID.fromString(aliceListing.listingId!!),
+            java.util.UUID.fromString(bobListing.listingId!!),
+        )
+
+        val bobView = query.market(bob, 0)
+        assertThat(bobView.myListings.single().card.id).isEqualTo(bobCard)
+        assertThat(bobView.outgoingOffers).hasSize(1)
+        assertThat(bobView.outgoingOffers.single().offeredCard.id).isEqualTo(bobCard)
+        assertThat(bobView.outgoingOffers.single().targetCard.id).isEqualTo(aliceCard)
+
+        val aliceView = query.market(alice, 0)
+        assertThat(aliceView.myListings.single().card.id).isEqualTo(aliceCard)
+        assertThat(aliceView.incomingOffers).hasSize(1)
+        assertThat(aliceView.incomingOffers.single().canRespond).isTrue()
+    }
+
+    @Test
     fun `referral start parameter grants the existing referral policy once`() {
         val propertiesWithReferral = properties.copy(
             economy = EconomyProperties(starterPacks = 3, referralBonusPacks = 5, cardsPerPack = 3),

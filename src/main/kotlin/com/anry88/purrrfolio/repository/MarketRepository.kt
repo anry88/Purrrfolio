@@ -162,10 +162,10 @@ class MarketRepository(private val jdbcTemplate: JdbcTemplate) {
 
     fun findOffersByUser(userId: Long): List<TradeOffer> {
         val sql = """
-            SELECT to.* FROM trade_offers to
-            JOIN market_listings ml ON to.offered_listing_id = ml.id
+            SELECT o.* FROM trade_offers o
+            JOIN market_listings ml ON o.offered_listing_id = ml.id
             WHERE ml.seller_id = ?
-            ORDER BY to.created_at DESC
+            ORDER BY o.created_at DESC
         """.trimIndent()
         return jdbcTemplate.query(sql, tradeOfferRowMapper, userId)
     }

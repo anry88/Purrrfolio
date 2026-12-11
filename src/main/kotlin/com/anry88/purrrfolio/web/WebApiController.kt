@@ -13,6 +13,9 @@ import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MiniAppConfigDto
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
 import com.anry88.purrrfolio.miniapp.LanguageRequest
+import com.anry88.purrrfolio.miniapp.MarketActionResultDto
+import com.anry88.purrrfolio.miniapp.MarketDto
+import com.anry88.purrrfolio.miniapp.OfferRequest
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.OperationRequest
 import com.anry88.purrrfolio.miniapp.PackOpenDto
@@ -40,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import java.net.URI
+import java.util.UUID
 import java.time.Duration
 
 data class WebSessionDto(
@@ -263,6 +267,77 @@ class WebApiController(
         return game.returnTrade(context.user, tradeId)
     }
 
+    @GetMapping("/market")
+    fun market(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @RequestParam(defaultValue = "0") page: Int,
+    ): MarketDto = query.market(auth.authenticate(token).user, page)
+
+    @PostMapping("/market/listings")
+    fun listCard(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: CardOperationRequest,
+    ): MarketActionResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.listCard(context.user, webOperationId(body.operationId), requireCardId(body.cardId))
+    }
+
+    @PostMapping("/market/listings/{listingId}/return")
+    fun returnListing(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @PathVariable listingId: String,
+    ): MarketActionResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.returnListing(context.user, requireUuid(listingId))
+    }
+
+    @PostMapping("/market/offers")
+    fun createOffer(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: OfferRequest,
+    ): MarketActionResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.createOffer(
+            context.user,
+            webOperationId(body.operationId),
+            requireUuid(body.targetListingId),
+            requireUuid(body.offeredListingId),
+        )
+    }
+
+    @PostMapping("/market/offers/{offerId}/accept")
+    fun acceptOffer(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @PathVariable offerId: String,
+    ): MarketActionResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.acceptOffer(context.user, requireUuid(offerId))
+    }
+
+    @PostMapping("/market/offers/{offerId}/reject")
+    fun rejectOffer(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @PathVariable offerId: String,
+    ): MarketActionResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.rejectOffer(context.user, requireUuid(offerId))
+    }
+
     @ExceptionHandler(WebAuthException::class)
     fun unauthorized(): ResponseEntity<Map<String, String>> =
         ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(mapOf("error" to "unauthorized"))
@@ -311,6 +386,12 @@ class WebApiController(
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "cardId is required")
         }
         return cardId
+    }
+
+    private fun requireUuid(raw: String): UUID = try {
+        UUID.fromString(raw.trim())
+    } catch (_: IllegalArgumentException) {
+        throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid identifier")
     }
 
     private fun webOperationId(raw: String): String {
