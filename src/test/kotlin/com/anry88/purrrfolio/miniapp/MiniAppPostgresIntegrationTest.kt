@@ -341,9 +341,9 @@ class MiniAppPostgresIntegrationTest {
     @Test
     fun `username registration and sign in use the shared player without Telegram calls`() {
         val browser = browserMvc()
-        val login = "cat_whiskers"
-        val password = "a long password for testing"
-        val requestBody = objectMapper.writeValueAsString(mapOf("login" to "Cat_Whiskers", "password" to password))
+        val login = "." + "x".repeat(31)
+        val password = "test1234"
+        val requestBody = objectMapper.writeValueAsString(mapOf("login" to login.uppercase(), "password" to password))
         val signUp = post("/api/web/account")
             .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
             .contentType(MediaType.APPLICATION_JSON).content(requestBody)
@@ -351,6 +351,16 @@ class MiniAppPostgresIntegrationTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"login":"cat@example.com","password":"$password"}"""))
             .andExpect(status().isBadRequest)
+        for ((invalidLogin, invalidPassword) in listOf(
+            login + "x" to password,
+            login to "1234567",
+            login to "x".repeat(129),
+        )) {
+            browser.perform(post("/api/web/account").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(mapOf("login" to invalidLogin, "password" to invalidPassword))))
+                .andExpect(status().isBadRequest)
+        }
         val created = browser.perform(signUp).andExpect(status().isSeeOther).andReturn()
         val session = browserCookie(created, WebAuthService.COOKIE_NAME)
         val csrf = browserCookie(created, WebAuthService.CSRF_COOKIE_NAME)

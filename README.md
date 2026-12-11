@@ -235,7 +235,7 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 ## Client deployment and rollback
 
 Build `./gradlew test bootJar` and run the executable JAR over HTTPS with PostgreSQL.
-Flyway applies V23–V27 at startup. Set `PUBLIC_BASE_URL` to the public origin and enable
+Flyway applies V23–V28 at startup. Set `PUBLIC_BASE_URL` to the public origin and enable
 `MINIAPP_ENABLED` and `WEB_CLIENT_ENABLED` independently. The browser supports the personal
 game, payment support and card sharing. Players can sign up with a username and password or
 sign in through Telegram. Connect an unused Telegram account from Settings to carry the same

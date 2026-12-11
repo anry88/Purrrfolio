@@ -575,7 +575,7 @@ class WebApiController(
         .build()
 
     private companion object {
-        val ACCOUNT_LOGIN = Regex("[a-z0-9][a-z0-9_.-]{2,23}")
+        val ACCOUNT_LOGIN = Regex("[a-z0-9._-]{3,32}")
         val ONE_MINUTE: Duration = Duration.ofMinutes(1)
         const val REF_COOKIE_NAME = "purrrfolio_ref"
     }

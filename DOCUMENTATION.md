@@ -228,7 +228,7 @@ All player-facing copy is centralized in `i18n/Messages.kt` as EN/RU keyed strin
 
 ## Persistence
 
-PostgreSQL schema is defined in `src/main/resources/db/migration/` (V1–V27). V1 is the legacy fish schema; V3 introduces the Stars schema. Recent migrations add the private TikTok review schema (V18), notification delivery state and snapshots (V19–V20), acquisition history and cumulative XP (V21), weekly reminders (V22), durable pack delivery (V23), shared web-client receipts (V24), browser sessions (V25), and browser password accounts with optional Telegram identity (V26). V27 replaces pilot email identifiers with usernames.
+PostgreSQL schema is defined in `src/main/resources/db/migration/` (V1–V28). V1 is the legacy fish schema; V3 introduces the Stars schema. Recent migrations add the private TikTok review schema (V18), notification delivery state and snapshots (V19–V20), acquisition history and cumulative XP (V21), weekly reminders (V22), durable pack delivery (V23), shared web-client receipts (V24), browser sessions (V25), and browser password accounts with optional Telegram identity (V26). V27 replaces pilot email identifiers with usernames, and V28 accepts the RiverKing username format.
 
 Main tables:
 
@@ -303,8 +303,9 @@ Local overrides: copy `application-local.example.yml` to `application-local.yml`
 ## Operations
 
 - **Schema updates.** Flyway runs on application startup and owns the schema
-  (`V1`–`V27`). V23 adds pack delivery state, V24 adds `miniapp_operations`, V25 adds
-  `web_sessions`, V26 allows passwords alongside optional Telegram identities, and V27 uses usernames.
+  (`V1`–`V28`). V23 adds pack delivery state, V24 adds `miniapp_operations`, V25 adds
+  `web_sessions`, V26 allows passwords alongside optional Telegram identities, V27 uses
+  usernames and V28 expands their accepted format.
   Deploy the migrations with the matching application build. Never edit or
   renumber an applied migration; add a new one.
 - **Deployment.** One Spring Boot process serves both web clients and the bot. It applies

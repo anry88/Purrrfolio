@@ -30,7 +30,7 @@ class WebPasswordService(
 
     fun signUp(login: String, password: String, language: String?, ref: String?, userAgent: String?): WebLogin {
         requireEnabled()
-        if (password.length !in 15..128) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid password length")
+        if (password.length !in PASSWORD_LENGTH) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid password length")
         val locale = GameLocale.fromCode(language ?: "en")
         val source = GameMetrics.normalizeRegistrationSource(webRegistrationSource(ref))
         val salt = ByteArray(16).also(random::nextBytes)
@@ -48,7 +48,7 @@ class WebPasswordService(
 
     fun signIn(login: String, password: String, userAgent: String?): WebLogin {
         requireEnabled()
-        if (password.length !in 1..128) throw WebAuthException("invalid credentials")
+        if (password.length !in PASSWORD_LENGTH) throw WebAuthException("invalid credentials")
         val account = passwords.find(login)
         val actual = derive(password, account?.salt ?: DUMMY_SALT, account?.iterations ?: ITERATIONS)
         val matches = MessageDigest.isEqual(actual, account?.hash ?: DUMMY_HASH)
@@ -76,6 +76,7 @@ class WebPasswordService(
     }
 
     private companion object {
+        val PASSWORD_LENGTH = 8..128
         const val ITERATIONS = 600_000
         val DUMMY_SALT = ByteArray(16)
         val DUMMY_HASH = ByteArray(32)

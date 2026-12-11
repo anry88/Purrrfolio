@@ -46,13 +46,18 @@
             authStoryText: "Open packs, discover new cats, and trade duplicates.",
             authAlternative: "or",
             accountLogin: "Username",
-            accountLoginHint: "3–24 characters. Use Latin letters, digits, dots, hyphens or underscores.",
+            accountLoginHint: "3–32 characters. Use Latin letters, digits, dots, hyphens or underscores.",
+            invalidAccountLogin: "Use 3–32 Latin letters, digits, dots, hyphens or underscores for the username.",
             password: "Password",
-            passwordLength: "Use at least 15 characters.",
+            passwordLength: "Use 8–128 characters.",
+            passwordConfirmation: "Repeat password",
+            passwordMismatch: "The passwords don’t match.",
             showPassword: "Show",
             hidePassword: "Hide",
             showPasswordAction: "Show password",
             hidePasswordAction: "Hide password",
+            showConfirmationAction: "Show repeated password",
+            hideConfirmationAction: "Hide repeated password",
             passwordSignIn: "Sign in",
             register: "Create an account",
             newPlayer: "New to Purrrfolio?",
@@ -306,13 +311,18 @@
             authStoryText: "Открывай паки, находи новых котиков и обменивайся дубликатами.",
             authAlternative: "или",
             accountLogin: "Логин",
-            accountLoginHint: "3–24 символа. Латинские буквы, цифры, точки, дефисы или подчёркивания.",
+            accountLoginHint: "3–32 символа. Латинские буквы, цифры, точки, дефисы или подчёркивания.",
+            invalidAccountLogin: "В логине должно быть 3–32 символа. Используйте латиницу, цифры, точки, дефисы или подчёркивания.",
             password: "Пароль",
-            passwordLength: "Минимум 15 символов.",
+            passwordLength: "От 8 до 128 символов.",
+            passwordConfirmation: "Повторите пароль",
+            passwordMismatch: "Пароли не совпадают.",
             showPassword: "Показать",
             hidePassword: "Скрыть",
             showPasswordAction: "Показать пароль",
             hidePasswordAction: "Скрыть пароль",
+            showConfirmationAction: "Показать повтор пароля",
+            hideConfirmationAction: "Скрыть повтор пароля",
             passwordSignIn: "Войти",
             register: "Создать аккаунт",
             newPlayer: "Впервые в Purrrfolio?",
@@ -891,23 +901,17 @@
     function passwordForm(register) {
         var login = el("input", { type: "text", className: "search", attrs: {
             id: "login-name", name: "login", autocomplete: "username", autocapitalize: "none", spellcheck: "false",
-            minlength: "3", maxlength: "24", pattern: "[A-Za-z0-9][A-Za-z0-9_.\\-]{2,23}", required: "required",
+            maxlength: "32", required: "required",
             "aria-describedby": register ? "login-hint" : null
         } });
         var password = el("input", { type: "password", className: "search", attrs: {
             id: "login-password", name: "password", autocomplete: register ? "new-password" : "current-password",
-            maxlength: "128", required: "required", "aria-describedby": register ? "password-hint" : null
+            minlength: "8", maxlength: "128", required: "required", "aria-describedby": register ? "password-hint" : null
         } });
-        if (register) password.minLength = 15;
-        var visibility = el("button", { type: "button", className: "password-visibility", text: t("showPassword"), attrs: {
-            "aria-controls": "login-password", "aria-label": t("showPasswordAction")
-        } });
-        visibility.addEventListener("click", function () {
-            var visible = password.type === "password";
-            password.type = visible ? "text" : "password";
-            visibility.textContent = t(visible ? "hidePassword" : "showPassword");
-            visibility.setAttribute("aria-label", t(visible ? "hidePasswordAction" : "showPasswordAction"));
-        });
+        var confirmation = register ? el("input", { type: "password", className: "search", attrs: {
+            id: "login-password-confirmation", name: "passwordConfirmation", autocomplete: "new-password",
+            maxlength: "128", required: "required"
+        } }) : null;
         var message = el("p", { className: "auth-message error", attrs: { role: "status" } });
         var submit = el("button", { type: "submit", className: "action", text: t(register ? "register" : "passwordSignIn") });
         var form = el("form", { className: "password-form" }, [
@@ -917,14 +921,29 @@
             ]),
             el("div", { className: "auth-field" }, [
                 el("label", { text: t("password"), attrs: { for: "login-password" } }),
-                el("div", { className: "password-control" }, [password, visibility]),
+                passwordControl(password, "showPasswordAction", "hidePasswordAction"),
                 register ? el("p", { className: "auth-hint", text: t("passwordLength"), attrs: { id: "password-hint" } }) : null
             ]),
+            confirmation ? el("div", { className: "auth-field" }, [
+                el("label", { text: t("passwordConfirmation"), attrs: { for: confirmation.id } }),
+                passwordControl(confirmation, "showConfirmationAction", "hideConfirmationAction")
+            ]) : null,
             message, submit
         ]);
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             if (submit.disabled) return;
+            var normalizedLogin = login.value.trim().toLowerCase();
+            if (!/^[a-z0-9._-]{3,32}$/.test(normalizedLogin)) {
+                message.textContent = t("invalidAccountLogin");
+                login.focus();
+                return;
+            }
+            if (confirmation && confirmation.value !== password.value) {
+                message.textContent = t("passwordMismatch");
+                confirmation.focus();
+                return;
+            }
             submit.disabled = true;
             submit.textContent = t(register ? "registering" : "signingIn");
             message.textContent = "";
@@ -932,7 +951,7 @@
                 method: "POST",
                 credentials: "same-origin",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ login: login.value, password: password.value, language: state.lang })
+                body: JSON.stringify({ login: normalizedLogin, password: password.value, language: state.lang })
             }).then(function (response) {
                 if (!response.ok) {
                     var messageKey = register ? "registrationFailed" : "credentialsInvalid";
@@ -942,6 +961,7 @@
                     return;
                 }
                 password.value = "";
+                if (confirmation) confirmation.value = "";
                 state.signUp = false;
                 return loadSession();
             }).catch(function () {
@@ -952,6 +972,19 @@
             });
         });
         return form;
+    }
+
+    function passwordControl(input, showLabel, hideLabel) {
+        var visibility = el("button", { type: "button", className: "password-visibility", text: t("showPassword"), attrs: {
+            "aria-controls": input.id, "aria-label": t(showLabel)
+        } });
+        visibility.addEventListener("click", function () {
+            var visible = input.type === "password";
+            input.type = visible ? "text" : "password";
+            visibility.textContent = t(visible ? "hidePassword" : "showPassword");
+            visibility.setAttribute("aria-label", t(visible ? hideLabel : showLabel));
+        });
+        return el("div", { className: "password-control" }, [input, visibility]);
     }
 
     function telegramButton(connecting) {

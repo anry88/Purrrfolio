@@ -11,7 +11,7 @@ For public rollout, use the production bot and its production database.
 2. The test bot token, webhook secret and payment payload secret.
 3. Build `./gradlew test bootJar`. Copy the executable JAR to a release-specific path
    before running it with the `prod` profile, or build the `Dockerfile` image.
-   Verify PostgreSQL migrations through V27.
+   Verify PostgreSQL migrations through V28.
 4. Set `PUBLIC_BASE_URL` to the HTTPS origin, `TELEGRAM_BOT_USERNAME` to the test bot,
    and enable `MINIAPP_ENABLED=true` and `WEB_CLIENT_ENABLED=true`. Test browser login
    through BotFather `/setdomain` for that hostname. Set the webhook to `$PUBLIC_BASE_URL/bot`
