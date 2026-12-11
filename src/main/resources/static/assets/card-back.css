@@ -1,0 +1,30 @@
+.card-back {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at center, #674059, #392438 74%);
+    color: #fff0dc;
+}
+
+.card-back::before {
+    position: absolute;
+    inset: 6%;
+    border: 1px solid #dcb49b8f;
+    border-radius: 9%;
+    content: "";
+}
+
+.card-back > span {
+    display: grid;
+    place-items: center;
+    width: 44%;
+    aspect-ratio: 1;
+    border: 1px solid #dcb49baa;
+    border-radius: 50%;
+    font: 700 clamp(1.5rem, 25cqi, 4.5rem)/1 Georgia, serif;
+}

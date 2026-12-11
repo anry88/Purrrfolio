@@ -139,6 +139,7 @@
         saved: ['Сохранено', 'Saved'],
         shareReady: ['Ссылка готова', 'Link ready'],
         notOwned: ['Карточка не в альбоме', 'Card is not in your album'],
+        lockedCard: ['Закрытая карта', 'Hidden card'],
         helpText: [
             'Открывайте паки, собирайте коллекции и обменивайте дубликаты. XP растёт за каждую полученную карту: обычная 1, необычная 2, редкая 3, эпическая 5, мифическая 8, легендарная 12. Передачи и возвраты XP не дают.',
             'Open packs, complete collections and trade duplicates. XP grows with every card you draw: Common 1, Uncommon 2, Rare 3, Epic 5, Mythic 8, Legendary 12. Transfers and returns award no XP.'
@@ -402,17 +403,17 @@
 
     // ---- shared render pieces ----
 
-    function cardTile(card, options) {
-        options = options || {};
+    var CARD_BACK = '<span class="card-back" aria-hidden="true"><span>?</span></span>';
+
+    function cardTile(card) {
         var owned = (card.owned || 0) > 0;
-        var isNew = options.newIds && options.newIds.indexOf(card.id) >= 0;
-        return '<button type="button" class="card" data-action="card" data-id="' + esc(card.id) + '">' +
+        var button = '<button type="button" class="card" data-action="card" data-id="' + esc(card.id) + '">';
+        if (!owned) return button + '<div class="thumb">' + CARD_BACK + '</div><span class="name">' +
+            esc(t('lockedCard')) + '</span></button>';
+        return button +
             '<div class="thumb">' +
-            (owned || options.showArt
-                ? '<img loading="lazy" decoding="async" src="' + esc(card.image) + '" alt="' + esc(card.name) + '" width="1024" height="1536">'
-                : '<div class="silhouette" aria-hidden="true">?</div>') +
+            '<img loading="lazy" decoding="async" src="' + esc(card.image) + '" alt="' + esc(card.name) + '" width="1024" height="1536">' +
             (card.owned > 1 ? '<span class="copies">×' + card.owned + '</span>' : '') +
-            (isNew ? '<span class="is-new">' + esc(t('newCard')) + '</span>' : '') +
             '</div>' +
             '<span class="name">' + esc(card.name) + '</span>' +
             '<span class="rarity r-' + esc(String(card.rarity).toLowerCase()) + '">' +
@@ -534,14 +535,17 @@
         var view = renderShell(t('album'));
         return api('/cards/' + encodeURIComponent(id)).then(function (card) {
             var header = document.querySelector('.header h1');
+            var owned = (card.owned || 0) > 0;
+            if (!owned) {
+                if (header) header.textContent = t('lockedCard');
+                view.innerHTML = '<div class="card-hero">' + CARD_BACK + '<p class="muted">' + esc(t('notOwned')) + '</p></div>';
+                return;
+            }
             if (header) header.textContent = card.name;
             var xpMap = { COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 5, MYTHIC: 8, LEGENDARY: 12 };
-            var owned = (card.owned || 0) > 0;
             view.innerHTML =
                 '<div class="card-hero">' +
-                (owned
-                    ? '<img src="' + esc(card.image) + '" alt="' + esc(card.name) + '" width="1024" height="1536">'
-                    : '<div class="silhouette" aria-hidden="true">?</div>') +
+                '<img src="' + esc(card.image) + '" alt="' + esc(card.name) + '" width="1024" height="1536">' +
                 '<div class="center"><div class="strong" style="font-size:1.15rem">' + esc(card.name) + '</div>' +
                 '<div class="small muted">' + esc(card.collectionName) + '</div>' +
                 '<div class="rarity r-' + esc(String(card.rarity).toLowerCase()) + '">' +
@@ -556,7 +560,7 @@
                 (card.droppable ? '' : '<div class="small muted" style="margin-top:8px">' + esc(t('missing')) + '</div>') +
                 '</section>' +
                 '<div class="actions">' +
-                (owned ? '<button class="btn" type="button" data-action="share" data-id="' + esc(card.id) + '">📤 ' + esc(t('share')) + '</button>' : '') +
+                '<button class="btn" type="button" data-action="share" data-id="' + esc(card.id) + '">📤 ' + esc(t('share')) + '</button>' +
                 (card.owned > 1 ? '<button class="btn" type="button" data-action="quick-craft" data-id="' + esc(card.id) + '">✨ ' + esc(t('toCraft')) + '</button>' : '') +
                 (card.owned > 1 ? '<button class="btn" type="button" data-action="quick-trade" data-id="' + esc(card.id) + '">🔁 ' + esc(t('toTrade')) + '</button>' : '') +
                 (card.owned > 1 ? '<button class="btn" type="button" data-action="quick-market" data-id="' + esc(card.id) + '">🛒 ' + esc(t('toMarket')) + '</button>' : '') +

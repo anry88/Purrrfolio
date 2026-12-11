@@ -757,9 +757,14 @@ h2 {
     border-color: var(--accent);
 }
 
-.card-tile.unowned .card-art {
-    filter: saturate(0.45);
-    opacity: 0.72;
+.locked-detail {
+    display: grid;
+    gap: 14px;
+    width: min(100%, 280px);
+}
+
+.locked-detail .card-back {
+    border-radius: 18px;
 }
 
 .card-art {
@@ -806,10 +811,6 @@ h2 {
 .owned-badge {
     color: var(--link);
     font-weight: 800;
-}
-
-.unowned-badge {
-    color: var(--muted);
 }
 
 .mini-badge {

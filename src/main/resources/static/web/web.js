@@ -93,7 +93,7 @@
             rewardPending: "Reward available",
             progressOf: "{owned} of {total}",
             ownedTimes: "Owned ×{count}",
-            notOwned: "Not owned",
+            lockedCard: "Hidden card",
             backToAlbum: "Back to the album",
             backHome: "Home",
             rarity: "Rarity",
@@ -353,7 +353,7 @@
             rewardPending: "Награда доступна",
             progressOf: "{owned} из {total}",
             ownedTimes: "Есть ×{count}",
-            notOwned: "Нет",
+            lockedCard: "Закрытая карта",
             backToAlbum: "Назад в альбом",
             backHome: "Дом",
             rarity: "Редкость",
@@ -1224,8 +1224,14 @@
 
     function cardTile(c) {
         var owned = c.owned > 0;
+        if (!owned) {
+            return el("a", { className: "card-tile unowned", href: "#/card/" + encodeURIComponent(c.id) }, [
+                cardBack(),
+                el("span", { className: "card-body card-name", text: t("lockedCard") })
+            ]);
+        }
         return el("a", {
-            className: "card-tile " + (owned ? "owned" : "unowned"),
+            className: "card-tile owned",
             href: "#/card/" + encodeURIComponent(c.id),
             children: [
                 img(c.image, "", "card-art"),
@@ -1233,12 +1239,16 @@
                     el("span", { className: "card-name", text: c.name }),
                     el("span", { className: "card-meta" }, [
                         el("span", { className: "rarity rarity-" + rarityKey(c.rarity), text: c.rarityLabel }),
-                        el("span", { className: owned ? "owned-badge" : "unowned-badge", text: owned ? "×" + c.owned : t("notOwned") })
+                        el("span", { className: "owned-badge", text: "×" + c.owned })
                     ]),
                     c.special ? el("span", { className: "mini-badge", text: t("special") }) : null
                 ])
             ]
         });
+    }
+
+    function cardBack() {
+        return el("span", { className: "card-back", attrs: { "aria-hidden": "true" } }, [el("span", { text: "?" })]);
     }
 
     function renderCard(view) {
@@ -1254,6 +1264,14 @@
             if (token !== state.renderToken) return;
             clear(view);
             view.appendChild(backLink("#/collection/" + encodeURIComponent(data.collectionId), t("backToAlbum")));
+            if (data.owned <= 0) {
+                view.appendChild(title(t("lockedCard")));
+                view.appendChild(el("div", { className: "locked-detail" }, [
+                    cardBack(),
+                    notice(t(data.droppable ? "dropYes" : "dropNo"))
+                ]));
+                return;
+            }
             view.appendChild(title(data.name));
             var figure = el("figure", { className: "detail-art" }, [img(data.image, data.name)]);
             var facts = el("dl", { className: "facts" }, [
@@ -1262,7 +1280,7 @@
                 el("dt", { text: t("rarity") }),
                 el("dd", {}, [el("span", { className: "rarity rarity-" + rarityKey(data.rarity), text: data.rarityLabel + " " + (data.rarityEmoji || "") })]),
                 el("dt", { text: t("ownedLabel") }),
-                el("dd", { text: data.owned > 0 ? t("ownedTimes", { count: data.owned }) : t("notOwned") }),
+                el("dd", { text: t("ownedTimes", { count: data.owned }) }),
                 el("dt", { text: t("dropStatus") }),
                 el("dd", { text: data.droppable ? t("dropYes") : t("dropNo") })
             ]);
@@ -1279,7 +1297,7 @@
                     data.owned > 1
                         ? el("a", { className: "action secondary", href: "#/trade", text: t("actionTrade") })
                         : disabledAction(t("actionTrade")),
-                    data.owned > 0 ? shareCardButton(data) : null
+                    shareCardButton(data)
                 ])
             ]);
             view.appendChild(el("div", { className: "detail" }, [figure, body]));
