@@ -758,8 +758,6 @@ h2 {
 }
 
 .locked-detail {
-    display: grid;
-    gap: 14px;
     width: min(100%, 280px);
 }
 

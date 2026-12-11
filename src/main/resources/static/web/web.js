@@ -104,9 +104,6 @@
             rarity: "Rarity",
             collectionLabel: "Collection",
             ownedLabel: "Owned",
-            dropStatus: "Drop",
-            dropYes: "Drops today",
-            dropNo: "Not dropping today",
             limitedNote: "This card belongs to a limited collection. Cards you already own stay in your album.",
             specialNote: "Special collection card. Its drop window is independent of the other collections.",
             eventLabel: "Event",
@@ -369,9 +366,6 @@
             rarity: "Редкость",
             collectionLabel: "Коллекция",
             ownedLabel: "В коллекции",
-            dropStatus: "Выпадение",
-            dropYes: "Выпадает сегодня",
-            dropNo: "Сегодня не выпадает",
             limitedNote: "Это карта лимитированной коллекции. Уже полученные карты остаются в альбоме.",
             specialNote: "Карта Special-коллекции. Её окно выпадения не зависит от остальных коллекций.",
             eventLabel: "Событие",
@@ -1299,10 +1293,7 @@
             view.appendChild(backLink("#/collection/" + encodeURIComponent(data.collectionId), t("backToAlbum")));
             if (data.owned <= 0) {
                 view.appendChild(title(t("lockedCard")));
-                view.appendChild(el("div", { className: "locked-detail" }, [
-                    cardBack(),
-                    notice(t(data.droppable ? "dropYes" : "dropNo"))
-                ]));
+                view.appendChild(el("div", { className: "locked-detail" }, [cardBack()]));
                 return;
             }
             view.appendChild(title(data.name));
@@ -1313,9 +1304,7 @@
                 el("dt", { text: t("rarity") }),
                 el("dd", {}, [el("span", { className: "rarity rarity-" + rarityKey(data.rarity), text: data.rarityLabel + " " + (data.rarityEmoji || "") })]),
                 el("dt", { text: t("ownedLabel") }),
-                el("dd", { text: t("ownedTimes", { count: data.owned }) }),
-                el("dt", { text: t("dropStatus") }),
-                el("dd", { text: data.droppable ? t("dropYes") : t("dropNo") })
+                el("dd", { text: t("ownedTimes", { count: data.owned }) })
             ]);
             var body = el("div", { className: "detail-body" }, [
                 facts,
