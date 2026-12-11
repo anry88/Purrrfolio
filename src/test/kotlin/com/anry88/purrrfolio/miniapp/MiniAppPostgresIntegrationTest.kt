@@ -21,6 +21,7 @@ import com.anry88.purrrfolio.game.RandomTradeService
 import com.anry88.purrrfolio.game.StarsPurchaseService
 import com.anry88.purrrfolio.game.StarsRefundService
 import com.anry88.purrrfolio.models.PaymentStatus
+import com.anry88.purrrfolio.models.PaymentSupportStatus
 import com.anry88.purrrfolio.models.User
 import com.anry88.purrrfolio.observability.GameMetrics
 import com.anry88.purrrfolio.telegram.TelegramChatMember
@@ -50,6 +51,7 @@ import org.flywaydb.core.Flyway
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.any as anyArg
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.ArgumentMatchers.contains
 import org.mockito.Mockito.anyList
@@ -218,6 +220,8 @@ class MiniAppPostgresIntegrationTest {
             mock(GameMetrics::class.java),
             transactionManager,
         )
+        payments = PaymentRepository(jdbc)
+        supportRequests = PaymentSupportRepository(jdbc)
         query = MiniAppQueryService(
             properties,
             catalog,
@@ -231,6 +235,8 @@ class MiniAppPostgresIntegrationTest {
             CardAcquisitionRepository(jdbc),
             CardShareLinkService(properties),
             CollectionCompletionRewardRepository(jdbc),
+            payments,
+            supportRequests,
         )
         game = createGame()
         auth = MiniAppAuthService(
@@ -240,8 +246,6 @@ class MiniAppPostgresIntegrationTest {
             objectMapper,
             mock(GameMetrics::class.java),
         )
-        payments = PaymentRepository(jdbc)
-        supportRequests = PaymentSupportRepository(jdbc)
         val refunds = StarsRefundService(payments, supportRequests, packLedgerRepository, transactionManager)
         paymentService = MiniAppPaymentService(
             properties,
@@ -252,6 +256,7 @@ class MiniAppPostgresIntegrationTest {
             refunds,
             userRepository,
             packLedgerRepository,
+            mock(GameMetrics::class.java),
         )
         adminPaymentService = MiniAppPaymentService(
             properties.copy(telegram = properties.telegram.copy(adminTgId = 9001)),
@@ -262,6 +267,7 @@ class MiniAppPostgresIntegrationTest {
             refunds,
             userRepository,
             packLedgerRepository,
+            mock(GameMetrics::class.java),
         )
     }
 
@@ -637,8 +643,6 @@ class MiniAppPostgresIntegrationTest {
             game,
             userRepository,
             notifications,
-            payments,
-            supportRequests,
             paymentService,
             mock(MiniAppGroupService::class.java),
         )
@@ -681,8 +685,6 @@ class MiniAppPostgresIntegrationTest {
             game,
             userRepository,
             NotificationRepository(jdbc),
-            payments,
-            supportRequests,
             paymentService,
             mock(MiniAppGroupService::class.java),
         )
@@ -752,6 +754,49 @@ class MiniAppPostgresIntegrationTest {
 
         assertThatThrownBy { paymentService.invoice(user, 2) }
             .isInstanceOf(ResponseStatusException::class.java)
+    }
+
+    @Test
+    fun `the browser invoice goes to the player private chat and unknown bundles are refused`() {
+        val user = registrationService.registerIfMissing(9025, "en", "direct").user
+        `when`(telegram.isConfigured()).thenReturn(true)
+
+        val sent = paymentService.invoiceToChat(user, 3)
+
+        assertThat(sent.packs).isEqualTo(3)
+        assertThat(sent.stars).isEqualTo(properties.economy.starsPricing.threePacks)
+        val chatId = ArgumentCaptor.forClass(Long::class.java)
+        verify(telegram).sendInvoice(
+            chatId.capture(),
+            anyString(),
+            anyString(),
+            anyString(),
+            anyString(),
+            anyList(),
+        )
+        assertThat(chatId.value).isEqualTo(user.telegramUserId)
+        assertThatThrownBy { paymentService.invoiceToChat(user, 2) }
+            .isInstanceOf(ResponseStatusException::class.java)
+    }
+
+    @Test
+    fun `support read model exposes the request id and the support question`() {
+        val alice = registrationService.registerIfMissing(9026, "en", "direct").user
+        val payment = payments.createPayment(alice.id, "charge-support-read", 5, 3)
+        payments.markPaymentCompleted(payment.id)
+        val request = supportRequests.create(alice.id, payment.id, "double charge")
+
+        val before = query.support(alice).payments.single()
+        assertThat(before.paymentId).isEqualTo(payment.id)
+        assertThat(before.status).isEqualTo("completed")
+        assertThat(before.requestStatus).isEqualTo("pending")
+        assertThat(before.requestId).isEqualTo(request.id)
+        assertThat(before.adminMessage).isNull()
+
+        supportRequests.resolvePending(request.id, PaymentSupportStatus.INFO, "Which invoice?")
+        val after = query.support(alice).payments.single()
+        assertThat(after.requestStatus).isEqualTo("info")
+        assertThat(after.adminMessage).isEqualTo("Which invoice?")
     }
 
     @Test

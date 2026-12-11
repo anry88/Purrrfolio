@@ -108,6 +108,8 @@
         refundReason: ['Причина возврата', 'Refund reason'],
         noPayments: ['Покупок пока нет', 'No purchases yet'],
         requestStatus: ['Статус заявки', 'Request status'],
+        supportAsks: ['Поддержка спрашивает', 'Support asks'],
+        supportDecision: ['Решение поддержки', 'Support decision'],
         answer: ['Ответить', 'Answer'],
         answerPrompt: ['Ответ администратору', 'Answer the administrator'],
         adminOnly: ['Раздел доступен только администратору.', 'This section is for the administrator.'],
@@ -780,10 +782,16 @@
                     '<div class="grow"><span class="title">' + payment.packs + ' ' + esc(t('packs')) + ' · ' +
                     payment.stars + ' ' + esc(t('stars')) + '</span>' +
                     '<span class="small muted">' + fmtDate(payment.createdAt) + ' · ' + esc(payment.status) +
-                    (payment.requestStatus ? ' · ' + esc(payment.requestStatus) : '') + '</span></div>' +
-                    (payment.requestStatus === 'info'
+                    (payment.requestStatus ? ' · ' + esc(payment.requestStatus) : '') +
+                    (payment.adminMessage && payment.requestStatus === 'info'
+                        ? ' · ' + esc(t('supportAsks')) + ': ' + esc(payment.adminMessage)
+                        : (payment.adminMessage && payment.requestStatus === 'rejected'
+                            ? ' · ' + esc(t('supportDecision')) + ': ' + esc(payment.adminMessage)
+                            : '')) +
+                    '</span></div>' +
+                    (payment.requestStatus === 'info' && payment.requestId
                         ? '<button class="btn small primary" type="button" data-action="support-answer" data-id="' +
-                        payment.paymentId + '">' + esc(t('answer')) + '</button>'
+                        payment.requestId + '">' + esc(t('answer')) + '</button>'
                         : (payment.status === 'completed' && !payment.requestStatus
                             ? '<button class="btn small" type="button" data-action="support-request" data-id="' +
                             payment.paymentId + '">' + esc(t('requestRefund')) + '</button>'

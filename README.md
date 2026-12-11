@@ -196,8 +196,9 @@ cp src/main/resources/application-local.example.yml src/main/resources/applicati
 # PAYMENT_PAYLOAD_SECRET, and the private ADMIN_TG_ID used for payment-support decisions.
 # For the Mini App set a public HTTPS PURRRFOLIO_PUBLICBASEURL (or MINIAPP_ENABLED=false).
 # The browser client is off by default: set WEB_CLIENT_ENABLED=true to serve /web.
-# It has Telegram sign-in, the album, collection and card screens; pack, free card,
-# market, trade and settings screens are still being built (docs/web/).
+# It has Telegram sign-in, the album, collection and card screens, pack, free card,
+# craft, random trade, market, shop, payment support and settings; XP and reminders
+# are still being built (docs/web/).
 # Telegram sign-in requires the public origin to be bound to the bot in BotFather
 # with /setdomain.
 # Telegram only opens Mini Apps over HTTPS: for a real client run a tunnel to :8080

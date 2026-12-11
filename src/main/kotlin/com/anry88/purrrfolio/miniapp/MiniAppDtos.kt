@@ -235,6 +235,10 @@ data class SupportPaymentDto(
     val createdAt: OffsetDateTime,
     val status: String,
     val requestStatus: String?,
+    /** Present when a support request exists, so the player can answer a clarification. */
+    val requestId: Long? = null,
+    /** The question or decision written by the support team. */
+    val adminMessage: String? = null,
 )
 
 data class SupportDto(
@@ -247,6 +251,8 @@ data class SupportResultDto(
 )
 
 data class InvoiceDto(val packs: Int, val stars: Int, val invoiceLink: String)
+
+data class ChatInvoiceDto(val packs: Int, val stars: Int)
 
 data class RankEntryDto(val rank: Int, val name: String, val xp: Long, val mine: Boolean)
 

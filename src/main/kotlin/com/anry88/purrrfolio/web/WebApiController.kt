@@ -3,6 +3,8 @@ package com.anry88.purrrfolio.web
 import com.anry88.purrrfolio.config.PurrrfolioProperties
 import com.anry88.purrrfolio.i18n.GameLocale
 import com.anry88.purrrfolio.miniapp.CardDto
+import com.anry88.purrrfolio.miniapp.ChatInvoiceDto
+import com.anry88.purrrfolio.miniapp.InvoiceRequest
 import com.anry88.purrrfolio.miniapp.CardOperationRequest
 import com.anry88.purrrfolio.miniapp.CraftResultDto
 import com.anry88.purrrfolio.miniapp.CraftStateDto
@@ -12,6 +14,7 @@ import com.anry88.purrrfolio.miniapp.FreeCardAvailabilityDto
 import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MiniAppConfigDto
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
+import com.anry88.purrrfolio.miniapp.MiniAppPaymentService
 import com.anry88.purrrfolio.miniapp.LanguageRequest
 import com.anry88.purrrfolio.miniapp.MarketActionResultDto
 import com.anry88.purrrfolio.miniapp.MarketDto
@@ -20,6 +23,11 @@ import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.OperationRequest
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
+import com.anry88.purrrfolio.miniapp.ShopDto
+import com.anry88.purrrfolio.miniapp.SupportAnswerRequest
+import com.anry88.purrrfolio.miniapp.SupportDto
+import com.anry88.purrrfolio.miniapp.SupportRequest
+import com.anry88.purrrfolio.miniapp.SupportResultDto
 import com.anry88.purrrfolio.miniapp.TradeResultDto
 import com.anry88.purrrfolio.miniapp.TradeStateDto
 import com.anry88.purrrfolio.repository.UserRepository
@@ -74,6 +82,7 @@ class WebApiController(
     private val rateLimiter: WebRateLimiter,
     private val query: MiniAppQueryService,
     private val game: MiniAppGameService,
+    private val paymentService: MiniAppPaymentService,
     private val users: UserRepository,
 ) {
 
@@ -336,6 +345,53 @@ class WebApiController(
     ): MarketActionResultDto {
         val context = authenticateMutation(token, csrf, csrfCookie, request)
         return game.rejectOffer(context.user, requireUuid(offerId))
+    }
+
+    @GetMapping("/shop")
+    fun shop(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): ShopDto = query.shop(auth.authenticate(token).user)
+
+    @PostMapping("/shop/invoice")
+    fun shopInvoice(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: InvoiceRequest,
+    ): ChatInvoiceDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return paymentService.invoiceToChat(context.user, body.packs)
+    }
+
+    @GetMapping("/support")
+    fun support(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): SupportDto = query.support(auth.authenticate(token).user)
+
+    @PostMapping("/support")
+    fun requestRefund(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: SupportRequest,
+    ): SupportResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return paymentService.requestRefund(context.user, body.paymentId, body.reason)
+    }
+
+    @PostMapping("/support/{requestId}/answer")
+    fun answerSupport(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @PathVariable requestId: Long,
+        @RequestBody body: SupportAnswerRequest,
+    ): SupportResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return paymentService.answer(context.user, requestId, body.answer)
     }
 
     @ExceptionHandler(WebAuthException::class)

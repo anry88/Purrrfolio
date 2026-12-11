@@ -44,6 +44,8 @@ class MiniAppQueryService(
     private val acquisitions: CardAcquisitionRepository,
     private val cardShareLinkService: CardShareLinkService,
     private val completionRewards: com.anry88.purrrfolio.repository.CollectionCompletionRewardRepository,
+    private val payments: com.anry88.purrrfolio.repository.PaymentRepository,
+    private val supportRequests: com.anry88.purrrfolio.repository.PaymentSupportRepository,
 ) {
     private val zone = ZoneId.of(properties.gameTimezone)
 
@@ -244,6 +246,27 @@ class MiniAppQueryService(
             referralUrl = referralUrl,
             text = text,
             inlineQuery = cardShareLinkService.inlineQuery(card, user.id),
+        )
+    }
+
+    /** Purchases and support requests visible to their owner; the admin queue is separate. */
+    fun support(user: User): SupportDto {
+        val completed = payments.findByUserId(user.id)
+            .filter { it.status.name == "COMPLETED" || it.status.name == "REFUNDED" }
+        return SupportDto(
+            payments = completed.map { payment ->
+                val request = supportRequests.findByPaymentId(payment.id)
+                SupportPaymentDto(
+                    paymentId = payment.id,
+                    packs = payment.packsGranted,
+                    stars = payment.stars,
+                    createdAt = payment.createdAt,
+                    status = payment.status.name.lowercase(),
+                    requestStatus = request?.status?.name?.lowercase(),
+                    requestId = request?.id,
+                    adminMessage = request?.adminMessage,
+                )
+            },
         )
     }
 

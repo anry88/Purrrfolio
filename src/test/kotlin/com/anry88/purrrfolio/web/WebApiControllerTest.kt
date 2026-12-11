@@ -7,15 +7,22 @@ import com.anry88.purrrfolio.game.PlayerRegistrationResult
 import com.anry88.purrrfolio.game.PlayerRegistrationService
 import com.anry88.purrrfolio.miniapp.MiniAppGameService
 import com.anry88.purrrfolio.miniapp.CardDto
+import com.anry88.purrrfolio.miniapp.ChatInvoiceDto
 import com.anry88.purrrfolio.miniapp.CraftResultDto
 import com.anry88.purrrfolio.miniapp.CraftStateDto
 import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MarketActionResultDto
 import com.anry88.purrrfolio.miniapp.MarketDto
 import com.anry88.purrrfolio.miniapp.MarketPageDto
+import com.anry88.purrrfolio.miniapp.MiniAppPaymentService
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
+import com.anry88.purrrfolio.miniapp.ShopDto
+import com.anry88.purrrfolio.miniapp.StarsBundleDto
+import com.anry88.purrrfolio.miniapp.SupportDto
+import com.anry88.purrrfolio.miniapp.SupportPaymentDto
+import com.anry88.purrrfolio.miniapp.SupportResultDto
 import com.anry88.purrrfolio.miniapp.TradeResultDto
 import com.anry88.purrrfolio.miniapp.TradeStateDto
 import com.anry88.purrrfolio.models.User
@@ -59,6 +66,7 @@ class WebApiControllerTest {
     private val users = mock(UserRepository::class.java)
     private val query = mock(MiniAppQueryService::class.java)
     private val game = mock(MiniAppGameService::class.java)
+    private val paymentService = mock(MiniAppPaymentService::class.java)
 
     private val properties = PurrrfolioProperties(
         publicBaseUrl = "https://purrrfolio.example",
@@ -73,7 +81,7 @@ class WebApiControllerTest {
         metrics = mock(GameMetrics::class.java),
     )
     private val mvc: MockMvc = MockMvcBuilders
-        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, users))
+        .standaloneSetup(WebApiController(properties, auth, WebRateLimiter(), query, game, paymentService, users))
         .build()
 
     private val user = User(
@@ -165,7 +173,7 @@ class WebApiControllerTest {
             metrics = mock(GameMetrics::class.java),
         )
         val localMvc = MockMvcBuilders
-            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, users))
+            .standaloneSetup(WebApiController(local, localAuth, WebRateLimiter(), query, game, paymentService, users))
             .build()
         `when`(users.findByTelegramUserId(7001)).thenReturn(user)
         val signed = WebLoginTestData.params(id = 7001, firstName = "Web", username = "webplayer")
@@ -288,6 +296,133 @@ class WebApiControllerTest {
         incomingOffers = emptyList(),
         outgoingOffers = emptyList(),
     )
+
+    @Test
+    fun `shop bundles come from the shared service`() {
+        givenSession()
+        `when`(query.shop(user)).thenReturn(
+            ShopDto(
+                currency = "XTR",
+                bundles = listOf(StarsBundleDto(1, 25), StarsBundleDto(10, 200)),
+                availablePacks = 4,
+            ),
+        )
+
+        mvc.perform(get("/api/web/shop").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.currency").value("XTR"))
+            .andExpect(jsonPath("$.availablePacks").value(4))
+            .andExpect(jsonPath("$.bundles[1].stars").value(200))
+
+        verify(query).shop(user)
+    }
+
+    @Test
+    fun `buying packs sends the Stars invoice to the player chat`() {
+        givenSession()
+        `when`(paymentService.invoiceToChat(user, 3)).thenReturn(ChatInvoiceDto(packs = 3, stars = 75))
+
+        mvc.perform(
+            post("/api/web/shop/invoice")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"packs":3}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.packs").value(3))
+            .andExpect(jsonPath("$.stars").value(75))
+
+        mvc.perform(
+            post("/api/web/shop/invoice")
+                .header("Origin", "https://purrrfolio.example")
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"packs":3}"""),
+        ).andExpect(status().isForbidden)
+
+        verify(paymentService, times(1)).invoiceToChat(user, 3)
+    }
+
+    @Test
+    fun `support state comes from the shared service with the request id`() {
+        givenSession()
+        `when`(query.support(user)).thenReturn(
+            SupportDto(
+                payments = listOf(
+                    SupportPaymentDto(
+                        paymentId = 5,
+                        packs = 3,
+                        stars = 75,
+                        createdAt = OffsetDateTime.now(),
+                        status = "completed",
+                        requestStatus = "info",
+                        requestId = 11,
+                        adminMessage = "Which invoice?",
+                    ),
+                ),
+            ),
+        )
+
+        mvc.perform(get("/api/web/support").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.payments[0].paymentId").value(5))
+            .andExpect(jsonPath("$.payments[0].requestId").value(11))
+            .andExpect(jsonPath("$.payments[0].adminMessage").value("Which invoice?"))
+
+        verify(query).support(user)
+    }
+
+    @Test
+    fun `a refund request passes the payment id and reason`() {
+        givenSession()
+        `when`(paymentService.requestRefund(user, 5, "double charge"))
+            .thenReturn(SupportResultDto(status = "submitted", requestId = 11))
+
+        mvc.perform(
+            post("/api/web/support")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"paymentId":5,"reason":"double charge"}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("submitted"))
+
+        verify(paymentService).requestRefund(user, 5, "double charge")
+    }
+
+    @Test
+    fun `answering support passes the request id, not the payment id`() {
+        givenSession()
+        `when`(paymentService.answer(user, 11, "invoice 123"))
+            .thenReturn(SupportResultDto(status = "answered", requestId = 11))
+
+        mvc.perform(
+            post("/api/web/support/11/answer")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"answer":"invoice 123"}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("answered"))
+
+        verify(paymentService).answer(user, 11, "invoice 123")
+    }
+
+    @Test
+    fun `the web surface has no admin queue`() {
+        givenSession()
+
+        mvc.perform(get("/api/web/admin").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isNotFound)
+
+        verify(paymentService, times(0)).adminQueue(user)
+    }
 
     @Test
     fun `market page comes from the shared service with the requested page`() {

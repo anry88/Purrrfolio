@@ -2,8 +2,6 @@ package com.anry88.purrrfolio.miniapp
 
 import com.anry88.purrrfolio.i18n.GameLocale
 import com.anry88.purrrfolio.repository.NotificationRepository
-import com.anry88.purrrfolio.repository.PaymentRepository
-import com.anry88.purrrfolio.repository.PaymentSupportRepository
 import com.anry88.purrrfolio.repository.UserRepository
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -48,8 +46,6 @@ class MiniAppController(
     private val game: MiniAppGameService,
     private val users: UserRepository,
     private val notifications: NotificationRepository,
-    private val payments: PaymentRepository,
-    private val paymentSupport: PaymentSupportRepository,
     private val paymentService: MiniAppPaymentService,
     private val groupService: MiniAppGroupService,
 ) {
@@ -256,23 +252,8 @@ class MiniAppController(
         query.shop(auth.authenticate(initData).user)
 
     @GetMapping("/support")
-    fun support(@RequestHeader(INIT_DATA_HEADER, required = false) initData: String?): SupportDto {
-        val user = auth.authenticate(initData).user
-        val completed = payments.findByUserId(user.id).filter { it.status.name == "COMPLETED" || it.status.name == "REFUNDED" }
-        return SupportDto(
-            payments = completed.map { payment ->
-                val request = paymentSupport.findByPaymentId(payment.id)
-                SupportPaymentDto(
-                    paymentId = payment.id,
-                    packs = payment.packsGranted,
-                    stars = payment.stars,
-                    createdAt = payment.createdAt,
-                    status = payment.status.name.lowercase(),
-                    requestStatus = request?.status?.name?.lowercase(),
-                )
-            },
-        )
-    }
+    fun support(@RequestHeader(INIT_DATA_HEADER, required = false) initData: String?): SupportDto =
+        query.support(auth.authenticate(initData).user)
 
     @PostMapping("/shop/invoice")
     fun invoice(

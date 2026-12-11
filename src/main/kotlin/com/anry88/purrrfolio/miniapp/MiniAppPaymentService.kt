@@ -8,6 +8,7 @@ import com.anry88.purrrfolio.i18n.Messages
 import com.anry88.purrrfolio.models.PaymentStatus
 import com.anry88.purrrfolio.models.PaymentSupportStatus
 import com.anry88.purrrfolio.models.User
+import com.anry88.purrrfolio.observability.GameMetrics
 import com.anry88.purrrfolio.repository.PackLedgerRepository
 import com.anry88.purrrfolio.repository.PaymentRepository
 import com.anry88.purrrfolio.repository.PaymentSupportRepository
@@ -40,6 +41,7 @@ class MiniAppPaymentService(
     private val refunds: StarsRefundService,
     private val users: UserRepository,
     private val packLedger: PackLedgerRepository,
+    private val metrics: GameMetrics,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -60,7 +62,41 @@ class MiniAppPaymentService(
             logger.warn("Failed to create Mini App invoice link for user {}", user.id, e)
             throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not start the Telegram payment")
         }
+        metrics.stars("invoice_sent", packs.toString())
         return InvoiceDto(packs = packs, stars = stars, invoiceLink = link)
+    }
+
+    /**
+     * Sends the same signed Stars invoice to the player's private Telegram chat.
+     *
+     * A plain browser has no `WebApp.openInvoice`, so the browser client asks the bot
+     * to deliver the invoice into the chat where Telegram can confirm it. Fulfilment
+     * stays on `successful_payment` in `StarsPurchaseService`; there is no second
+     * payment path and no client-side secret.
+     */
+    fun invoiceToChat(user: User, packs: Int): ChatInvoiceDto {
+        val stars = starsFor(packs)
+            ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported pack bundle")
+        if (!telegramClient.isConfigured()) {
+            throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "Telegram is not configured")
+        }
+        val locale = query.locale(user)
+        val payload = GameService.starsPayload(packs, stars, user.telegramUserId, paymentSecret())
+        try {
+            telegramClient.sendInvoice(
+                chatId = user.telegramUserId,
+                title = Messages.t("buy.invoiceTitle", locale, packs),
+                description = Messages.t("buy.invoiceDesc", locale),
+                payload = payload,
+                currency = STARS_CURRENCY,
+                prices = listOf(TelegramLabeledPrice(Messages.t("buy.invoiceTitle", locale, packs), stars)),
+            )
+        } catch (e: Exception) {
+            logger.warn("Failed to send the Stars invoice to the web player chat for user {}", user.id, e)
+            throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "Could not start the Telegram payment")
+        }
+        metrics.stars("invoice_sent", packs.toString())
+        return ChatInvoiceDto(packs = packs, stars = stars)
     }
 
     fun requestRefund(user: User, paymentId: Long, reason: String): SupportResultDto {
@@ -70,7 +106,7 @@ class MiniAppPaymentService(
         if (payment.status != PaymentStatus.COMPLETED) {
             return SupportResultDto(status = "not_refundable")
         }
-        val text = reason.trim().ifBlank { "Refund requested from the Mini App" }.take(SUPPORT_TEXT_LIMIT)
+        val text = reason.trim().ifBlank { "Refund requested from the app" }.take(SUPPORT_TEXT_LIMIT)
         support.findByPaymentId(payment.id)?.let { existing ->
             return SupportResultDto(status = "already_submitted", requestId = existing.id)
         }

@@ -158,6 +158,35 @@
             pageOf: "Page {page} of {total}",
             prevPage: "Previous page",
             nextPage: "Next page",
+            shopHint: "Packs are bought with Telegram Stars. The bot sends the invoice to your Telegram chat; after payment the packs appear here and in the bot.",
+            shopAvailable: "Packs in your balance: {count}",
+            buyForStars: "Pay {stars} Stars",
+            invoiceSent: "The invoice for {packs} packs is sent to your Telegram chat. Pay it in Telegram, then refresh this screen.",
+            invoiceFailed: "Could not create the invoice. Try again or buy in the bot with /buy.",
+            openTelegram: "Open Telegram",
+            refresh: "Refresh",
+            supportHint: "Your purchases and refund requests. Support answers in Telegram, and the final decision is made there.",
+            noPayments: "No purchases yet",
+            noPaymentsHint: "Packs bought with Stars appear here.",
+            paymentPacks: "Packs: {packs} · {stars} Stars",
+            requestRefund: "Request a refund",
+            refundReason: "What went wrong?",
+            refundPrompt: "Describe the problem. Support reviews the request in Telegram and makes the decision there.",
+            refundSent: "The request is sent. Support will answer in Telegram.",
+            refundExists: "A request for this purchase already exists.",
+            refundNotRefundable: "This purchase can no longer be refunded.",
+            supportQuestion: "Support asks",
+            supportDecision: "Support's decision",
+            answerSupport: "Answer",
+            supportAnswerPrompt: "Your answer",
+            supportAnswerSent: "Answer sent. Support will review it.",
+            supportAnswerFailed: "This request is no longer waiting for an answer.",
+            supportPending: "under review",
+            supportInfo: "answer needed",
+            supportProcessing: "refund in progress",
+            supportRefunded: "refunded",
+            supportRejected: "rejected",
+            backToShop: "To the shop",
             settingsAccount: "Account",
             settingsTelegram: "Telegram",
             settingsSince: "In the game since",
@@ -347,6 +376,35 @@
             pageOf: "Страница {page} из {total}",
             prevPage: "Предыдущая страница",
             nextPage: "Следующая страница",
+            shopHint: "Паки покупаются за Telegram Stars. Бот присылает счёт в ваш Telegram-чат; после оплаты паки появятся здесь и в боте.",
+            shopAvailable: "Паков на балансе: {count}",
+            buyForStars: "Оплатить {stars} Stars",
+            invoiceSent: "Счёт на {packs} паков отправлен в ваш Telegram-чат. Оплатите его в Telegram и обновите этот экран.",
+            invoiceFailed: "Не удалось создать счёт. Попробуйте ещё раз или купите в боте командой /buy.",
+            openTelegram: "Открыть Telegram",
+            refresh: "Обновить",
+            supportHint: "Ваши покупки и запросы возврата. Поддержка отвечает в Telegram, там же принимается решение.",
+            noPayments: "Покупок пока нет",
+            noPaymentsHint: "Купленные за Stars паки появятся здесь.",
+            paymentPacks: "Паков: {packs} · {stars} Stars",
+            requestRefund: "Запросить возврат",
+            refundReason: "Что пошло не так?",
+            refundPrompt: "Опишите проблему. Поддержка рассмотрит запрос в Telegram и примет решение там.",
+            refundSent: "Запрос отправлен. Поддержка ответит в Telegram.",
+            refundExists: "Запрос по этой покупке уже есть.",
+            refundNotRefundable: "Эту покупку уже нельзя вернуть.",
+            supportQuestion: "Поддержка спрашивает",
+            supportDecision: "Решение поддержки",
+            answerSupport: "Ответить",
+            supportAnswerPrompt: "Ваш ответ",
+            supportAnswerSent: "Ответ отправлен. Поддержка его рассмотрит.",
+            supportAnswerFailed: "Этот запрос больше не ждёт ответа.",
+            supportPending: "на рассмотрении",
+            supportInfo: "нужен ответ",
+            supportProcessing: "возврат в работе",
+            supportRefunded: "возвращено",
+            supportRejected: "отклонено",
+            backToShop: "В магазин",
             settingsAccount: "Аккаунт",
             settingsTelegram: "Telegram",
             settingsSince: "В игре с",
@@ -704,6 +762,8 @@
         if (state.route === "craft") return renderCraft(view);
         if (state.route === "trade") return renderTrade(view);
         if (state.route === "market") return renderMarket(view);
+        if (state.route === "shop") return renderShop(view);
+        if (state.route === "support") return renderSupport(view);
         if (state.route === "settings") return renderSettings(view);
         if (state.route === "groups") return renderGroups(view);
         if (state.route === "help") return renderHelp(view);
@@ -1402,6 +1462,45 @@
         cancel.focus();
     }
 
+    /** Free-text dialog for a refund reason or an answer to support. */
+    function promptAction(headingText, bodyText, placeholder, confirmLabel, onSubmit) {
+        var heading = el("h2", { text: headingText, attrs: { id: "prompt-title" } });
+        var area = el("textarea", {
+            className: "textarea",
+            attrs: { rows: "3", placeholder: placeholder, "aria-label": placeholder }
+        });
+        var cancel = el("button", { type: "button", className: "action secondary", text: t("meltCancel") });
+        var confirm = el("button", { type: "button", className: "action", text: confirmLabel });
+        confirm.disabled = true;
+        var dialog = el("dialog", { className: "confirm-dialog", attrs: { "aria-labelledby": "prompt-title" } }, [
+            heading,
+            el("p", { className: "muted", text: bodyText }),
+            area,
+            el("div", { className: "button-row" }, [confirm, cancel])
+        ]);
+        area.addEventListener("input", function () {
+            confirm.disabled = area.value.trim().length === 0;
+        });
+        dialog.addEventListener("close", function () {
+            dialog.remove();
+        });
+        cancel.addEventListener("click", function () {
+            dialog.close();
+        });
+        confirm.addEventListener("click", function () {
+            var value = area.value.trim();
+            dialog.close();
+            if (value) onSubmit(value);
+        });
+        document.body.appendChild(dialog);
+        if (typeof dialog.showModal === "function") {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute("open", "open");
+        }
+        area.focus();
+    }
+
     function meltDuplicate(view, item, button) {
         button.disabled = true;
         button.setAttribute("aria-busy", "true");
@@ -1904,6 +2003,219 @@
         cache.collection = null;
         cache.collectionId = null;
         state.profile = null;
+    }
+
+    function shopBotLink() {
+        var username = state.launch && state.launch.botUsername;
+        if (!username) return null;
+        return el("a", {
+            className: "action secondary",
+            href: "https://t.me/" + encodeURIComponent(username),
+            text: t("openTelegram"),
+            attrs: { target: "_blank", rel: "noopener" }
+        });
+    }
+
+    function renderShop(view, message) {
+        setStatus(t("shop"));
+        var token = ++state.renderToken;
+        clear(view);
+        view.appendChild(loadingCard());
+        api("/api/web/shop").then(function (data) {
+            if (token !== state.renderToken) return;
+            drawShop(view, data, message || "");
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function drawShop(view, shop, message) {
+        clear(view);
+        view.appendChild(title(t("shop")));
+        var status = el("p", {
+            className: "notice",
+            attrs: { role: "status", "aria-live": "polite" },
+            text: message
+        });
+        if (!message) status.hidden = true;
+        view.appendChild(status);
+        view.appendChild(el("p", { className: "muted small", text: t("shopHint") }));
+        view.appendChild(card([
+            el("h2", { text: t("shopAvailable", { count: shop.availablePacks }) }),
+            el("p", { className: "muted small", text: "Telegram Stars · XTR" })
+        ]));
+        view.appendChild(el("ul", { className: "craft-list" }, (shop.bundles || []).map(function (bundle) {
+            var button = el("button", {
+                type: "button",
+                className: "action row-action",
+                text: t("buyForStars", { stars: bundle.stars })
+            });
+            button.addEventListener("click", function () {
+                sendInvoice(view, bundle, button);
+            });
+            return el("li", { className: "craft-row" }, [
+                el("span", { className: "shop-icon", text: "🎁", attrs: { "aria-hidden": "true" } }),
+                el("div", { className: "craft-info" }, [
+                    el("span", { className: "craft-name", text: t("paymentPacks", { packs: bundle.packs, stars: bundle.stars }) }),
+                    el("span", { className: "craft-meta", text: shop.currency })
+                ]),
+                button
+            ]);
+        })));
+        var actions = [el("button", {
+            type: "button",
+            className: "action secondary",
+            text: t("refresh")
+        })];
+        actions[0].addEventListener("click", function () {
+            renderShop(view);
+        });
+        var link = shopBotLink();
+        if (link) actions.push(link);
+        view.appendChild(el("div", { className: "button-row" }, actions));
+    }
+
+    function sendInvoice(view, bundle, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        api("/api/web/shop/invoice", { method: "POST", body: { packs: bundle.packs } })
+            .then(function (result) {
+                state.profile = null;
+                renderShop(view, t("invoiceSent", { packs: result.packs, stars: result.stars }));
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                if (error.code === 401) return;
+                renderShop(view, error.code === 400 || error.code === 502 ? t("invoiceFailed") : errorText(error));
+            });
+    }
+
+    function supportStatus(status) {
+        var map = {
+            pending: t("supportPending"),
+            info: t("supportInfo"),
+            processing: t("supportProcessing"),
+            refunded: t("supportRefunded"),
+            rejected: t("supportRejected")
+        };
+        return map[status] || status;
+    }
+
+    function renderSupport(view, message) {
+        setStatus(t("support"));
+        var token = ++state.renderToken;
+        clear(view);
+        view.appendChild(loadingCard());
+        api("/api/web/support").then(function (data) {
+            if (token !== state.renderToken) return;
+            drawSupport(view, data, message || "");
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function drawSupport(view, support, message) {
+        clear(view);
+        view.appendChild(title(t("support")));
+        var status = el("p", {
+            className: "notice",
+            attrs: { role: "status", "aria-live": "polite" },
+            text: message
+        });
+        if (!message) status.hidden = true;
+        view.appendChild(status);
+        view.appendChild(el("p", { className: "muted small", text: t("supportHint") }));
+        var payments = support.payments || [];
+        if (payments.length === 0) {
+            view.appendChild(card([
+                el("h2", { text: t("noPayments") }),
+                el("p", { className: "muted", text: t("noPaymentsHint") }),
+                el("a", { className: "action", href: "#/shop", text: t("backToShop") })
+            ]));
+            return;
+        }
+        view.appendChild(el("ul", { className: "craft-list" }, payments.map(function (payment) {
+            var meta = formatDate(payment.createdAt) + " · " + supportStatus(payment.status);
+            if (payment.requestStatus) meta += " · " + supportStatus(payment.requestStatus);
+            var info = [
+                el("span", { className: "craft-name", text: t("paymentPacks", { packs: payment.packs, stars: payment.stars }) }),
+                el("span", { className: "craft-meta", text: meta })
+            ];
+            if (payment.adminMessage && (payment.requestStatus === "info" || payment.requestStatus === "rejected")) {
+                var label = payment.requestStatus === "info"
+                    ? t("supportQuestion") + ": "
+                    : t("supportDecision") + ": ";
+                info.push(el("span", { className: "support-question", text: label + payment.adminMessage }));
+            }
+            var actions = [];
+            if (payment.requestStatus === "info" && payment.requestId) {
+                var answer = el("button", { type: "button", className: "action row-action", text: t("answerSupport") });
+                answer.addEventListener("click", function () {
+                    promptAction(
+                        t("answerSupport"),
+                        payment.adminMessage || t("supportQuestion"),
+                        t("supportAnswerPrompt"),
+                        t("answerSupport"),
+                        function (text) { answerSupport(view, payment, text); }
+                    );
+                });
+                actions.push(answer);
+            } else if (payment.status === "completed" && !payment.requestStatus) {
+                var refund = el("button", { type: "button", className: "action secondary row-action", text: t("requestRefund") });
+                refund.addEventListener("click", function () {
+                    promptAction(
+                        t("requestRefund"),
+                        t("refundPrompt"),
+                        t("refundReason"),
+                        t("requestRefund"),
+                        function (text) { requestRefund(view, payment, text); }
+                    );
+                });
+                actions.push(refund);
+            }
+            return el("li", { className: "craft-row" }, [
+                el("span", { className: "shop-icon", text: "⭐", attrs: { "aria-hidden": "true" } }),
+                el("div", { className: "craft-info" }, info),
+                actions.length ? el("div", { className: "row-actions" }, actions) : null
+            ]);
+        })));
+    }
+
+    function requestRefund(view, payment, reason) {
+        api("/api/web/support", {
+            method: "POST",
+            body: { paymentId: payment.paymentId, reason: reason }
+        }).then(function (result) {
+            if (result.status === "submitted") {
+                renderSupport(view, t("refundSent"));
+            } else if (result.status === "already_submitted") {
+                renderSupport(view, t("refundExists"));
+            } else {
+                renderSupport(view, t("refundNotRefundable"));
+            }
+        }).catch(function (error) {
+            if (error.code === 401) return;
+            renderSupport(view, errorText(error));
+        });
+    }
+
+    function answerSupport(view, payment, answer) {
+        api("/api/web/support/" + encodeURIComponent(payment.requestId) + "/answer", {
+            method: "POST",
+            body: { answer: answer }
+        }).then(function (result) {
+            renderSupport(view, result.status === "answered" ? t("supportAnswerSent") : t("supportAnswerFailed"));
+        }).catch(function (error) {
+            if (error.code === 401) return;
+            renderSupport(view, errorText(error));
+        });
     }
 
     function renderSettings(view) {

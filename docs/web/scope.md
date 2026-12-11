@@ -52,8 +52,8 @@
 | Крафт | игрок | `craft` | `CraftService.melt` | веб передаёт `web:`-id, после разбора перечитывает состояние (`WebApiControllerTest`); последняя копия не сгорает, очки и пак атомарны — Mini App-тесты |
 | Random Trade | игрок | `trade` | `RandomTradeService.offer/returnToOwner` | веб передаёт `web:`-id и возвращает копию тем же путём (`WebApiControllerTest`); один пул с ботом, отмена/повтор не удваивают — Mini App-тесты |
 | Биржа | игрок | `market` | `MarketService`, `MarketRepository`, `MarketListingExpiryService` | 5 на страницу; вкладки и страница в URL; `web:`-id на выставление и предложение (`WebApiControllerTest`); чужой лот не возвращается; просроченный лот не исполняется, escrow один раз — Mini App-тесты |
-| Покупка паков | игрок | `shop` → счёт в Telegram | `MiniAppPaymentService` + `StarsPurchaseService.fulfill` | паки только после подтверждённого платежа, ровно один раз |
-| Поддержка платежей | игрок | `support` | `PaymentSupportRepository.create/submitUserAnswer` | только свои покупки и заявки |
+| Покупка паков | игрок | `shop` → счёт в личный Telegram-чат | `MiniAppPaymentService.invoiceToChat` + `StarsPurchaseService.fulfill` | веб получает 400/502 без счёта (`WebApiControllerTest`), чат = `telegram_user_id` игрока (Mini App-тест); паки только после `successful_payment`, ровно один раз |
+| Поддержка платежей | игрок | `support` | `MiniAppQueryService.support`, `PaymentSupportRepository.create/submitUserAnswer` | только свои покупки и заявки; веб отвечает по `requestId`, не по `paymentId` (`WebApiControllerTest`); `adminQueue` в вебе нет |
 | Админ-возвраты | админ | **только бот** | `StarsRefundService`, `claimForRefund/resolvePending` | повтор не возвращает Stars и паки дважды |
 | Шеринг и рефералы | игрок | `card` → «Поделиться», ссылка `?ref=` | `CardShareLinkService`, `ReferralRewardRepository` | лимит, идемпотентность, self-referral без награды |
 | XP и история | игрок | `xp` | `UserRepository.xp`, `card_acquisitions` | передачи/возвраты не начисляют XP |
