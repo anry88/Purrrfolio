@@ -59,6 +59,19 @@ class WebPageControllerTest {
     }
 
     @Test
+    fun `launch link preserves only supported language and source`() {
+        val controller = WebPageController(properties(enabled = true))
+        val request = MockHttpServletRequest().apply {
+            setParameter("ref", "tg-games")
+            setParameter("lang", "ru")
+        }
+        assertThat(controller.web(request).headers.location).hasToString("/web/?ref=tg-games&lang=ru")
+
+        request.setParameter("lang", "ru&next=https://example.com")
+        assertThat(controller.web(request).headers.location).hasToString("/web/?ref=tg-games")
+    }
+
+    @Test
     fun `launch exposes only public bootstrap values`() {
         val response = WebPageController(properties(enabled = true)).launch()
 

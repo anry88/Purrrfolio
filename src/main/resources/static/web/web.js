@@ -545,7 +545,7 @@
     };
 
     var state = {
-        lang: stored("purrrfolio.lang") === "ru" ? "ru" : "en",
+        lang: initialLanguage(),
         theme: stored("purrrfolio.theme") || "dark",
         route: "home",
         param: null,
@@ -580,6 +580,12 @@
         } catch (_) {
             return null;
         }
+    }
+
+    function initialLanguage() {
+        var hint = new URLSearchParams(window.location.search).get("lang");
+        if (hint === "en" || hint === "ru") return hint;
+        return stored("purrrfolio.lang") === "ru" ? "ru" : "en";
     }
 
     function persist(key, value) {

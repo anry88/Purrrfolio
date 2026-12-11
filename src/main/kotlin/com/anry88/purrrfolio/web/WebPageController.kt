@@ -36,7 +36,9 @@ class WebPageController(private val properties: PurrrfolioProperties) {
     fun web(request: HttpServletRequest? = null): ResponseEntity<Void> =
         if (properties.web.enabled) {
             val source = webRegistrationSource(request?.getParameter("ref"))
-            val location = if (source == null) "/web/" else "/web/?ref=$source"
+            val language = request?.getParameter("lang")?.takeIf { it == "en" || it == "ru" }
+            val query = listOfNotNull(source?.let { "ref=$it" }, language?.let { "lang=$it" }).joinToString("&")
+            val location = if (query.isEmpty()) "/web/" else "/web/?$query"
             ResponseEntity.status(HttpStatus.FOUND).location(URI.create(location)).build()
         } else {
             ResponseEntity.status(HttpStatus.NOT_FOUND).build()
