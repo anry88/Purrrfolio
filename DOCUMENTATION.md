@@ -24,6 +24,7 @@ Core business logic is split into small packages:
 - `web/` — Telegram webhook, browser authentication and REST entry points
 - `src/main/resources/static/app/` — vanilla-JS Mini App client (no build step)
 - `src/main/resources/static/web/` — vanilla-JS browser client (no build step)
+- `src/main/resources/static/assets/showcase/` — shared game layouts, fonts, and card-back details for both clients
 
 ## Runtime Surfaces
 

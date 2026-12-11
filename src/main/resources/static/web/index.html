@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,22 +7,29 @@
     <meta name="referrer" content="no-referrer">
     <title>Purrrfolio</title>
     <link rel="stylesheet" href="web.css">
-    <link rel="stylesheet" href="/assets/card-back.css">
-    <script src="web.js" defer></script>
+    <link rel="stylesheet" href="/assets/showcase/showcase.css">
+    <script src="/assets/showcase/showcase.js" defer></script>
+    <script src="web.js?v=showcase-1" defer></script>
 </head>
-<body>
+<body class="sc-web">
 <a class="skip" href="#view">Skip to content</a>
-<div class="shell">
-    <header class="topbar">
-        <a class="brand" href="#/home">Purrrfolio</a>
-        <div class="topbar-actions">
-            <button id="lang" class="chip" type="button"></button>
-            <button id="theme" class="chip" type="button"></button>
-        </div>
+<div class="sc-shell">
+    <header class="sc-header">
+        <a class="sc-brand" href="#/home">Purrrfolio</a>
+        <nav id="rail" class="sc-nav" aria-label="Main" hidden></nav>
+        <details class="sc-menu">
+            <summary aria-label="More">⋯</summary>
+            <div class="sc-menu-panel">
+                <nav id="more-nav" class="sc-menu-links" aria-label="More"></nav>
+                <div class="sc-menu-settings">
+                    <button id="lang" class="chip" type="button"></button>
+                    <button id="theme" class="chip" type="button"></button>
+                </div>
+            </div>
+        </details>
     </header>
-    <nav id="rail" class="rail" aria-label="Main"></nav>
     <main id="view" tabindex="-1"></main>
-    <nav id="bottom" class="bottom" aria-label="Main"></nav>
+    <nav id="bottom" class="sc-nav sc-dock" aria-label="Main" hidden></nav>
     <p id="status" class="status" role="status" aria-live="polite"></p>
 </div>
 </body>

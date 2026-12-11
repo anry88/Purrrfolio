@@ -13,7 +13,7 @@
         "trade", "market", "shop", "support", "xp", "settings", "groups", "help"
     ];
     var NAV = ["home", "album", "pack", "freecard", "craft", "trade", "market", "shop", "support", "xp", "settings", "groups", "help"];
-    var BOTTOM = ["home", "album", "pack", "market", "settings"];
+    var showcase = window.PurrrfolioShowcase;
     var RARITIES = ["common", "uncommon", "rare", "epic", "mythic", "legendary"];
 
     var TEXT = {
@@ -286,7 +286,7 @@
             mainNav: "Основное",
             home: "Дом",
             album: "Альбом",
-            pack: "Пак",
+            pack: "Набор",
             freecard: "Бесплатная карта",
             craft: "Крафт",
             trade: "Обмен",
@@ -305,7 +305,7 @@
             signInTitle: "Вход",
             signInButton: "Войти через Telegram",
             authStoryTitle: "Собери коллекцию котиков",
-            authStoryText: "Открывай паки, находи новых котиков и обменивайся дубликатами.",
+            authStoryText: "Открывай наборы, находи новых котиков и обменивайся дубликатами.",
             authAlternative: "или",
             accountLogin: "Логин",
             accountLoginHint: "3–32 символа. Латинские буквы, цифры, точки, дефисы или подчёркивания.",
@@ -338,14 +338,14 @@
             widgetMissing: "Кнопка Telegram не загрузилась. Проверьте соединение и обновите страницу.",
             hello: "Привет, {name}",
             statXp: "XP",
-            statPacks: "Паки",
+            statPacks: "Наборы",
             statCraft: "Очки крафта",
             statAlbum: "Альбом",
             freeCard: "Бесплатная карта",
             freeNow: "Можно забрать",
             freeLater: "Следующая карта {time}",
             openAlbum: "Открыть альбом",
-            openPack: "Открыть пак",
+            openPack: "Открыть набор",
             openMarket: "Перейти на биржу",
             signOut: "Выйти",
             signedOut: "Вы вышли из аккаунта.",
@@ -379,7 +379,7 @@
             shareLink: "Ссылка на карту",
             craftTitle: "Дубликаты для крафта",
             craftPoints: "Очки крафта",
-            craftHint: "Каждые {count} очков дают пак. Последняя копия не разбирается.",
+            craftHint: "Каждые {count} очков дают набор. Последняя копия не разбирается.",
             craftXpNote: "Разбор не меняет XP и альбом: уходят только лишние копии.",
             noDuplicates: "Дубликатов пока нет",
             noDuplicatesHint: "Дубликат появляется, когда у вас две и более копии карты. Одна копия всегда остаётся в альбоме.",
@@ -390,8 +390,8 @@
             meltCancel: "Отмена",
             meltConfirm: "Разобрать",
             melting: "Разбираем…",
-            craftGained: "+{points} очков крафта. Доступно паков: {available}.",
-            craftPacksBuilt: "+{points} очков крафта. Собрано паков: {packs}. Доступно паков: {available}.",
+            craftGained: "+{points} очков крафта. Доступно наборов: {available}.",
+            craftPacksBuilt: "+{points} очков крафта. Собрано наборов: {packs}. Доступно наборов: {available}.",
             craftNoDuplicate: "Лишней копии для разбора нет. Последняя копия остаётся в альбоме.",
             tradeHint: "Отдайте лишнюю копию в случайный пул и получите карту другого игрока. Передачи не дают XP.",
             tradeOffers: "Дубликаты для обмена",
@@ -448,17 +448,17 @@
             pageOf: "Страница {page} из {total}",
             prevPage: "Предыдущая страница",
             nextPage: "Следующая страница",
-            shopHint: "Паки покупаются за Telegram Stars. Бот присылает счёт в ваш Telegram-чат; после оплаты паки появятся здесь и в боте.",
-            shopAvailable: "Паков на балансе: {count}",
+            shopHint: "Наборы покупаются за Telegram Stars. Бот присылает счёт в ваш Telegram-чат; после оплаты наборы появятся здесь и в боте.",
+            shopAvailable: "Наборов на балансе: {count}",
             buyForStars: "Оплатить {stars} Stars",
-            invoiceSent: "Счёт на {packs} паков отправлен в ваш Telegram-чат. Оплатите его в Telegram и обновите этот экран.",
+            invoiceSent: "Счёт отправлен в ваш Telegram-чат. Количество наборов: {packs}. Оплатите счёт в Telegram и обновите этот экран.",
             invoiceFailed: "Не удалось создать счёт. Попробуйте ещё раз или купите в боте командой /buy.",
             openTelegram: "Открыть Telegram",
             refresh: "Обновить",
             supportHint: "Ваши покупки и запросы возврата. Поддержка отвечает в Telegram, там же принимается решение.",
             noPayments: "Покупок пока нет",
-            noPaymentsHint: "Купленные за Stars паки появятся здесь.",
-            paymentPacks: "Паков: {packs} · {stars} Stars",
+            noPaymentsHint: "Купленные за Stars наборы появятся здесь.",
+            paymentPacks: "Наборов: {packs} · {stars} Stars",
             requestRefund: "Запросить возврат",
             refundReason: "Что пошло не так?",
             refundPrompt: "Опишите проблему. Поддержка рассмотрит запрос в Telegram и примет решение там.",
@@ -493,18 +493,18 @@
             pausedUntil: "На паузе до {time}",
             noHistory: "Пока нет полученных карт.",
             acquisitionDateUnknown: "Дата получения неизвестна",
-            sourcePack: "Пак",
+            sourcePack: "Набор",
             sourceFree: "Бесплатная карта",
-            sourceLegacyPack: "Пак из прежнего журнала",
+            sourceLegacyPack: "Набор из прежнего журнала",
             sourceLegacyBaseline: "Оценка начальной истории",
             sourceTrade: "Обмен",
             sourceMarket: "Биржа",
             sourceInventory: "Зачисление в альбом",
             logoutNote: "Вы можете снова войти через Telegram в любой момент.",
             groupsTitle: "Групповые сценарии остаются в Telegram",
-            groupsText: "Рейтинг чата, дропы Friends и розыгрыши групп требуют подтверждённого участника Telegram-чата, поэтому в браузере их нет. Личный альбом, паки, XP и обмен — тот же аккаунт.",
+            groupsText: "Рейтинг чата, дропы Friends и розыгрыши групп требуют подтверждённого участника Telegram-чата, поэтому в браузере их нет. Личный альбом, наборы, XP и обмен — тот же аккаунт.",
             helpTitle: "Как устроен Purrrfolio",
-            helpText: "Браузер, Mini App и бот используют один аккаунт, одну коллекцию и один баланс паков. Правила, шансы и цены везде одинаковые.",
+            helpText: "Браузер, Mini App и бот используют один аккаунт, одну коллекцию и один баланс наборов. Правила, шансы и цены везде одинаковые.",
             placeholder: "Этот экран ещё не подключён. Он не читает и не меняет данные.",
             back: "На главную",
             failed: "Что-то пошло не так. Попробуйте ещё раз.",
@@ -523,22 +523,22 @@
             rarityMythic: "Мифическая",
             rarityLegendary: "Легендарная",
             packReady: "Можно открывать",
-            packLeft: "Осталось паков",
-            packHint: "В паке {count} карт. Пак списывается один раз: повтор после ошибки сети вернёт те же карты.",
-            noPacks: "Паков нет",
-            noPacksHint: "Паки дают магазин, крафт дубликатов и рефералы. Бот видит тот же баланс.",
-            opening: "Открываем пак…",
-            packOpened: "Пак открыт",
+            packLeft: "Осталось наборов",
+            packHint: "В наборе {count} карт. Набор списывается один раз: повтор после ошибки сети вернёт те же карты.",
+            noPacks: "Наборов нет",
+            noPacksHint: "Наборы дают магазин, крафт дубликатов и рефералы. Бот видит тот же баланс.",
+            opening: "Открываем набор…",
+            packOpened: "Набор открыт",
             packSummary: "{count} карт, новых: {new}",
             newCard: "Новая",
-            openAnother: "Открыть ещё пак",
+            openAnother: "Открыть ещё набор",
             toAlbum: "Перейти в альбом",
             claimCard: "Забрать карту",
             claiming: "Забираем…",
             cardClaimed: "Вам выпала {name}",
             cardOwned: "Таких карт: {count}",
             nextCard: "Следующая карта {time}",
-            packPending: "Пак ещё не открыт. Повторите — вернётся то же открытие, а не новое.",
+            packPending: "Набор ещё не открыт. Повторите — вернётся то же открытие, а не новое.",
             collectionDone: "Коллекция собрана: {name}",
             screenshotNote: "Арт карт загружается из того же каталога, что у бота."
         }
@@ -546,8 +546,7 @@
 
     var state = {
         lang: stored("purrrfolio.lang") === "ru" ? "ru" : "en",
-        theme: stored("purrrfolio.theme") ||
-            (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+        theme: stored("purrrfolio.theme") || "dark",
         route: "home",
         param: null,
         query: {},
@@ -555,6 +554,10 @@
         auth: "loading",
         signUp: false,
         profile: null,
+        packResult: null,
+        packBusy: false,
+        sessionEpoch: 0,
+        albumFocus: null,
         csrf: null,
         albumQuery: "",
         albumFilter: "all",
@@ -706,8 +709,11 @@
     }
 
     function signedOut() {
+        state.sessionEpoch++;
         state.auth = "anonymous";
         state.profile = null;
+        state.packResult = null;
+        state.albumFocus = null;
         state.csrf = null;
         cache.catalog = null;
         cache.collection = null;
@@ -732,29 +738,29 @@
     function renderNav() {
         var rail = document.getElementById("rail");
         var bottom = document.getElementById("bottom");
-        clear(rail);
-        clear(bottom);
+        var menu = document.getElementById("more-nav");
+        var words = showcase.words(state.lang);
         var signedIn = state.auth === "ready";
-        rail.parentElement.classList.toggle("shell-signed-out", !signedIn);
-        rail.setAttribute("aria-label", t("mainNav"));
-        bottom.setAttribute("aria-label", t("mainNav"));
-        rail.className = "rail" + (signedIn ? "" : " is-hidden");
-        bottom.className = "bottom" + (signedIn ? "" : " is-hidden");
+        [rail, bottom, menu].forEach(clear);
+        [rail, bottom].forEach(function (nav) {
+            nav.hidden = !signedIn;
+            nav.setAttribute("aria-label", t("mainNav"));
+        });
+        document.querySelector(".sc-menu summary").setAttribute("aria-label", words.menu);
         if (!signedIn) return;
-        NAV.forEach(function (route) {
-            rail.appendChild(navLink(route, false));
+        ["home", "album"].forEach(function (route) {
+            [rail, bottom].forEach(function (nav) {
+                var label = route === "home" ? words.home : words.album;
+                var link = showcase.action(label, "#/" + route, true);
+                if (state.route === route || (route === "album" && ["collection", "card"].includes(state.route))) {
+                    link.classList.add("sc-current");
+                    link.setAttribute("aria-current", "page");
+                }
+                nav.appendChild(link);
+            });
         });
-        BOTTOM.forEach(function (route) {
-            bottom.appendChild(navLink(route, true));
-        });
-    }
-
-    function navLink(route, mobile) {
-        return el("a", {
-            href: "#/" + route,
-            text: t(route),
-            className: mobile ? "bottom-link" : "rail-link",
-            current: state.route === route
+        NAV.slice(2).forEach(function (route) {
+            menu.appendChild(showcase.action(t(route), "#/" + route, true));
         });
     }
 
@@ -820,6 +826,7 @@
         var view = document.getElementById("view");
         view.classList.toggle("auth-view", Boolean(state.launch && state.launch.enabled && state.auth === "anonymous"));
         state.renderToken++;
+        view.dataset.screen = state.auth === "ready" ? state.route : "";
         clear(view);
         if (!state.launch) {
             view.appendChild(loadingCard());
@@ -1026,6 +1033,37 @@
         return wrapper;
     }
 
+    function loadCatalog() {
+        if (cache.catalog) return Promise.resolve(cache.catalog);
+        return api("/api/web/album").then(function (data) {
+            cache.catalog = data;
+            return data;
+        });
+    }
+
+    function loadCollection(id) {
+        if (cache.collection && cache.collectionId === id) return Promise.resolve(cache.collection);
+        return api("/api/web/album/" + encodeURIComponent(id)).then(function (data) {
+            cache.collection = data;
+            cache.collectionId = id;
+            return data;
+        });
+    }
+
+    function fillShelf(shelf, profile) {
+        if (!profile.ownedUnique) return;
+        loadCatalog().then(function (catalog) {
+            var featured = catalog.collections.find(function (item) { return item.id === state.albumFocus && item.owned > 0; })
+                || catalog.collections.find(function (item) { return item.owned > 0; });
+            return featured && shelf.isConnected ? loadCollection(featured.id) : null;
+        }).then(function (collection) {
+            if (!collection || !shelf.isConnected) return;
+            collection.cards.filter(function (item) { return item.owned > 0; }).slice(-2).forEach(function (item) {
+                shelf.appendChild(showcase.art(item, true));
+            });
+        }).catch(function () { /* The album remains available if its preview cannot load. */ });
+    }
+
     function renderHome(view) {
         setStatus(t("home"));
         var token = ++state.renderToken;
@@ -1033,51 +1071,21 @@
         api("/api/web/home").then(function (data) {
             if (token !== state.renderToken) return;
             state.profile = data.profile;
-            var profile = data.profile;
+            var words = showcase.words(state.lang);
             clear(view);
-            view.appendChild(el("h1", { text: t("hello", { name: profile.firstName || profile.username || "Purrrfolio" }) }));
-            view.appendChild(card([
-                el("div", { className: "stats" }, [
-                    stat(String(profile.xp), t("statXp")),
-                    stat(String(profile.packs), t("statPacks")),
-                    stat(String(profile.craftPoints), t("statCraft")),
-                    stat(profile.ownedUnique + " / " + profile.totalCards, t("statAlbum"))
-                ]),
-                progress(profile.ownedUnique, profile.totalCards)
-            ]));
-            if (profile.notifications.mode === "on" && (profile.packs > 0 || profile.freeCard.available)) {
-                view.appendChild(card([
-                    el("h2", { text: t("inAppReminders") }),
-                    el("div", { className: "button-row" }, [
-                        profile.packs > 0 ? el("a", { className: "action", href: "#/pack", text: t("openPack") }) : null,
-                        profile.freeCard.available ? el("a", { className: "action", href: "#/freecard", text: t("claimCard") }) : null
-                    ])
-                ]));
-            }
-            view.appendChild(card([
-                el("h2", { text: t("freeCard") }),
-                el("p", {
-                    className: profile.freeCard.available ? "accent-text" : "muted",
-                    text: profile.freeCard.available
-                        ? t("freeNow")
-                        : t("freeLater", { time: formatDate(profile.freeCard.nextAvailableAt) })
-                }),
-                el("div", { className: "button-row" }, [
-                    el("a", { className: "action", href: "#/freecard", text: t("freecard") })
-                ])
-            ]));
-            view.appendChild(card([
-                el("div", { className: "button-row" }, [
-                    el("a", { className: "action", href: "#/album", text: t("openAlbum") }),
-                    el("a", { className: "action secondary", href: "#/pack", text: t("openPack") }),
-                    el("a", { className: "action secondary", href: "#/market", text: t("openMarket") })
-                ])
-            ]));
-            view.appendChild(el("p", { className: "muted small", text: t("screenshotNote") }));
+            view.appendChild(packOpener(view, data.profile));
+            var overview = showcase.collectionPreview(state.lang, data.profile,
+                showcase.action(words.openAlbum, "#/album", true));
+            view.appendChild(overview.section);
+            var free = el("a", {
+                className: "sc-free-link", href: "#/freecard",
+                text: showcase.freeCardText(state.lang, data.freeCard)
+            });
+            view.appendChild(el("div", { className: "sc-free-entry" }, [free]));
+            fillShelf(overview.shelf, data.profile);
         }).catch(function (error) {
-            if (token !== state.renderToken) return;
+            if (token !== state.renderToken || error.code === 401) return;
             clear(view);
-            if (error.code === 401) return;
             view.appendChild(errorCard(error, renderView));
         });
     }
@@ -1090,14 +1098,27 @@
     }
 
     function renderAlbum(view) {
+        if (state.param === "all" || state.query.q || state.query.filter) return renderAlbumIndex(view);
+        var token = ++state.renderToken;
+        view.appendChild(loadingCard());
+        loadCatalog().then(function (catalog) {
+            if (token !== state.renderToken) return;
+            var collection = catalog.collections.find(function (item) { return item.id === state.albumFocus; }) || catalog.collections[0];
+            clear(view);
+            if (collection) renderCollection(view, collection.id, catalog);
+            else view.appendChild(el("p", { className: "muted", text: t("noCollections") }));
+        }).catch(function (error) {
+            if (token !== state.renderToken || error.code === 401) return;
+            clear(view);
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function renderAlbumIndex(view) {
         setStatus(t("album"));
         var token = ++state.renderToken;
         view.appendChild(loadingCard());
-        var request = cache.catalog ? Promise.resolve(cache.catalog) : api("/api/web/album").then(function (data) {
-            cache.catalog = data;
-            return data;
-        });
-        request.then(function (data) {
+        loadCatalog().then(function (data) {
             if (token !== state.renderToken) return;
             clear(view);
             view.appendChild(el("div", { className: "page-head" }, [
@@ -1124,7 +1145,6 @@
             var count = el("p", { className: "muted small", attrs: { role: "status", "aria-live": "polite" } });
             view.appendChild(count);
             view.appendChild(results);
-            view.appendChild(el("p", { className: "muted small", text: t("screenshotNote") }));
 
             function updateAlbumResults() {
                 var query = state.albumQuery.trim().toLowerCase();
@@ -1172,35 +1192,20 @@
         });
     }
 
-    function renderCollection(view) {
+    function renderCollection(view, id, overview) {
         setStatus(t("collectionLabel"));
         var token = ++state.renderToken;
-        var collectionId = state.param;
+        var collectionId = id || state.param;
         if (!collectionId) {
-            view.appendChild(errorCard({ code: 404 }, function () {
-                go("album");
-            }));
+            view.appendChild(errorCard({ code: 404 }, function () { go("album"); }));
             return;
         }
         view.appendChild(loadingCard());
-        var request = cache.collection && cache.collectionId === collectionId
-            ? Promise.resolve(cache.collection)
-            : api("/api/web/album/" + encodeURIComponent(collectionId)).then(function (data) {
-                cache.collectionId = collectionId;
-                cache.collection = data;
-                return data;
-            });
-        request.then(function (data) {
+        Promise.all([loadCollection(collectionId), overview || loadCatalog()]).then(function (responses) {
             if (token !== state.renderToken) return;
+            var data = responses[0];
+            state.albumFocus = data.id;
             clear(view);
-            view.appendChild(backLink("#/album", t("backToAlbum")));
-            view.appendChild(el("div", { className: "page-head" }, [
-                title(data.name),
-                el("p", { className: "muted", text: t("progressOf", { owned: data.owned, total: data.total }) })
-            ]));
-            view.appendChild(progress(data.owned, data.total));
-            if (data.completed) view.appendChild(notice(t("completed")));
-
             var rarities = RARITIES.filter(function (rarity) {
                 return data.cards.some(function (c) { return rarityKey(c.rarity) === rarity; });
             });
@@ -1208,19 +1213,26 @@
                 return { id: rarity, label: t("rarity" + rarity.charAt(0).toUpperCase() + rarity.slice(1)) };
             }));
             var results = el("div", { className: "collection-results" });
-            view.appendChild(el("div", { className: "toolbar" }, [
-                searchField(t("searchCards"), state.collectionQuery, function (value) {
-                    state.collectionQuery = value;
-                    updateCollectionResults();
-                }),
-                filterChips(chips, state.collectionRarity, function (id) {
-                    state.collectionRarity = id;
-                    updateCollectionResults();
-                })
-            ]));
+            var tools = el("details", { className: "sc-album-extra" }, [
+                el("summary", { text: t("filterGroup") }),
+                el("div", { className: "toolbar" }, [
+                    searchField(t("searchCards"), state.collectionQuery, function (value) {
+                        state.collectionQuery = value;
+                        updateCollectionResults();
+                    }),
+                    filterChips(chips, state.collectionRarity, function (id) {
+                        state.collectionRarity = id;
+                        updateCollectionResults();
+                    })
+                ])
+            ]);
+            tools.open = Boolean(state.collectionQuery || state.collectionRarity !== "all");
             var count = el("p", { className: "muted small", attrs: { role: "status", "aria-live": "polite" } });
-            view.appendChild(count);
-            view.appendChild(results);
+            tools.appendChild(count);
+            var words = showcase.words(state.lang);
+            view.appendChild(showcase.album(state.lang, responses[1], data,
+                showcase.action(words.collections, "#/album/all", true), results, tools));
+            if (data.completed) view.appendChild(notice(t("completed")));
 
             function updateCollectionResults() {
                 var query = state.collectionQuery.trim().toLowerCase();
@@ -1235,7 +1247,7 @@
                 } else if (!shown.length) {
                     results.appendChild(el("p", { className: "muted", text: t("emptySearch") }));
                 } else {
-                    results.appendChild(el("div", { className: "card-grid" }, shown.map(cardTile)));
+                    results.appendChild(el("div", { className: "sc-album-grid" }, showcase.ownedFirst(shown).map(cardTile)));
                 }
             }
 
@@ -1249,33 +1261,13 @@
         });
     }
 
-    function cardTile(c) {
-        var owned = c.owned > 0;
-        if (!owned) {
-            return el("a", { className: "card-tile unowned", href: "#/card/" + encodeURIComponent(c.id) }, [
-                cardBack(),
-                el("span", { className: "card-body card-name", text: t("lockedCard") })
-            ]);
-        }
-        return el("a", {
-            className: "card-tile owned",
-            href: "#/card/" + encodeURIComponent(c.id),
-            children: [
-                img(c.image, "", "card-art"),
-                el("span", { className: "card-body" }, [
-                    el("span", { className: "card-name", text: c.name }),
-                    el("span", { className: "card-meta" }, [
-                        el("span", { className: "rarity rarity-" + rarityKey(c.rarity), text: c.rarityLabel }),
-                        el("span", { className: "owned-badge", text: "×" + c.owned })
-                    ]),
-                    c.special ? el("span", { className: "mini-badge", text: t("special") }) : null
-                ])
-            ]
-        });
+    function cardTile(card) {
+        return showcase.collectionCard(state.lang, card,
+            el("a", { href: "#/card/" + encodeURIComponent(card.id) }));
     }
 
     function cardBack() {
-        return el("span", { className: "card-back", attrs: { "aria-hidden": "true" } }, [el("span", { text: "?" })]);
+        return showcase.back(false);
     }
 
     function renderCard(view) {
@@ -1425,115 +1417,84 @@
 
     function renderPack(view) {
         setStatus(t("pack"));
+        if (state.packResult) {
+            drawPackResult(view, state.packResult);
+            return;
+        }
         var token = ++state.renderToken;
         view.appendChild(loadingCard());
         api("/api/web/home").then(function (data) {
             if (token !== state.renderToken) return;
             state.profile = data.profile;
-            drawPackOpener(view, data.profile);
-        }).catch(function (error) {
-            if (token !== state.renderToken) return;
             clear(view);
-            if (error.code === 401) return;
+            view.appendChild(packOpener(view, data.profile));
+        }).catch(function (error) {
+            if (token !== state.renderToken || error.code === 401) return;
+            clear(view);
             view.appendChild(errorCard(error, renderView));
         });
     }
 
-    function drawPackOpener(view, profile) {
-        clear(view);
-        view.appendChild(title(t("pack")));
-        if (!profile.packs || profile.packs <= 0) {
-            view.appendChild(card([
-                el("h2", { text: t("noPacks") }),
-                el("p", { className: "muted", text: t("noPacksHint") }),
-                el("div", { className: "button-row" }, [
-                    el("a", { className: "action", href: "#/shop", text: t("shop") }),
-                    el("a", { className: "action secondary", href: "#/craft", text: t("craft") })
-                ])
-            ]));
-            return;
-        }
-        var status = el("p", { className: "error", attrs: { role: "status", "aria-live": "polite" } });
-        var button = el("button", {
-            type: "button",
-            className: "action",
-            text: t("openPack")
-        });
-        button.addEventListener("click", function () {
-            openPack(view, button, status);
-        });
-        view.appendChild(card([
-            el("div", { className: "pack-hero", attrs: { "aria-hidden": "true" }, text: "🎁" }),
-            el("p", { className: "pack-count" }, [
-                el("strong", { text: String(profile.packs) }),
-                el("span", { className: "muted", text: " " + t("packLeft") })
-            ]),
-            el("p", { className: "muted small", text: t("packHint", { count: (state.launch && state.launch.cardsPerPack) || 3 }) }),
-            el("div", { className: "button-row" }, [button]),
-            status
-        ]));
+    function packOpener(view, profile) {
+        var words = showcase.words(state.lang);
+        var status = el("p", { className: "sc-pack-status", attrs: { role: "status" } });
+        var action = showcase.action(profile.packs > 0 ? t("openPack") : words.shop,
+            profile.packs > 0 ? null : "#/shop");
+        if (profile.packs > 0) action.addEventListener("click", function () { openPack(view, action, status); });
+        return showcase.opener({ locale: state.lang, packs: profile.packs, action: action, status: status });
     }
 
     function openPack(view, button, status) {
+        if (state.packBusy) return;
+        var session = state.sessionEpoch;
+        var token = state.renderToken;
+        state.packBusy = true;
         button.disabled = true;
         button.setAttribute("aria-busy", "true");
         button.textContent = t("opening");
         status.textContent = "";
         api("/api/web/pack", { method: "POST", body: { operationId: pendingOperation("pack") } })
             .then(function (result) {
+                clearOperation("pack");
+                if (state.auth !== "ready" || state.sessionEpoch !== session) return;
+                var current = state.renderToken === token;
                 if (result.status === "no_packs") {
-                    clearOperation("pack");
-                    setStatus(t("noPacks"));
-                    clear(view);
-                    renderPack(view);
+                    state.packResult = null;
+                    if (current) renderView();
                     return;
                 }
-                clearOperation("pack");
-                cache.catalog = null;
-                cache.collection = null;
-                cache.collectionId = null;
-                state.profile = null;
-                drawPackResult(view, result);
+                invalidateCollection();
+                state.packResult = result;
+                if (result.progress && result.progress.length) state.albumFocus = result.progress[0].collectionId;
+                if (current && state.route === "pack") drawPackResult(view, result);
+                else if (current) go("pack");
             })
             .catch(function (error) {
+                if (error.code !== 401) status.textContent = errorText(error) + " " + t("packPending");
+            })
+            .finally(function () {
+                state.packBusy = false;
                 button.disabled = false;
                 button.removeAttribute("aria-busy");
                 button.textContent = t("openPack");
-                if (error.code === 401) return;
-                status.textContent = errorText(error) + " " + t("packPending");
             });
     }
 
     function drawPackResult(view, result) {
         clear(view);
         setStatus(t("packOpened"));
-        var newIds = result.newCardIds || [];
-        view.appendChild(title(t("packOpened")));
-        var summary = el("p", {
-            className: "pack-summary",
-            attrs: { role: "status", "aria-live": "polite" },
-            text: t("packSummary", { count: result.cards.length, new: newIds.length })
-        });
-        var list = el("ul", { className: "reveal-grid" }, result.cards.map(function (item, index) {
-            var tile = packCardTile(item, newIds.indexOf(item.id) !== -1);
-            tile.setAttribute("style", "animation-delay:" + Math.min(index * 60, 600) + "ms");
-            return tile;
-        }));
-        view.appendChild(card([summary, list]));
-        completedNotes(result.completedCollections).forEach(function (node) {
-            view.appendChild(node);
-        });
-        var actions = [];
+        var words = showcase.words(state.lang);
+        var again = null;
         if (result.remainingPacks > 0) {
-            var again = el("button", { type: "button", className: "action", text: t("openAnother") });
+            again = el("button", { type: "button", className: "sc-inline", text: t("openAnother") });
             again.addEventListener("click", function () {
-                renderPack(view);
+                state.packResult = null;
+                renderView();
             });
-            actions.push(again);
         }
-        actions.push(el("a", { className: "action secondary", href: "#/album", text: t("toAlbum") }));
-        view.appendChild(el("div", { className: "button-row" }, actions));
-        view.appendChild(el("p", { className: "muted small", text: t("packLeft") + ": " + result.remainingPacks }));
+        var completed = el("div", {}, completedNotes(result.completedCollections));
+        view.appendChild(showcase.reveal(state.lang, result, showcase.action(words.inAlbum, "#/album"), again, completed));
+        view.focus({ preventScroll: true });
     }
 
     function renderFreeCard(view) {
@@ -2807,12 +2768,13 @@
     }
 
     function onRouteChange() {
+        document.querySelector(".sc-menu").open = false;
         readRoute();
         if (state.route === "album") {
             state.albumQuery = state.query.q || "";
             state.albumFilter = state.query.filter || "all";
         }
-        if (state.route === "collection") {
+        if (state.route === "collection" || state.route === "album") {
             state.collectionQuery = state.query.q || "";
             state.collectionRarity = state.query.rarity || "all";
         }

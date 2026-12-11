@@ -10,6 +10,7 @@
     'use strict';
 
     var TG = window.Telegram && window.Telegram.WebApp;
+    var showcase = window.PurrrfolioShowcase;
     var appEl = document.getElementById('app');
     var toastEl = document.getElementById('toast');
     var modalEl = document.getElementById('modal');
@@ -24,6 +25,9 @@
         xpPage: 0,
         rankPage: 0,
         reveal: null,
+        freeReveal: null,
+        packBusy: false,
+        albumFocus: null,
         operations: {}
     };
 
@@ -39,9 +43,10 @@
         confirm: ['Подтвердить', 'Confirm'],
         home: ['Дом', 'Home'],
         album: ['Альбом', 'Album'],
-        packs: ['Паки', 'Packs'],
+        packs: ['Наборы', 'Packs'],
         points: ['Очки', 'Points'],
-        openPack: ['Открыть пак', 'Open pack'],
+        openPack: ['Открыть набор', 'Open pack'],
+        openAnother: ['Открыть ещё набор', 'Open another pack'],
         freeCard: ['Бесплатная карта', 'Free card'],
         craft: ['Крафт', 'Craft'],
         trade: ['Обмен', 'Trade'],
@@ -54,12 +59,13 @@
         support: ['Поддержка', 'Support'],
         admin: ['Админ', 'Admin'],
         xp: ['XP и история', 'XP & history'],
-        noPacks: ['Нет паков', 'No packs'],
-        noPacksHint: ['Купите набор или соберите пак из дубликатов.', 'Buy a bundle or craft a pack from duplicates.'],
+        noPacks: ['Нет наборов', 'No packs'],
+        noPacksHint: ['Купите набор или соберите набор из дубликатов.', 'Buy a bundle or craft a pack from duplicates.'],
         open: ['Открыть', 'Open'],
         next: ['Дальше', 'Next'],
         done: ['Готово', 'Done'],
         newCard: ['Новая', 'New'],
+        collectionComplete: ['Коллекция собрана', 'Collection completed'],
         collection: ['Коллекция', 'Collection'],
         collections: ['Коллекции', 'Collections'],
         copies: ['копий', 'copies'],
@@ -69,17 +75,17 @@
         toTrade: ['В обмен', 'To trade'],
         toMarket: ['На биржу', 'To market'],
         emptyAlbum: ['Альбом пуст', 'Your album is empty'],
-        emptyAlbumHint: ['Откройте первый пак, чтобы начать коллекцию.', 'Open your first pack to start collecting.'],
+        emptyAlbumHint: ['Откройте первый набор, чтобы начать коллекцию.', 'Open your first pack to start collecting.'],
         missing: ['Не найдена', 'Not found'],
         available: ['Доступна', 'Available'],
         in: ['через', 'in'],
         claimed: ['Получена', 'Claimed'],
         claim: ['Получить', 'Claim'],
         craftTitle: ['Дубликаты для крафта', 'Duplicates to craft'],
-        craftHint: ['Каждые {0} очков дают пак. Последняя копия не разбирается.', 'Every {0} points build a pack. The last copy is never melted.'],
+        craftHint: ['Каждые {0} очков дают набор. Последняя копия не разбирается.', 'Every {0} points build a pack. The last copy is never melted.'],
         noDuplicates: ['Нет дубликатов', 'No duplicates'],
         melted: ['Разобрано', 'Melted'],
-        packsBuilt: ['Собрано паков', 'Packs built'],
+        packsBuilt: ['Собрано наборов', 'Packs built'],
         tradePool: ['В общем пуле', 'In the shared pool'],
         tradeHint: ['Дубликат уходит в общий пул и меняется на карту другого игрока.', 'A duplicate enters the shared pool and swaps with another player.'],
         returnCard: ['Вернуть', 'Return'],
@@ -96,7 +102,7 @@
         noListings: ['Лотов нет', 'No listings'],
         noOffers: ['Предложений нет', 'No offers'],
         page: ['Стр.', 'Page'],
-        bundles: ['Наборы паков', 'Pack bundles'],
+        bundles: ['Наборы карт', 'Pack bundles'],
         buy: ['Купить', 'Buy'],
         stars: ['Stars', 'Stars'],
         paid: ['Оплачено', 'Paid'],
@@ -141,11 +147,11 @@
         notOwned: ['Карточка не в альбоме', 'Card is not in your album'],
         lockedCard: ['Закрытая карта', 'Hidden card'],
         helpText: [
-            'Открывайте паки, собирайте коллекции и обменивайте дубликаты. XP растёт за каждую полученную карту: обычная 1, необычная 2, редкая 3, эпическая 5, мифическая 8, легендарная 12. Передачи и возвраты XP не дают.',
+            'Открывайте наборы, собирайте коллекции и обменивайте дубликаты. XP растёт за каждую полученную карту: обычная 1, необычная 2, редкая 3, эпическая 5, мифическая 8, легендарная 12. Передачи и возвраты XP не дают.',
             'Open packs, complete collections and trade duplicates. XP grows with every card you draw: Common 1, Uncommon 2, Rare 3, Epic 5, Mythic 8, Legendary 12. Transfers and returns award no XP.'
         ],
         helpRules: [
-            'Дубликат можно разобрать (каждые 15 очков — пак), отдать в случайный обмен или выставить на биржу. Последняя копия остаётся в альбоме. Special-карты остаются в альбоме после конца сезона.',
+            'Дубликат можно разобрать (каждые 15 очков — набор), отдать в случайный обмен или выставить на биржу. Последняя копия остаётся в альбоме. Special-карты остаются в альбоме после конца сезона.',
             'A duplicate can be melted (15 points build a pack), offered to a random trade or listed on the market. Your last copy always stays in the album. Special cards stay after their season ends.'
         ]
     };
@@ -341,6 +347,7 @@
         var url = window.location.pathname + '?' + params.toString();
         window.history.pushState({ screen: screen }, '', url);
         route();
+        window.scrollTo(0, 0);
     }
 
     function goBack() {
@@ -356,37 +363,54 @@
 
     function renderShell(title, subtitle, options) {
         options = options || {};
+        var screen = currentScreen().name;
+        var core = ["home", "pack", "album", "collection"].includes(screen);
         appEl.innerHTML =
-            '<header class="header">' +
-            (options.back === false
-                ? '<span class="icon-btn" aria-hidden="true" style="visibility:hidden">←</span>'
-                : '<button class="icon-btn" type="button" data-action="back" aria-label="' + esc(t('back')) + '">←</button>') +
-            '<h1>' + esc(title) + (subtitle ? '<span class="sub">' + esc(subtitle) + '</span>' : '') + '</h1>' +
-            '<button class="icon-btn" type="button" data-action="refresh" aria-label="' + esc(t('refresh')) + '">⟳</button>' +
-            '</header>' +
-            '<main class="main" id="view"><div class="empty">' + esc(t('loading')) + '</div></main>' +
-            navHtml();
+            '<header class="sc-header">' +
+            '<button type="button" class="sc-brand" data-nav="home">Purrrfolio</button>' +
+            navHtml('sc-nav') + menuHtml() + '</header>' +
+            '<main class="sc-main" data-screen="' + esc(screen) + '">' +
+            (core ? '' : '<div class="header sc-section-header">' +
+                (options.back === false ? '' :
+                    '<button class="icon-btn" type="button" data-action="back" aria-label="' + esc(t('back')) + '">←</button>') +
+                '<h1>' + esc(title) + (subtitle ? '<span class="sub">' + esc(subtitle) + '</span>' : '') + '</h1>' +
+                '<button class="icon-btn" type="button" data-action="refresh" aria-label="' + esc(t('refresh')) + '">⟳</button></div>') +
+            '<div class="main" id="view" tabindex="-1"><div class="empty">' + esc(t('loading')) + '</div></div></main>' +
+            navHtml('sc-nav sc-dock');
         return document.getElementById('view');
     }
 
-    function navHtml() {
+    function navHtml(classes) {
         var screen = currentScreen().name;
+        var words = showcase.words(state.locale);
+        return '<nav class="' + classes + '" aria-label="' + esc(words.home + ' · ' + words.album) + '">' +
+            [['home', words.home], ['album', words.album]].map(function (item) {
+                var active = screen === item[0] || (item[0] === 'album' && ['collection', 'card'].includes(screen));
+                return '<button type="button" data-nav="' + item[0] + '" class="sc-action sc-action-secondary' +
+                    (active ? ' sc-current" aria-current="page' : '') + '">' + esc(item[1]) + '</button>';
+            }).join('') + '</nav>';
+    }
+
+    function menuHtml() {
+        var words = showcase.words(state.locale);
         var items = [
-            ['home', '🏠', t('home')],
-            ['album', '🗂', t('album')],
-            ['pack', '🎁', t('packs')],
-            ['market', '🛒', t('market')],
-            ['settings', '⚙️', t('settings')]
+            ['pack', t('packs')], ['freecard', t('freeCard')], ['craft', t('craft')], ['trade', t('trade')],
+            ['market', t('market')], ['shop', t('shop')], ['support', t('support')], ['xp', 'XP'],
+            ['settings', t('settings')], ['help', t('help')]
         ];
-        return '<nav class="nav" aria-label="Main">' + items.map(function (item) {
-            var active = screen === item[0] || (item[0] === 'album' && screen === 'collection');
-            return '<button type="button" data-nav="' + item[0] + '"' + (active ? ' class="active"' : '') +
-                '><span aria-hidden="true">' + item[1] + '</span><span>' + esc(item[2]) + '</span></button>';
-        }).join('') + '</nav>';
+        if (state.chatId) items.push(['rank', t('rank')], ['raffle', t('raffle')]);
+        return '<details class="sc-menu"><summary aria-label="' + esc(words.menu) + '">⋯</summary>' +
+            '<div class="sc-menu-panel sc-menu-links">' + items.map(function (item) {
+                return '<button type="button" data-nav="' + item[0] + '" class="sc-action sc-action-secondary">' +
+                    esc(item[1]) + '</button>';
+            }).join('') +
+            '<button type="button" data-action="refresh" class="sc-action sc-action-secondary">' +
+            esc(t('refresh')) + '</button></div></details>';
     }
 
     function route() {
         var screen = currentScreen();
+        document.documentElement.lang = state.locale;
         syncBackButton(screen.name);
         var handler = SCREENS[screen.name] || SCREENS.home;
         Promise.resolve()
@@ -403,22 +427,19 @@
 
     // ---- shared render pieces ----
 
-    var CARD_BACK = '<span class="card-back" aria-hidden="true"><span>?</span></span>';
+    function screenAction(text, screen, secondary, id) {
+        var button = showcase.action(text, null, secondary);
+        button.dataset.nav = screen;
+        if (id) button.dataset.id = id;
+        return button;
+    }
 
     function cardTile(card) {
-        var owned = (card.owned || 0) > 0;
-        var button = '<button type="button" class="card" data-action="card" data-id="' + esc(card.id) + '">';
-        if (!owned) return button + '<div class="thumb">' + CARD_BACK + '</div><span class="name">' +
-            esc(t('lockedCard')) + '</span></button>';
-        return button +
-            '<div class="thumb">' +
-            '<img loading="lazy" decoding="async" src="' + esc(card.image) + '" alt="' + esc(card.name) + '" width="1024" height="1536">' +
-            (card.owned > 1 ? '<span class="copies">×' + card.owned + '</span>' : '') +
-            '</div>' +
-            '<span class="name">' + esc(card.name) + '</span>' +
-            '<span class="rarity r-' + esc(String(card.rarity).toLowerCase()) + '">' +
-            esc(card.rarityEmoji || '') + ' ' + esc(card.rarityLabel || card.rarity) + '</span>' +
-            '</button>';
+        var button = showcase.element('button');
+        button.type = 'button';
+        button.dataset.action = 'card';
+        button.dataset.id = card.id;
+        return showcase.collectionCard(state.locale, card, button);
     }
 
     function emptyState(title, hint, action) {
@@ -447,87 +468,77 @@
 
     var SCREENS = {};
 
+    function fillShelf(shelf, profile) {
+        if (!profile.ownedUnique) return;
+        api('/catalog').then(function (catalog) {
+            var featured = catalog.collections.find(function (item) { return item.id === state.albumFocus && item.owned > 0; })
+                || catalog.collections.find(function (item) { return item.owned > 0; });
+            return featured && shelf.isConnected ? api('/collections/' + encodeURIComponent(featured.id)) : null;
+        }).then(function (collection) {
+            if (!collection || !shelf.isConnected) return;
+            collection.cards.filter(function (item) { return item.owned > 0; }).slice(-2).forEach(function (item) {
+                shelf.appendChild(showcase.art(item, true));
+            });
+        }).catch(function () { /* The album remains available if its preview cannot load. */ });
+    }
+
     SCREENS.home = function () {
         var view = renderShell('Purrrfolio', null, { back: false });
         return api('/me').then(function (profile) {
+            if (!view.isConnected) return;
             state.profile = profile;
-            state.locale = profile.language === 'ru' ? 'ru' : 'en';
-            var free = profile.freeCard && profile.freeCard.available;
-            view.innerHTML =
-                '<section class="panel">' +
-                '<div class="row between"><div class="grow"><div class="strong">' + esc(profile.firstName) + '</div>' +
-                (profile.username ? '<div class="small muted">@' + esc(profile.username) + '</div>' : '') + '</div>' +
-                '<span class="badge">' + esc(profile.language.toUpperCase()) + '</span></div>' +
-                '<div class="stats" style="margin-top:12px">' +
-                '<div class="stat"><b>' + profile.xp + '</b><span>XP</span></div>' +
-                '<div class="stat"><b>' + profile.packs + '</b><span>' + esc(t('packs')) + '</span></div>' +
-                '<div class="stat"><b>' + profile.craftPoints + '</b><span>' + esc(t('points')) + '</span></div>' +
-                '</div>' +
-                '<div style="margin-top:14px">' +
-                '<div class="row between small"><span>' + esc(t('album')) + '</span>' +
-                '<span>' + profile.ownedUnique + '/' + profile.totalCards + '</span></div>' +
-                '<div class="progress"><i style="width:' + pct(profile.ownedUnique, profile.totalCards) + '%"></i></div>' +
-                '</div></section>' +
-                '<div class="actions">' +
-                '<button class="btn primary" type="button" data-nav="pack">🎁 ' + esc(t('openPack')) + '</button>' +
-                '<button class="btn" type="button" data-nav="freecard">🎴 ' + esc(t('freeCard')) + (free ? ' •' : '') + '</button>' +
-                '<button class="btn" type="button" data-nav="craft">✨ ' + esc(t('craft')) + '</button>' +
-                '<button class="btn" type="button" data-nav="trade">🔁 ' + esc(t('trade')) + '</button>' +
-                '<button class="btn" type="button" data-nav="market">🛒 ' + esc(t('market')) + '</button>' +
-                '<button class="btn" type="button" data-nav="shop">💫 ' + esc(t('shop')) + '</button>' +
-                '<button class="btn" type="button" data-nav="xp">📈 XP</button>' +
-                '<button class="btn" type="button" data-nav="support">🎧 ' + esc(t('support')) + '</button>' +
-                '</div>' +
-                (state.chatId
-                    ? '<div class="actions">' +
-                    '<button class="btn" type="button" data-nav="rank">🏆 ' + esc(t('rank')) + '</button>' +
-                    '<button class="btn" type="button" data-nav="raffle">🎉 ' + esc(t('raffle')) + '</button>' +
-                    '</div>'
-                    : '') +
-                '<button class="btn ghost block" type="button" data-nav="help">❓ ' + esc(t('help')) + '</button>';
+            var words = showcase.words(state.locale);
+            var overview = showcase.collectionPreview(state.locale, profile, screenAction(words.openAlbum, 'album', true));
+            var free = showcase.element('button', 'sc-free-link', showcase.freeCardText(state.locale, profile.freeCard));
+            free.type = 'button';
+            free.dataset.nav = 'freecard';
+            view.replaceChildren(packOpener(profile), overview.section,
+                showcase.element('div', 'sc-free-entry', [free]));
+            fillShelf(overview.shelf, profile);
         });
     };
 
-    SCREENS.album = function () {
+    function drawAlbum(view, catalog, collection) {
+        if (!view.isConnected) return;
+        if (!collection) {
+            view.innerHTML = emptyState(t('emptyAlbum'), t('emptyAlbumHint'));
+            return;
+        }
+        state.albumFocus = collection.id;
+        var words = showcase.words(state.locale);
+        var grid = showcase.element('div', 'sc-album-grid', showcase.ownedFirst(collection.cards).map(cardTile));
+        view.replaceChildren(showcase.album(state.locale, catalog, collection,
+            screenAction(words.collections, 'album', true, 'all'), grid));
+    }
+
+    SCREENS.album = function (id) {
         var view = renderShell(t('album'));
         return api('/catalog').then(function (catalog) {
-            if (!catalog.collections.length || catalog.ownedUnique === 0) {
-                view.innerHTML = emptyState(t('emptyAlbum'), t('emptyAlbumHint'),
-                    '<button class="btn primary" type="button" data-nav="pack">🎁 ' + esc(t('openPack')) + '</button>');
-                return;
+            if (!view.isConnected) return;
+            if (id !== 'all') {
+                var featured = catalog.collections.find(function (item) { return item.id === state.albumFocus; }) || catalog.collections[0];
+                return featured ? api('/collections/' + encodeURIComponent(featured.id)).then(function (collection) {
+                    drawAlbum(view, catalog, collection);
+                }) : drawAlbum(view, catalog, null);
             }
-            view.innerHTML = '<div class="section"><div class="row between small muted"><span>' +
-                catalog.ownedUnique + '/' + catalog.totalCards + '</span></div>' +
-                '<div class="progress"><i style="width:' + pct(catalog.ownedUnique, catalog.totalCards) + '%"></i></div></div>' +
+            var words = showcase.words(state.locale);
+            view.innerHTML = '<h1 class="sc-title">' + esc(words.collections) + '</h1>' +
                 '<div class="collections">' + catalog.collections.map(function (item) {
                     return '<button type="button" class="collection-item" data-nav="collection" data-id="' + esc(item.id) + '">' +
                         '<div class="grow"><div class="row between"><span class="name">' + esc(item.name) + '</span>' +
                         '<span class="small muted">' + item.owned + '/' + item.total + '</span></div>' +
-                        '<div class="progress"><i style="width:' + pct(item.owned, item.total) + '%"></i></div>' +
-                        '<div class="row wrap">' +
-                        (item.special ? '<span class="badge special">Special</span>' : '') +
-                        (item.completed ? '<span class="badge done">100%</span>' : '') +
-                        '</div></div></button>';
+                        '<div class="progress" aria-hidden="true"><i style="width:' + pct(item.owned, item.total) + '%"></i></div>' +
+                        '<div class="row wrap">' + (item.special ? '<span class="badge special">Special</span>' : '') +
+                        (item.completed ? '<span class="badge done">100%</span>' : '') + '</div></div></button>';
                 }).join('') + '</div>';
         });
     };
 
     SCREENS.collection = function (id) {
         var view = renderShell(t('collection'));
-        return api('/collections/' + encodeURIComponent(id)).then(function (collection) {
-            var view2 = document.getElementById('view');
-            if (view2) {
-                var header = document.querySelector('.header h1');
-                if (header) header.textContent = collection.name;
-            }
-            view.innerHTML =
-                '<section class="panel"><div class="row between"><span class="strong">' + esc(collection.name) + '</span>' +
-                '<span class="small muted">' + collection.owned + '/' + collection.total + '</span></div>' +
-                '<div class="progress" style="margin-top:8px"><i style="width:' +
-                pct(collection.owned, collection.total) + '%"></i></div>' +
-                (collection.completed ? '<div style="margin-top:8px"><span class="badge done">100%</span></div>' : '') +
-                '</section>' +
-                '<div class="card-grid">' + collection.cards.map(function (card) { return cardTile(card); }).join('') + '</div>';
+        if (!id) return nav('album');
+        return Promise.all([api('/catalog'), api('/collections/' + encodeURIComponent(id))]).then(function (responses) {
+            drawAlbum(view, responses[0], responses[1]);
         });
     };
 
@@ -538,7 +549,7 @@
             var owned = (card.owned || 0) > 0;
             if (!owned) {
                 if (header) header.textContent = t('lockedCard');
-                view.innerHTML = '<div class="card-hero">' + CARD_BACK + '<p class="muted">' + esc(t('notOwned')) + '</p></div>';
+                view.replaceChildren(showcase.element('div', 'card-hero', [showcase.back(false)]));
                 return;
             }
             if (header) header.textContent = card.name;
@@ -557,7 +568,6 @@
                 '<span class="strong">' + (card.owned || 0) + '</span></div>' +
                 '<div class="row between"><span>' + esc(t('xpEach')) + '</span>' +
                 '<span class="strong">' + (xpMap[card.rarity] || 0) + '</span></div>' +
-                (card.droppable ? '' : '<div class="small muted" style="margin-top:8px">' + esc(t('missing')) + '</div>') +
                 '</section>' +
                 '<div class="actions">' +
                 '<button class="btn" type="button" data-action="share" data-id="' + esc(card.id) + '">📤 ' + esc(t('share')) + '</button>' +
@@ -568,50 +578,57 @@
         });
     };
 
+    function packOpener(profile) {
+        var words = showcase.words(state.locale);
+        var trigger = profile.packs > 0 ? showcase.action(t('openPack')) : screenAction(words.shop, 'shop');
+        if (profile.packs > 0) trigger.dataset.action = 'open-pack';
+        return showcase.opener({ locale: state.locale, packs: profile.packs, action: trigger });
+    }
+
     SCREENS.pack = function () {
         var view = renderShell(t('packs'));
+        if (state.reveal) {
+            renderReveal(view);
+            return;
+        }
         return api('/me').then(function (profile) {
+            if (!view.isConnected) return;
             state.profile = profile;
-            if (state.reveal) {
-                renderReveal(view);
-                return;
-            }
-            if (profile.packs <= 0) {
-                view.innerHTML = emptyState(t('noPacks'), t('noPacksHint'),
-                    '<div class="actions"><button class="btn primary" type="button" data-nav="shop">💫 ' +
-                    esc(t('shop')) + '</button><button class="btn" type="button" data-nav="craft">✨ ' +
-                    esc(t('craft')) + '</button></div>');
-                return;
-            }
-            view.innerHTML =
-                '<section class="panel center">' +
-                '<div style="font-size:3rem" aria-hidden="true">🎁</div>' +
-                '<div class="strong" style="font-size:1.3rem">' + profile.packs + ' ' + esc(t('packs')) + '</div>' +
-                '<p class="small muted">' + esc(t('craftHint').replace('{0}', state.config ? state.config.craftPointsPerPack : 15)) + '</p>' +
-                '<button class="btn primary block" type="button" data-action="open-pack">' + esc(t('openPack')) + '</button>' +
-                '</section>';
+            view.replaceChildren(packOpener(profile));
         });
     };
 
     function renderReveal(view) {
-        var reveal = state.reveal;
-        var card = reveal.cards[reveal.index];
-        var isNew = reveal.newIds.indexOf(card.id) >= 0;
-        var last = reveal.index + 1 >= reveal.cards.length;
-        view.innerHTML =
-            '<div class="reveal">' +
-            '<div class="reveal-card"><img src="' + esc(card.image) + '" alt="' + esc(card.name) + '"></div>' +
-            '<div class="reveal-name">' + esc(card.name) + '</div>' +
-            '<div class="rarity r-' + esc(String(card.rarity).toLowerCase()) + '">' +
-            esc(card.rarityEmoji || '') + ' ' + esc(card.rarityLabel) + (isNew ? ' · ' + esc(t('newCard')) : '') + '</div>' +
-            '<div class="small muted">' + (reveal.index + 1) + ' / ' + reveal.cards.length + '</div>' +
-            '<button class="btn primary block" type="button" data-action="reveal-next">' +
-            esc(last ? t('done') : t('next')) + '</button>' +
-            '</div>';
+        var result = state.reveal;
+        var words = showcase.words(state.locale);
+        var again = null;
+        if (result.remainingPacks > 0) {
+            again = showcase.element('button', 'sc-inline', t('openAnother'));
+            again.type = 'button';
+            again.dataset.action = 'pack-again';
+        }
+        var completed = (result.completedCollections || []).map(function (collection) {
+            return showcase.element('p', 'panel', t('collectionComplete') + ' · ' + collection.name);
+        });
+        view.replaceChildren(showcase.reveal(state.locale, result, screenAction(words.inAlbum, 'album'), again,
+            showcase.element('div', '', completed)));
+        view.focus({ preventScroll: true });
     }
 
     SCREENS.freecard = function () {
         var view = renderShell(t('freeCard'));
+        if (state.freeReveal) {
+            var acquired = state.freeReveal;
+            state.freeReveal = null;
+            var words = showcase.words(state.locale);
+            view.replaceChildren(showcase.element('div', 'card-hero', [
+                showcase.art(acquired.card, true),
+                showcase.element('p', 'strong', acquired.card.name),
+                showcase.element('p', 'muted', acquired.isNew ? words.fresh : words.duplicate),
+                screenAction(words.inAlbum, 'album')
+            ]));
+            return;
+        }
         return api('/me').then(function (profile) {
             state.profile = profile;
             var free = profile.freeCard || { available: false };
@@ -981,40 +998,39 @@
                     });
                 }).catch(fail);
                 return;
-            case 'open-pack':
+            case 'open-pack': {
+                if (state.packBusy) return;
+                var activeView = document.getElementById('view');
+                state.packBusy = true;
                 busy(element, function () {
-                    var op = opId('pack');
-                    return api('/packs/open', { method: 'POST', body: groupBody(op) }).then(function (result) {
+                    return api('/packs/open', { method: 'POST', body: groupBody(opId('pack')) }).then(function (result) {
                         clearOp('pack');
                         if (result.status !== 'opened' || !result.cards.length) {
+                            state.reveal = null;
                             toast(t('noPacks'));
-                            return route();
+                            if (activeView && activeView.isConnected) route();
+                            return;
                         }
-                        state.reveal = { cards: result.cards, newIds: result.newCardIds || [], index: 0 };
-                        route();
+                        state.reveal = result;
+                        if (result.progress && result.progress.length) state.albumFocus = result.progress[0].collectionId;
+                        if (!activeView || !activeView.isConnected) return;
+                        if (currentScreen().name === 'pack') route(); else nav('pack');
                     });
-                }).catch(fail);
-                return;
-            case 'reveal-next': {
-                var reveal = state.reveal;
-                if (!reveal) return route();
-                if (reveal.index + 1 < reveal.cards.length) {
-                    reveal.index += 1;
-                    route();
-                } else {
-                    state.reveal = null;
-                    route();
-                }
+                }).catch(fail).finally(function () { state.packBusy = false; });
                 return;
             }
+            case 'pack-again':
+                state.reveal = null;
+                route();
+                return;
             case 'claim-free':
                 busy(element, function () {
                     var op = opId('free');
                     return api('/free-card', { method: 'POST', body: groupBody(op) }).then(function (result) {
                         clearOp('free');
                         if (result.status === 'claimed' && result.card) {
-                            state.reveal = { cards: [result.card], newIds: result.isNew ? [result.card.id] : [], index: 0 };
-                            nav('pack');
+                            state.freeReveal = result;
+                            route();
                         } else {
                             toast(t('claimed'));
                             route();
@@ -1251,7 +1267,7 @@
     document.addEventListener('click', function (event) {
         var navTarget = event.target.closest('[data-nav]');
         if (navTarget) {
-            nav(navTarget.getAttribute('data-nav'));
+            nav(navTarget.getAttribute('data-nav'), navTarget.getAttribute('data-id'));
             return;
         }
         var actionTarget = event.target.closest('[data-action]');
@@ -1271,9 +1287,8 @@
     function applyTheme() {
         if (!TG) return;
         try {
-            if (TG.colorScheme) document.documentElement.setAttribute('data-theme', TG.colorScheme);
-            if (TG.setHeaderColor) TG.setHeaderColor('secondary_bg_color');
-            if (TG.setBackgroundColor) TG.setBackgroundColor('bg_color');
+            if (TG.setHeaderColor) TG.setHeaderColor('#171421');
+            if (TG.setBackgroundColor) TG.setBackgroundColor('#171421');
         } catch (e) { /* older clients */ }
     }
 
