@@ -4,7 +4,7 @@ The game runs on Home Data Center. Use the existing `purrrfolio-prod` Compose pr
 
 ## Release candidate
 
-- Build `./gradlew test bootJar` with Docker available so the PostgreSQL integration tests run. Package the tested JAR with `Dockerfile.runtime` for `linux/amd64` and tag it `purrrfolio:release-<short SHA>`.
+- On the Mac, run `./gradlew test bootJar` with local Docker available for the PostgreSQL tests. Package the tested JAR with `Dockerfile.runtime` using `docker --context desktop-linux build --platform linux/amd64` and tag it `purrrfolio:release-<short SHA>`. Transfer that finished image to HDC with `docker image save` and `docker image load`.
 - The site opens `/web/?lang=en&ref=tg-games` or `/web/?lang=ru&ref=tg-games` on `https://purrrfolio.tg-games.com`. The language selects the signed-out screen and the default for username registration. A signed-in profile uses its saved language.
 - Set the production bot menu label to **Purrrfolio** with `https://purrrfolio.tg-games.com/app/`. The browser Telegram widget uses the same origin. Link `purrrfolio.tg-games.com` to the production bot in BotFather for the existing login widget.
 - Keep the current webhook, payment payload secret, database, game settings and production bot credentials. Use `MINIAPP_DEV_TELEGRAM_ID=0` on HDC.

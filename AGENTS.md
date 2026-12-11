@@ -128,6 +128,8 @@ You usually need to touch:
   task first, or an explicitly scoped `chore:` commit.
 - Push the branch after each task commit. Do not rewrite pushed history and do not commit
   secrets, `.env`, or `application-local.yml`.
+- Build Purrrfolio release images on the Mac in local Docker Desktop, targeting `linux/amd64`.
+  Send the finished image to HDC with `docker image save` and `docker image load`. Run image builds on the Mac for HDC releases.
 
 ## Update Rules
 
