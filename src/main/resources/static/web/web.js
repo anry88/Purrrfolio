@@ -40,14 +40,22 @@
             retry: "Retry",
             unavailable: "The browser version is not open yet.",
             unavailableText: "The client is prepared but disabled on this server. The bot and the Telegram Mini App keep working.",
-            signInTitle: "Sign in to Purrrfolio",
+            signInTitle: "Sign in",
             signInButton: "Continue with Telegram",
+            authStoryTitle: "Build your cat collection",
+            authStoryText: "Open packs, discover new cats, and trade duplicates.",
+            authAlternative: "or",
             email: "Email",
             password: "Password",
             passwordLength: "Use at least 15 characters.",
+            showPassword: "Show",
+            hidePassword: "Hide",
             passwordSignIn: "Sign in",
             register: "Create an account",
-            haveAccount: "I already have an account",
+            newPlayer: "New to Purrrfolio?",
+            haveAccount: "Already have an account?",
+            signingIn: "Signing in…",
+            registering: "Creating account…",
             credentialsInvalid: "Check your email and password and try again.",
             registrationFailed: "Could not create an account with these details. If you already registered, sign in.",
             connectTelegram: "Connect Telegram",
@@ -288,14 +296,22 @@
             retry: "Повторить",
             unavailable: "Браузерная версия пока закрыта.",
             unavailableText: "Клиент готов, но выключен на этом сервере. Бот и Telegram Mini App продолжают работать.",
-            signInTitle: "Вход в Purrrfolio",
+            signInTitle: "Вход",
             signInButton: "Войти через Telegram",
+            authStoryTitle: "Собери коллекцию котиков",
+            authStoryText: "Открывай паки, находи новых котиков и обменивайся дубликатами.",
+            authAlternative: "или",
             email: "Email",
             password: "Пароль",
             passwordLength: "Минимум 15 символов.",
+            showPassword: "Показать",
+            hidePassword: "Скрыть",
             passwordSignIn: "Войти",
             register: "Создать аккаунт",
-            haveAccount: "У меня уже есть аккаунт",
+            newPlayer: "Впервые в Purrrfolio?",
+            haveAccount: "Уже есть аккаунт?",
+            signingIn: "Входим…",
+            registering: "Создаём аккаунт…",
             credentialsInvalid: "Проверьте email и пароль и попробуйте ещё раз.",
             registrationFailed: "Не удалось создать аккаунт с этими данными. Если вы уже регистрировались, войдите.",
             connectTelegram: "Привязать Telegram",
@@ -707,6 +723,7 @@
         clear(rail);
         clear(bottom);
         var signedIn = state.auth === "ready";
+        rail.parentElement.classList.toggle("shell-signed-out", !signedIn);
         rail.setAttribute("aria-label", t("mainNav"));
         bottom.setAttribute("aria-label", t("mainNav"));
         rail.className = "rail" + (signedIn ? "" : " is-hidden");
@@ -789,6 +806,7 @@
 
     function renderView() {
         var view = document.getElementById("view");
+        view.classList.toggle("auth-view", Boolean(state.launch && state.launch.enabled && state.auth === "anonymous"));
         state.renderToken++;
         clear(view);
         if (!state.launch) {
@@ -832,19 +850,34 @@
     }
 
     function loginScreen() {
-        var wrapper = el("section", { className: "auth" });
         var register = state.signUp;
-        wrapper.appendChild(title(t(register ? "register" : "signInTitle")));
-        wrapper.appendChild(passwordForm(register));
-        var toggle = el("button", { type: "button", className: "action secondary", text: t(register ? "haveAccount" : "register") });
+        var form = passwordForm(register);
+        var toggle = el("button", { type: "button", className: "auth-switch", text: t(register ? "passwordSignIn" : "register") });
         toggle.addEventListener("click", function () {
+            var enteredEmail = form.elements.email.value;
             state.signUp = !register;
             renderView();
-            document.getElementById("login-email").focus();
+            var email = document.getElementById("login-email");
+            email.value = enteredEmail;
+            email.focus();
         });
-        wrapper.appendChild(toggle);
-        if (state.launch.botId) wrapper.appendChild(telegramButton(false));
-        return wrapper;
+        var panel = el("section", { className: "auth-panel", attrs: { "aria-labelledby": "auth-heading" } }, [
+            el("h1", { text: t(register ? "register" : "signInTitle"), attrs: { id: "auth-heading" } }),
+            form,
+            state.launch.botId ? el("div", { className: "auth-alternative", text: t("authAlternative") }) : null,
+            state.launch.botId ? telegramButton(false) : null,
+            el("p", { className: "auth-footer" }, [
+                el("span", { text: t(register ? "haveAccount" : "newPlayer") }), toggle
+            ])
+        ]);
+        var story = el("div", { className: "auth-story" }, [
+            el("div", { className: "auth-art" }, [img("/assets/cards/sleepy.png", "")]),
+            el("div", { className: "auth-story-copy" }, [
+                el("p", { className: "auth-story-title", text: t("authStoryTitle") }),
+                el("p", { text: t("authStoryText") })
+            ])
+        ]);
+        return el("div", { className: "auth" }, [panel, story]);
     }
 
     function passwordForm(register) {
@@ -853,21 +886,33 @@
         } });
         var password = el("input", { type: "password", className: "search", attrs: {
             id: "login-password", name: "password", autocomplete: register ? "new-password" : "current-password",
-            maxlength: "128", required: "required"
+            maxlength: "128", required: "required", "aria-describedby": register ? "password-hint" : null
         } });
         if (register) password.minLength = 15;
-        var message = el("p", { className: "error", attrs: { role: "status" } });
+        var visibility = el("button", { type: "button", className: "password-visibility", text: t("showPassword"), attrs: {
+            "aria-controls": "login-password"
+        } });
+        visibility.addEventListener("click", function () {
+            var visible = password.type === "password";
+            password.type = visible ? "text" : "password";
+            visibility.textContent = t(visible ? "hidePassword" : "showPassword");
+        });
+        var message = el("p", { className: "auth-message error", attrs: { role: "status" } });
         var submit = el("button", { type: "submit", className: "action", text: t(register ? "register" : "passwordSignIn") });
         var form = el("form", { className: "password-form" }, [
-            el("label", { text: t("email"), attrs: { for: "login-email" } }), email,
-            el("label", { text: t("password"), attrs: { for: "login-password" } }), password,
-            register ? el("p", { className: "muted small", text: t("passwordLength") }) : null,
-            submit, message
+            el("div", { className: "auth-field" }, [el("label", { text: t("email"), attrs: { for: "login-email" } }), email]),
+            el("div", { className: "auth-field" }, [
+                el("label", { text: t("password"), attrs: { for: "login-password" } }),
+                el("div", { className: "password-control" }, [password, visibility]),
+                register ? el("p", { className: "auth-hint", text: t("passwordLength"), attrs: { id: "password-hint" } }) : null
+            ]),
+            message, submit
         ]);
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             if (submit.disabled) return;
             submit.disabled = true;
+            submit.textContent = t(register ? "registering" : "signingIn");
             message.textContent = "";
             fetch(register ? "/api/web/account" : "/api/web/session/password", {
                 method: "POST",
@@ -884,7 +929,10 @@
                 return loadSession();
             }).catch(function () {
                 message.textContent = t("failed");
-            }).finally(function () { submit.disabled = false; });
+            }).finally(function () {
+                submit.disabled = false;
+                submit.textContent = t(register ? "register" : "passwordSignIn");
+            });
         });
         return form;
     }
@@ -892,7 +940,7 @@
     function telegramButton(connecting) {
         var wrapper = el("div", { className: "tg-login" });
         var button = el("button", { type: "button", className: "action secondary", text: t(connecting ? "connectTelegram" : "signInButton") });
-        var message = el("p", { className: "error", attrs: { role: "status" } });
+        var message = el("p", { className: "auth-message error", attrs: { role: "status" } });
         wrapper.append(button, message);
         if (!window.Telegram || !window.Telegram.Login) {
             button.disabled = true;
