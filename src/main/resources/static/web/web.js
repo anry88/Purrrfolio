@@ -96,13 +96,34 @@
             meltOne: "Melt a copy",
             craftMeta: "×{quantity} · +{points} points per copy",
             meltTitle: "Melt one copy?",
-            meltBody: "“{name}”: {quantity} copies. One copy is melted, {left} remain, and you get +{points} craft points.",
+            meltBody: "“{name}”: {quantity} copies. One copy is melted and you keep {left}, plus +{points} craft points.",
             meltCancel: "Cancel",
             meltConfirm: "Melt",
             melting: "Melting…",
             craftGained: "+{points} craft points. Packs available: {available}.",
             craftPacksBuilt: "+{points} craft points. Packs built: {packs}. Packs available: {available}.",
             craftNoDuplicate: "There is no spare copy to melt. The last copy stays in the album.",
+            tradeHint: "Offer a spare copy to the random pool and receive another player's card. Transfers award no XP.",
+            tradeOffers: "Duplicates to offer",
+            tradeWaiting: "In the random pool",
+            tradeWaitingSince: "Offered {time}",
+            tradeReturn: "Return",
+            tradeOfferOne: "Offer to trade",
+            tradeMeta: "×{quantity} · one copy goes to the pool",
+            tradeOfferTitle: "Offer one copy?",
+            tradeOfferBody: "“{name}”: {quantity} copies. One copy goes to the random pool and you keep {left}. You can return it at any time.",
+            tradeOfferConfirm: "Offer",
+            tradeOffering: "Offering…",
+            tradeWaitingNotice: "The copy is in the random pool. A match happens automatically; you can return it here.",
+            tradeMatchedTitle: "Random match found",
+            tradeMatchedText: "Your copy went to another player and you received “{received}”.",
+            tradeReturned: "“{name}” is back in the album.",
+            tradeNotFound: "That offer is no longer in the pool.",
+            tradeNoDuplicate: "There is no spare copy to offer. The last copy always stays in the album.",
+            tradeNoDuplicates: "No duplicates to offer",
+            tradeNoDuplicatesHint: "A duplicate appears when you own two or more copies. The bot and Mini App see the same inventory.",
+            tradeEmptyHint: "Nothing is waiting. Offered copies appear here until a random match or your return.",
+            tradeAgain: "Back to trades",
             settingsAccount: "Account",
             settingsTelegram: "Telegram",
             settingsSince: "In the game since",
@@ -237,6 +258,27 @@
             craftGained: "+{points} очков крафта. Доступно паков: {available}.",
             craftPacksBuilt: "+{points} очков крафта. Собрано паков: {packs}. Доступно паков: {available}.",
             craftNoDuplicate: "Лишней копии для разбора нет. Последняя копия остаётся в альбоме.",
+            tradeHint: "Отдайте лишнюю копию в случайный пул и получите карту другого игрока. Передачи не дают XP.",
+            tradeOffers: "Дубликаты для обмена",
+            tradeWaiting: "В случайном пуле",
+            tradeWaitingSince: "Отдана {time}",
+            tradeReturn: "Вернуть",
+            tradeOfferOne: "Предложить обмен",
+            tradeMeta: "×{quantity} · одна копия уйдёт в пул",
+            tradeOfferTitle: "Предложить одну копию?",
+            tradeOfferBody: "«{name}»: {quantity} копий. Одна копия будет ждать в случайном пуле, останется {left}. Вернуть можно в любой момент.",
+            tradeOfferConfirm: "Предложить",
+            tradeOffering: "Предлагаем…",
+            tradeWaitingNotice: "Копия в случайном пуле. Совпадение находится автоматически; вернуть карту можно здесь.",
+            tradeMatchedTitle: "Случайное совпадение",
+            tradeMatchedText: "Ваша копия ушла другому игроку, а вы получили «{received}».",
+            tradeReturned: "«{name}» снова в альбоме.",
+            tradeNotFound: "Этого предложения больше нет в пуле.",
+            tradeNoDuplicate: "Лишней копии для обмена нет. Последняя копия всегда остаётся в альбоме.",
+            tradeNoDuplicates: "Нет дубликатов для обмена",
+            tradeNoDuplicatesHint: "Дубликат появляется, когда у вас две и более копий. Бот и Mini App видят тот же инвентарь.",
+            tradeEmptyHint: "Здесь пока пусто. Отданные копии видны тут до совпадения или возврата.",
+            tradeAgain: "К обмену",
             settingsAccount: "Аккаунт",
             settingsTelegram: "Telegram",
             settingsSince: "В игре с",
@@ -592,6 +634,7 @@
         if (state.route === "pack") return renderPack(view);
         if (state.route === "freecard") return renderFreeCard(view);
         if (state.route === "craft") return renderCraft(view);
+        if (state.route === "trade") return renderTrade(view);
         if (state.route === "settings") return renderSettings(view);
         if (state.route === "groups") return renderGroups(view);
         if (state.route === "help") return renderHelp(view);
@@ -898,7 +941,9 @@
                     data.owned > 1
                         ? el("a", { className: "action", href: "#/craft", text: t("actionCraft") })
                         : disabledAction(t("actionCraft")),
-                    disabledAction(t("actionTrade")),
+                    data.owned > 1
+                        ? el("a", { className: "action secondary", href: "#/trade", text: t("actionTrade") })
+                        : disabledAction(t("actionTrade")),
                     disabledAction(t("actionShare"))
                 ]),
                 el("p", { className: "muted small", text: t("actionsSoon") })
@@ -1233,7 +1278,7 @@
     }
 
     function craftRow(view, item) {
-        var button = el("button", { type: "button", className: "action craft-melt", text: t("meltOne") });
+        var button = el("button", { type: "button", className: "action row-action", text: t("meltOne") });
         button.addEventListener("click", function () {
             confirmMelt(item, function () {
                 meltDuplicate(view, item, button);
@@ -1251,17 +1296,22 @@
 
     /** One copy is melted per call; the confirmation spells out what stays. */
     function confirmMelt(item, onConfirm) {
-        var heading = el("h2", { text: t("meltTitle"), attrs: { id: "melt-title" } });
+        confirmAction(
+            t("meltTitle"),
+            t("meltBody", { name: item.card.name, quantity: item.quantity, left: item.quantity - 1, points: item.points }),
+            t("meltConfirm"),
+            onConfirm
+        );
+    }
+
+    /** Shared modal for actions that remove one copy from the album. */
+    function confirmAction(headingText, bodyText, confirmLabel, onConfirm) {
+        var heading = el("h2", { text: headingText, attrs: { id: "confirm-title" } });
         var cancel = el("button", { type: "button", className: "action secondary", text: t("meltCancel") });
-        var confirm = el("button", { type: "button", className: "action", text: t("meltConfirm") });
-        var dialog = el("dialog", { className: "confirm-dialog", attrs: { "aria-labelledby": "melt-title" } }, [
+        var confirm = el("button", { type: "button", className: "action", text: confirmLabel });
+        var dialog = el("dialog", { className: "confirm-dialog", attrs: { "aria-labelledby": "confirm-title" } }, [
             heading,
-            el("p", { className: "muted", text: t("meltBody", {
-                name: item.card.name,
-                quantity: item.quantity,
-                left: item.quantity - 1,
-                points: item.points
-            }) }),
+            el("p", { className: "muted", text: bodyText }),
             el("div", { className: "button-row" }, [confirm, cancel])
         ]);
         dialog.addEventListener("close", function () {
@@ -1313,6 +1363,167 @@
             if (error.code === 401) return;
             setStatus(errorText(error));
         });
+    }
+
+    function renderTrade(view, message) {
+        setStatus(t("trade"));
+        var token = ++state.renderToken;
+        clear(view);
+        view.appendChild(loadingCard());
+        api("/api/web/trade").then(function (data) {
+            if (token !== state.renderToken) return;
+            drawTrade(view, data, message || "");
+        }).catch(function (error) {
+            if (token !== state.renderToken) return;
+            clear(view);
+            if (error.code === 401) return;
+            view.appendChild(errorCard(error, renderView));
+        });
+    }
+
+    function drawTrade(view, trade, message) {
+        clear(view);
+        view.appendChild(title(t("trade")));
+        var status = el("p", {
+            className: "notice",
+            attrs: { role: "status", "aria-live": "polite" },
+            text: message || ""
+        });
+        if (!message) status.hidden = true;
+        view.appendChild(status);
+
+        var waiting = trade.waiting || [];
+        view.appendChild(el("h2", { text: t("tradeWaiting") }));
+        if (waiting.length === 0) {
+            view.appendChild(card([el("p", { className: "muted", text: t("tradeEmptyHint") })]));
+        } else {
+            view.appendChild(el("ul", { className: "craft-list" }, waiting.map(function (item) {
+                var button = el("button", { type: "button", className: "action secondary row-action", text: t("tradeReturn") });
+                button.addEventListener("click", function () {
+                    returnTrade(view, item, button);
+                });
+                return el("li", { className: "craft-row" }, [
+                    img(item.card.image, item.card.name, "craft-thumb"),
+                    el("div", { className: "craft-info" }, [
+                        el("span", { className: "craft-name", text: item.card.name }),
+                        el("span", { className: "craft-meta", text: t("tradeWaitingSince", { time: formatDate(item.createdAt) }) })
+                    ]),
+                    button
+                ]);
+            })));
+        }
+
+        view.appendChild(el("h2", { text: t("tradeOffers") }));
+        view.appendChild(el("p", { className: "muted small", text: t("tradeHint") }));
+        var duplicates = trade.duplicates || [];
+        if (duplicates.length === 0) {
+            view.appendChild(card([
+                el("h3", { text: t("tradeNoDuplicates") }),
+                el("p", { className: "muted", text: t("tradeNoDuplicatesHint") }),
+                el("div", { className: "button-row" }, [
+                    el("a", { className: "action", href: "#/pack", text: t("openPack") }),
+                    el("a", { className: "action secondary", href: "#/album", text: t("openAlbum") })
+                ])
+            ]));
+            return;
+        }
+        view.appendChild(el("ul", { className: "craft-list" }, duplicates.map(function (item) {
+            var button = el("button", { type: "button", className: "action row-action", text: t("tradeOfferOne") });
+            button.addEventListener("click", function () {
+                confirmAction(
+                    t("tradeOfferTitle"),
+                    t("tradeOfferBody", { name: item.card.name, quantity: item.quantity, left: item.quantity - 1 }),
+                    t("tradeOfferConfirm"),
+                    function () { offerTrade(view, item, button); }
+                );
+            });
+            return el("li", { className: "craft-row" }, [
+                img(item.card.image, item.card.name, "craft-thumb"),
+                el("div", { className: "craft-info" }, [
+                    el("span", { className: "craft-name", text: item.card.name }),
+                    el("span", { className: "craft-meta", text: t("tradeMeta", { quantity: item.quantity }) })
+                ]),
+                button
+            ]);
+        })));
+    }
+
+    function offerTrade(view, item, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.textContent = t("tradeOffering");
+        api("/api/web/trade", {
+            method: "POST",
+            body: { operationId: pendingOperation("trade:" + item.card.id), cardId: item.card.id }
+        }).then(function (result) {
+            clearOperation("trade:" + item.card.id);
+            cache.catalog = null;
+            cache.collection = null;
+            cache.collectionId = null;
+            state.profile = null;
+            if (result.status === "matched") {
+                drawTradeResult(view, result);
+                return;
+            }
+            if (result.status !== "waiting") {
+                renderTrade(view, t("tradeNoDuplicate"));
+                return;
+            }
+            renderTrade(view, t("tradeWaitingNotice"));
+        }).catch(function (error) {
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+            button.textContent = t("tradeOfferOne");
+            if (error.code === 401) return;
+            renderTrade(view, errorText(error));
+        });
+    }
+
+    function drawTradeResult(view, result) {
+        clear(view);
+        view.appendChild(title(t("trade")));
+        var cards = [];
+        if (result.offeredCard) cards.push(result.offeredCard);
+        if (result.receivedCard) cards.push(result.receivedCard);
+        view.appendChild(card([
+            el("h2", { text: t("tradeMatchedTitle") }),
+            el("p", {
+                className: "accent-text",
+                attrs: { role: "status", "aria-live": "polite" },
+                text: t("tradeMatchedText", { received: result.receivedCard ? result.receivedCard.name : "" })
+            }),
+            el("ul", { className: "reveal-grid" }, cards.map(function (card) {
+                return packCardTile(card, false);
+            }))
+        ]));
+        view.appendChild(el("div", { className: "button-row" }, [
+            el("a", { className: "action", href: "#/trade", text: t("tradeAgain") }),
+            el("a", { className: "action secondary", href: "#/album", text: t("openAlbum") })
+        ]));
+        setStatus(t("tradeMatchedTitle"));
+    }
+
+    function returnTrade(view, item, button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        api("/api/web/trade/" + encodeURIComponent(item.tradeId) + "/return", { method: "POST", body: {} })
+            .then(function (result) {
+                cache.catalog = null;
+                cache.collection = null;
+                cache.collectionId = null;
+                state.profile = null;
+                if (result.status !== "returned") {
+                    renderTrade(view, t("tradeNotFound"));
+                    return;
+                }
+                renderTrade(view, t("tradeReturned", { name: result.offeredCard ? result.offeredCard.name : item.card.name }));
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+                if (error.code === 401) return;
+                renderTrade(view, errorText(error));
+            });
     }
 
     function renderSettings(view) {

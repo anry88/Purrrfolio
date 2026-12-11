@@ -13,6 +13,8 @@ import com.anry88.purrrfolio.miniapp.FreeCardResultDto
 import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
+import com.anry88.purrrfolio.miniapp.TradeResultDto
+import com.anry88.purrrfolio.miniapp.TradeStateDto
 import com.anry88.purrrfolio.models.User
 import com.anry88.purrrfolio.observability.GameMetrics
 import com.anry88.purrrfolio.repository.UserRepository
@@ -274,6 +276,62 @@ class WebApiControllerTest {
         }
 
         verify(game, times(2)).openPack(user, "web:operation-1234")
+    }
+
+    @Test
+    fun `trade state comes from the shared service`() {
+        givenSession()
+        `when`(query.tradeState(user)).thenReturn(TradeStateDto(duplicates = emptyList(), waiting = emptyList()))
+
+        mvc.perform(get("/api/web/trade").cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.duplicates").isArray)
+            .andExpect(jsonPath("$.waiting").isArray)
+
+        verify(query).tradeState(user)
+    }
+
+    @Test
+    fun `offering a duplicate passes a web-prefixed operation id and card id`() {
+        givenSession()
+        `when`(game.offerTrade(user, "web:operation-1234", "sleepy"))
+            .thenReturn(TradeResultDto(status = "waiting", tradeId = 5))
+
+        mvc.perform(
+            post("/api/web/trade")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"operationId":"operation-1234","cardId":"sleepy"}"""),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("waiting"))
+
+        verify(game).offerTrade(user, "web:operation-1234", "sleepy")
+    }
+
+    @Test
+    fun `returning a pending trade needs csrf and reaches the shared service`() {
+        givenSession()
+        `when`(game.returnTrade(user, 5)).thenReturn(TradeResultDto(status = "returned"))
+
+        mvc.perform(
+            post("/api/web/trade/5/return")
+                .header("Origin", "https://purrrfolio.example")
+                .header(WebAuthService.CSRF_HEADER, csrf)
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken))
+                .cookie(Cookie(WebAuthService.CSRF_COOKIE_NAME, csrf)),
+        ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("returned"))
+
+        mvc.perform(
+            post("/api/web/trade/5/return")
+                .header("Origin", "https://purrrfolio.example")
+                .cookie(Cookie(WebAuthService.COOKIE_NAME, rawToken)),
+        ).andExpect(status().isForbidden)
+
+        verify(game, times(1)).returnTrade(user, 5)
     }
 
     @Test

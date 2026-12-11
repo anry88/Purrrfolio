@@ -17,6 +17,8 @@ import com.anry88.purrrfolio.miniapp.MiniAppQueryService
 import com.anry88.purrrfolio.miniapp.OperationRequest
 import com.anry88.purrrfolio.miniapp.PackOpenDto
 import com.anry88.purrrfolio.miniapp.ProfileDto
+import com.anry88.purrrfolio.miniapp.TradeResultDto
+import com.anry88.purrrfolio.miniapp.TradeStateDto
 import com.anry88.purrrfolio.repository.UserRepository
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
@@ -229,11 +231,36 @@ class WebApiController(
         @RequestBody body: CardOperationRequest,
     ): CraftResultDto {
         val context = authenticateMutation(token, csrf, csrfCookie, request)
-        val cardId = body.cardId.trim()
-        if (cardId.isEmpty() || cardId.length > 64) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "cardId is required")
-        }
-        return game.craft(context.user, webOperationId(body.operationId), cardId)
+        return game.craft(context.user, webOperationId(body.operationId), requireCardId(body.cardId))
+    }
+
+    @GetMapping("/trade")
+    fun trade(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+    ): TradeStateDto = query.tradeState(auth.authenticate(token).user)
+
+    @PostMapping("/trade")
+    fun offerTrade(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @RequestBody body: CardOperationRequest,
+    ): TradeResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.offerTrade(context.user, webOperationId(body.operationId), requireCardId(body.cardId))
+    }
+
+    @PostMapping("/trade/{tradeId}/return")
+    fun returnTrade(
+        @CookieValue(WebAuthService.COOKIE_NAME, required = false) token: String?,
+        @CookieValue(WebAuthService.CSRF_COOKIE_NAME, required = false) csrfCookie: String?,
+        @RequestHeader(WebAuthService.CSRF_HEADER, required = false) csrf: String?,
+        request: HttpServletRequest,
+        @PathVariable tradeId: Long,
+    ): TradeResultDto {
+        val context = authenticateMutation(token, csrf, csrfCookie, request)
+        return game.returnTrade(context.user, tradeId)
     }
 
     @ExceptionHandler(WebAuthException::class)
@@ -277,6 +304,14 @@ class WebApiController(
 
     private fun profile(context: WebSessionContext): ProfileDto =
         query.profile(context.user, context.record.firstName, context.record.username)
+
+    private fun requireCardId(raw: String): String {
+        val cardId = raw.trim()
+        if (cardId.isEmpty() || cardId.length > 64) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "cardId is required")
+        }
+        return cardId
+    }
 
     private fun webOperationId(raw: String): String {
         val id = raw.trim()
