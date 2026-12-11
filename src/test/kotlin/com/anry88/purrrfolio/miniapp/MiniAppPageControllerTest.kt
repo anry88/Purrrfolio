@@ -5,6 +5,14 @@ import com.anry88.purrrfolio.config.PurrrfolioProperties
 import com.anry88.purrrfolio.config.TelegramProperties
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.springframework.mock.web.MockFilterChain
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.hamcrest.Matchers.containsString
 
 /**
  * The shell is served from plain static resources; these tests keep the entry
@@ -23,7 +31,27 @@ class MiniAppPageControllerTest {
     fun `the bare app path redirects to the static directory`() {
         val redirect = controller.app()
 
-        assertThat(redirect.url).isEqualTo("/app/")
+        assertThat(redirect.headers.location).hasToString("/app/")
+    }
+
+    @Test
+    fun `redirect target resolves to the actual app shell`() {
+        MockMvcBuilders.standaloneSetup(controller).build().perform(get("/app/"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("app.js")))
+    }
+
+    @Test
+    fun `disabled flag hides shell assets and API without blocking the bot`() {
+        val gate = MiniAppClientGate(properties.copy(miniapp = MiniAppProperties(enabled = false)))
+        for (path in listOf("/app", "/app/", "/app/index.html", "/api/miniapp/config")) {
+            val response = MockHttpServletResponse()
+            gate.doFilter(MockHttpServletRequest("GET", path), response, MockFilterChain())
+            assertThat(response.status).describedAs(path).isEqualTo(404)
+        }
+        val bot = MockHttpServletResponse()
+        gate.doFilter(MockHttpServletRequest("POST", "/bot"), bot, MockFilterChain())
+        assertThat(bot.status).isEqualTo(200)
     }
 
     @Test
