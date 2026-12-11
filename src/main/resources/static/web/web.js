@@ -197,6 +197,7 @@
             settingsLanguageNote: "Changes the game language for the bot, the Mini App and the browser.",
             settingsSessions: "Signing out closes this browser session.",
             reminders: "Telegram reminders",
+            inAppReminders: "Ready to collect",
             remindersOn: "On",
             pause10: "Pause 10 hours",
             pause24: "Pause 24 hours",
@@ -433,6 +434,7 @@
             settingsLanguageNote: "Меняет язык игры для бота, Mini App и браузера.",
             settingsSessions: "Выход завершает сессию в этом браузере.",
             reminders: "Напоминания в Telegram",
+            inAppReminders: "Можно забрать",
             remindersOn: "Включить",
             pause10: "Пауза 10 часов",
             pause24: "Пауза 24 часа",
@@ -870,6 +872,15 @@
                 ]),
                 progress(profile.ownedUnique, profile.totalCards)
             ]));
+            if (profile.notifications.mode === "on" && (profile.packs > 0 || profile.freeCard.available)) {
+                view.appendChild(card([
+                    el("h2", { text: t("inAppReminders") }),
+                    el("div", { className: "button-row" }, [
+                        profile.packs > 0 ? el("a", { className: "action", href: "#/pack", text: t("openPack") }) : null,
+                        profile.freeCard.available ? el("a", { className: "action", href: "#/freecard", text: t("claimCard") }) : null
+                    ])
+                ]));
+            }
             view.appendChild(card([
                 el("h2", { text: t("freeCard") }),
                 el("p", {
