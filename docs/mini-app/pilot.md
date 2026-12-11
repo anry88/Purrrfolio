@@ -64,6 +64,18 @@ Record the result of each item for the test deploy:
 - Public enablement: a separate owner decision after the pilot checklist, the automated
   matrix in [acceptance.md](acceptance.md) and the full-release acceptance are green.
 
+## CDN cache for card art
+
+`/assets/cards/**` is public. The origin sends `Cache-Control: public` with a one-hour
+browser lifetime and a one-day shared-cache lifetime (`s-maxage`). Cloudflare normally
+caches PNG on a proxied zone. If an existing rule bypasses the cache, scope an eligible
+cache rule to the Purrrfolio hostname and paths beginning `/assets/cards/`, with both
+TTLs respecting origin headers. Keep personalized responses outside the rule.
+
+Send two GET requests for the same PNG via the proxied hostname. Check
+`CF-Cache-Status: HIT` on a repeat from the same location. After replacing a card image
+at the same URL, purge that URL to refresh the CDN before its normal expiry.
+
 ## 5. Pilot vs public release
 
 The pilot uses a test bot and a test HTTPS origin. Public enablement requires the owner's
