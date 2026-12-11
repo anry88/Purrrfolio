@@ -84,3 +84,6 @@ assets/marketing/
 marketing/state/.publications.lock
 docs/marketing/**/*.png
 docs/marketing/**/*.jpg
+
+# Private local files
+/.private/

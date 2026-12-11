@@ -63,19 +63,9 @@ services:
     expose:
       - "8080"
       - "9090"
-    networks:
-      default:
-      tunnel:
-        aliases:
-          - ${TUNNEL_APP_ALIAS:-purrrfolio-prod-app}
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/actuator/health >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 30s
-
-networks:
-  tunnel:
-    external: true
-    name: ${HDC_TUNNEL_NETWORK:-hdc-tunnel}
