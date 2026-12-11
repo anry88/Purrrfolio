@@ -45,19 +45,23 @@
             authStoryTitle: "Build your cat collection",
             authStoryText: "Open packs, discover new cats, and trade duplicates.",
             authAlternative: "or",
-            email: "Email",
+            accountLogin: "Username",
+            accountLoginHint: "3–24 characters. Use Latin letters, digits, dots, hyphens or underscores.",
             password: "Password",
             passwordLength: "Use at least 15 characters.",
             showPassword: "Show",
             hidePassword: "Hide",
+            showPasswordAction: "Show password",
+            hidePasswordAction: "Hide password",
             passwordSignIn: "Sign in",
             register: "Create an account",
             newPlayer: "New to Purrrfolio?",
             haveAccount: "Already have an account?",
             signingIn: "Signing in…",
             registering: "Creating account…",
-            credentialsInvalid: "Check your email and password and try again.",
-            registrationFailed: "Could not create an account with these details. If you already registered, sign in.",
+            credentialsInvalid: "Check your username and password and try again.",
+            loginTaken: "This username is taken. Choose another or sign in.",
+            registrationFailed: "Could not create the account. Check the username and password requirements.",
             connectTelegram: "Connect Telegram",
             telegramForStars: "Connect Telegram in Settings to receive Stars invoices.",
             telegramAlreadyLinked: "This Telegram account is already linked to a Purrrfolio profile.",
@@ -301,19 +305,23 @@
             authStoryTitle: "Собери коллекцию котиков",
             authStoryText: "Открывай паки, находи новых котиков и обменивайся дубликатами.",
             authAlternative: "или",
-            email: "Email",
+            accountLogin: "Логин",
+            accountLoginHint: "3–24 символа. Латинские буквы, цифры, точки, дефисы или подчёркивания.",
             password: "Пароль",
             passwordLength: "Минимум 15 символов.",
             showPassword: "Показать",
             hidePassword: "Скрыть",
+            showPasswordAction: "Показать пароль",
+            hidePasswordAction: "Скрыть пароль",
             passwordSignIn: "Войти",
             register: "Создать аккаунт",
             newPlayer: "Впервые в Purrrfolio?",
             haveAccount: "Уже есть аккаунт?",
             signingIn: "Входим…",
             registering: "Создаём аккаунт…",
-            credentialsInvalid: "Проверьте email и пароль и попробуйте ещё раз.",
-            registrationFailed: "Не удалось создать аккаунт с этими данными. Если вы уже регистрировались, войдите.",
+            credentialsInvalid: "Проверьте логин и пароль и попробуйте ещё раз.",
+            loginTaken: "Этот логин занят. Выберите другой или войдите.",
+            registrationFailed: "Не удалось создать аккаунт. Проверьте требования к логину и паролю.",
             connectTelegram: "Привязать Telegram",
             telegramForStars: "Привяжите Telegram в настройках, чтобы получать счета Stars.",
             telegramAlreadyLinked: "Этот Telegram уже привязан к профилю Purrrfolio.",
@@ -854,12 +862,12 @@
         var form = passwordForm(register);
         var toggle = el("button", { type: "button", className: "auth-switch", text: t(register ? "passwordSignIn" : "register") });
         toggle.addEventListener("click", function () {
-            var enteredEmail = form.elements.email.value;
+            var enteredLogin = form.elements.login.value;
             state.signUp = !register;
             renderView();
-            var email = document.getElementById("login-email");
-            email.value = enteredEmail;
-            email.focus();
+            var login = document.getElementById("login-name");
+            login.value = enteredLogin;
+            login.focus();
         });
         var panel = el("section", { className: "auth-panel", attrs: { "aria-labelledby": "auth-heading" } }, [
             el("h1", { text: t(register ? "register" : "signInTitle"), attrs: { id: "auth-heading" } }),
@@ -881,8 +889,10 @@
     }
 
     function passwordForm(register) {
-        var email = el("input", { type: "email", className: "search", attrs: {
-            id: "login-email", name: "email", autocomplete: "username", maxlength: "254", required: "required"
+        var login = el("input", { type: "text", className: "search", attrs: {
+            id: "login-name", name: "login", autocomplete: "username", autocapitalize: "none", spellcheck: "false",
+            minlength: "3", maxlength: "24", pattern: "[A-Za-z0-9][A-Za-z0-9_.\\-]{2,23}", required: "required",
+            "aria-describedby": register ? "login-hint" : null
         } });
         var password = el("input", { type: "password", className: "search", attrs: {
             id: "login-password", name: "password", autocomplete: register ? "new-password" : "current-password",
@@ -890,17 +900,21 @@
         } });
         if (register) password.minLength = 15;
         var visibility = el("button", { type: "button", className: "password-visibility", text: t("showPassword"), attrs: {
-            "aria-controls": "login-password"
+            "aria-controls": "login-password", "aria-label": t("showPasswordAction")
         } });
         visibility.addEventListener("click", function () {
             var visible = password.type === "password";
             password.type = visible ? "text" : "password";
             visibility.textContent = t(visible ? "hidePassword" : "showPassword");
+            visibility.setAttribute("aria-label", t(visible ? "hidePasswordAction" : "showPasswordAction"));
         });
         var message = el("p", { className: "auth-message error", attrs: { role: "status" } });
         var submit = el("button", { type: "submit", className: "action", text: t(register ? "register" : "passwordSignIn") });
         var form = el("form", { className: "password-form" }, [
-            el("div", { className: "auth-field" }, [el("label", { text: t("email"), attrs: { for: "login-email" } }), email]),
+            el("div", { className: "auth-field" }, [
+                el("label", { text: t("accountLogin"), attrs: { for: "login-name" } }), login,
+                register ? el("p", { className: "auth-hint", text: t("accountLoginHint"), attrs: { id: "login-hint" } }) : null
+            ]),
             el("div", { className: "auth-field" }, [
                 el("label", { text: t("password"), attrs: { for: "login-password" } }),
                 el("div", { className: "password-control" }, [password, visibility]),
@@ -918,10 +932,13 @@
                 method: "POST",
                 credentials: "same-origin",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: email.value, password: password.value, language: state.lang })
+                body: JSON.stringify({ login: login.value, password: password.value, language: state.lang })
             }).then(function (response) {
                 if (!response.ok) {
-                    message.textContent = t(response.status === 429 ? "tooMany" : register ? "registrationFailed" : "credentialsInvalid");
+                    var messageKey = register ? "registrationFailed" : "credentialsInvalid";
+                    if (response.status === 429) messageKey = "tooMany";
+                    if (register && response.status === 409) messageKey = "loginTaken";
+                    message.textContent = t(messageKey);
                     return;
                 }
                 password.value = "";

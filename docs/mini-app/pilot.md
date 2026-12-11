@@ -11,7 +11,7 @@ For public rollout, use the production bot and its production database.
 2. The test bot token, webhook secret and payment payload secret.
 3. Build `./gradlew test bootJar`. Copy the executable JAR to a release-specific path
    before running it with the `prod` profile, or build the `Dockerfile` image.
-   Verify PostgreSQL migrations through V26.
+   Verify PostgreSQL migrations through V27.
 4. Set `PUBLIC_BASE_URL` to the HTTPS origin, `TELEGRAM_BOT_USERNAME` to the test bot,
    and enable `MINIAPP_ENABLED=true` and `WEB_CLIENT_ENABLED=true`. Test browser login
    through BotFather `/setdomain` for that hostname. Set the webhook to `$PUBLIC_BASE_URL/bot`
@@ -27,7 +27,7 @@ Record the result of each item for the test deploy:
 - Bot menu button opens `/app`; the session is created without a second registration.
 - `/web/` opens in a normal browser. Sign in with the same Telegram account and compare
   balance, XP, packs and inventory with the Mini App after claiming a card.
-- Register a browser account with email and password. Open a starter pack, sign out and
+- Register a browser account with a username and password. Open a starter pack, sign out and
   sign back in. Confirm that an unlinked account is asked to connect Telegram for Stars.
   Link a Telegram identity new to this database and confirm that the Mini App sees the same progress.
 - Check mobile and desktop layout, browser sign-out, a shared card preview and a fresh

@@ -73,7 +73,7 @@ data class WebHomeDto(
 
 data class WebShareDto(val url: String)
 
-class WebCredentialsRequest(val email: String = "", val password: String = "", val language: String? = null)
+class WebCredentialsRequest(val login: String = "", val password: String = "", val language: String? = null)
 
 /**
  * Browser API.
@@ -128,8 +128,8 @@ class WebApiController(
 
     @PostMapping("/session/password")
     fun passwordSignIn(@RequestBody body: WebCredentialsRequest, request: HttpServletRequest): ResponseEntity<Void> {
-        val email = authenticateCredentialsRequest(body, request)
-        return signedIn(passwords.signIn(email, body.password, request.getHeader(HttpHeaders.USER_AGENT)))
+        val login = requireCredentialLogin(body, request)
+        return signedIn(passwords.signIn(login, body.password, request.getHeader(HttpHeaders.USER_AGENT)))
     }
 
     @PostMapping("/account")
@@ -138,8 +138,8 @@ class WebApiController(
         @CookieValue(REF_COOKIE_NAME, required = false) refCookie: String?,
         request: HttpServletRequest,
     ): ResponseEntity<Void> {
-        val email = authenticateCredentialsRequest(body, request)
-        return signedIn(passwords.signUp(email, body.password, body.language, refCookie, request.getHeader(HttpHeaders.USER_AGENT)))
+        val login = requireCredentialLogin(body, request)
+        return signedIn(passwords.signUp(login, body.password, body.language, refCookie, request.getHeader(HttpHeaders.USER_AGENT)))
     }
 
     @PostMapping("/me/telegram", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
@@ -479,16 +479,16 @@ class WebApiController(
         return context
     }
 
-    private fun authenticateCredentialsRequest(body: WebCredentialsRequest, request: HttpServletRequest): String {
+    private fun requireCredentialLogin(body: WebCredentialsRequest, request: HttpServletRequest): String {
         requireSameOrigin(request)
         rateLimiter.require("login:${clientAddress(request)}", properties.web.loginPerMinute, ONE_MINUTE)
-        val email = body.email.trim().lowercase()
-        if (email.length > 254 || !EMAIL.matches(email)) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid email")
+        val login = body.login.trim().lowercase()
+        if (!ACCOUNT_LOGIN.matches(login)) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid login")
         }
-        val emailKey = HexFormat.of().formatHex(TelegramLoginWidget.sha256(email))
-        rateLimiter.require("email:$emailKey", properties.web.loginPerMinute, ONE_MINUTE)
-        return email
+        val key = HexFormat.of().formatHex(TelegramLoginWidget.sha256(login))
+        rateLimiter.require("account-login:$key", properties.web.loginPerMinute, ONE_MINUTE)
+        return login
     }
 
     private fun signedIn(login: WebLogin): ResponseEntity<Void> =
@@ -575,7 +575,7 @@ class WebApiController(
         .build()
 
     private companion object {
-        val EMAIL = Regex("[a-z0-9.!#$%&'*+/=?^_{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+")
+        val ACCOUNT_LOGIN = Regex("[a-z0-9][a-z0-9_.-]{2,23}")
         val ONE_MINUTE: Duration = Duration.ofMinutes(1)
         const val REF_COOKIE_NAME = "purrrfolio_ref"
     }

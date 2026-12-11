@@ -339,18 +339,22 @@ class MiniAppPostgresIntegrationTest {
     }
 
     @Test
-    fun `email registration and sign in use the shared player without Telegram calls`() {
+    fun `username registration and sign in use the shared player without Telegram calls`() {
         val browser = browserMvc()
-        val email = "cat@example.com"
+        val login = "cat_whiskers"
         val password = "a long password for testing"
-        val requestBody = objectMapper.writeValueAsString(mapOf("email" to "Cat@Example.com", "password" to password))
+        val requestBody = objectMapper.writeValueAsString(mapOf("login" to "Cat_Whiskers", "password" to password))
         val signUp = post("/api/web/account")
             .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
             .contentType(MediaType.APPLICATION_JSON).content(requestBody)
+        browser.perform(post("/api/web/account").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""{"login":"cat@example.com","password":"$password"}"""))
+            .andExpect(status().isBadRequest)
         val created = browser.perform(signUp).andExpect(status().isSeeOther).andReturn()
         val session = browserCookie(created, WebAuthService.COOKIE_NAME)
         val csrf = browserCookie(created, WebAuthService.CSRF_COOKIE_NAME)
-        val account = checkNotNull(WebPasswordRepository(jdbc).find(email))
+        val account = checkNotNull(WebPasswordRepository(jdbc).find(login))
 
         assertThat(userRepository.findById(account.userId)?.telegramUserId).isNull()
         assertThat(account.hash).hasSize(32)
@@ -374,7 +378,7 @@ class MiniAppPostgresIntegrationTest {
             .header(WebAuthService.CSRF_HEADER, csrf.value)).andExpect(status().isNoContent)
         browser.perform(get("/api/web/home").cookie(session)).andExpect(status().isUnauthorized)
         browser.perform(post("/api/web/session/password").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
-            .contentType(MediaType.APPLICATION_JSON).content("""{"email":"$email","password":"wrong"}"""))
+            .contentType(MediaType.APPLICATION_JSON).content("""{"login":"$login","password":"wrong"}"""))
             .andExpect(status().isUnauthorized)
         browser.perform(post("/api/web/session/password").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
             .contentType(MediaType.APPLICATION_JSON).content(requestBody)).andExpect(status().isSeeOther)
@@ -386,7 +390,7 @@ class MiniAppPostgresIntegrationTest {
         val owner = registrationService.registerIfMissing(9001, "en", "direct").user
         val created = browser.perform(post("/api/web/account").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"email":"cat@example.com","password":"a long password for testing"}"""))
+            .content("""{"login":"cat_whiskers","password":"a long password for testing"}"""))
             .andExpect(status().isSeeOther).andReturn()
         val session = browserCookie(created, WebAuthService.COOKIE_NAME)
         val csrf = browserCookie(created, WebAuthService.CSRF_COOKIE_NAME)
@@ -400,7 +404,7 @@ class MiniAppPostgresIntegrationTest {
             browser.perform(link).andExpect(status().`is`(expectedStatus))
         }
 
-        val account = checkNotNull(WebPasswordRepository(jdbc).find("cat@example.com"))
+        val account = checkNotNull(WebPasswordRepository(jdbc).find("cat_whiskers"))
         assertThat(auth.authenticate(initData(9001)).user.id).isEqualTo(owner.id)
         assertThat(auth.authenticate(initData(9002)).user.id).isEqualTo(account.userId)
         assertThat(packLedgerRepository.getTotalAvailablePacks(account.userId)).isEqualTo(1)

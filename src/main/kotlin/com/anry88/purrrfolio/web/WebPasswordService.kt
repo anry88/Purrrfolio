@@ -28,7 +28,7 @@ class WebPasswordService(
     private val random = SecureRandom()
     private val transactions = TransactionTemplate(transactionManager)
 
-    fun signUp(email: String, password: String, language: String?, ref: String?, userAgent: String?): WebLogin {
+    fun signUp(login: String, password: String, language: String?, ref: String?, userAgent: String?): WebLogin {
         requireEnabled()
         if (password.length !in 15..128) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid password length")
         val locale = GameLocale.fromCode(language ?: "en")
@@ -37,19 +37,19 @@ class WebPasswordService(
         val hash = derive(password, salt, ITERATIONS)
         val session = checkNotNull(transactions.execute {
             val user = registration.registerBrowserPlayer(locale.code, source)
-            if (!passwords.create(email, WebPasswordAccount(user.id, salt, hash, ITERATIONS))) {
+            if (!passwords.create(login, WebPasswordAccount(user.id, salt, hash, ITERATIONS))) {
                 throw ResponseStatusException(HttpStatus.CONFLICT, "could not register this account")
             }
-            auth.newSession(user, email.substringBefore('@'), null, true, userAgent)
+            auth.newSession(user, login, null, true, userAgent)
         })
         metrics.registration(source)
         return session
     }
 
-    fun signIn(email: String, password: String, userAgent: String?): WebLogin {
+    fun signIn(login: String, password: String, userAgent: String?): WebLogin {
         requireEnabled()
         if (password.length !in 1..128) throw WebAuthException("invalid credentials")
-        val account = passwords.find(email)
+        val account = passwords.find(login)
         val actual = derive(password, account?.salt ?: DUMMY_SALT, account?.iterations ?: ITERATIONS)
         val matches = MessageDigest.isEqual(actual, account?.hash ?: DUMMY_HASH)
         val user = if (matches && account != null) users.findById(account.userId) else null
@@ -57,7 +57,7 @@ class WebPasswordService(
             metrics.webLogin(accepted = false)
             throw WebAuthException("invalid credentials")
         }
-        return auth.newSession(user, email.substringBefore('@'), null, false, userAgent)
+        return auth.newSession(user, login, null, false, userAgent)
     }
 
     private fun requireEnabled() {
