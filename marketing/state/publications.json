@@ -7889,6 +7889,27 @@
           "status": "failed_before_upload",
           "recorded_at": "2026-12-12T15:12:53.257540Z",
           "note": "Google rejected the channel OAuth refresh with HTTP 400 invalid_grant before resumable upload creation. No remote video ID or receipt exists."
+        },
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2026-12-12T15:35:05.792167Z",
+          "note": "Reserved after verified channel OAuth renewal, with the same checked master."
+        },
+        {
+          "platform": "youtube",
+          "status": "submitted",
+          "recorded_at": "2026-12-12T15:35:12.003922Z",
+          "note": "Logged immediately after the private upload receipt was written.",
+          "url": "https://www.youtube.com/watch?v=jHvv9T-HyzU"
+        },
+        {
+          "platform": "youtube",
+          "status": "public",
+          "recorded_at": "2026-12-12T15:36:15.966818Z",
+          "note": "Independent remote verification confirmed the channel, exact metadata, public status, custom thumbnail and four serving captions.",
+          "url": "https://www.youtube.com/watch?v=jHvv9T-HyzU",
+          "published_at": "2026-12-12T15:35:37Z"
         }
       ]
     }
