@@ -568,13 +568,10 @@ class GameService(
     private fun handlePackOpening(chatId: Long, user: User, fromGroupChat: Boolean = false, updateId: Long? = null) {
         // Telegram supplies update_id for all real updates; never consume an untrackable pack.
         if (updateId == null) return
-        when (val attempt = packOpeningTransactionService.open(user.id, currentGameDate(), fromGroupChat, updateId, chatId)) {
+        when (packOpeningTransactionService.open(user.id, currentGameDate(), fromGroupChat, updateId, chatId)) {
             PackOpeningAttempt.NoPacks -> telegramClient.sendMessage(chatId,
                 Messages.t("pack.noPacks", gameLocale(user)), buyPromptKeyboard(gameLocale(user)))
-            is PackOpeningAttempt.Opened -> {
-                gameMetrics.packOpened()
-                attempt.cards.forEach { gameMetrics.cardOpened(it.rarity.name, "pack") }
-            }
+            is PackOpeningAttempt.Opened -> Unit
         }
     }
 
@@ -620,8 +617,6 @@ class GameService(
             is FreeCardAttempt.Wait -> sendFreeCardWait(chatId, locale,
                 minutesUntilFreeCard(result.lastClaimedAt, now, properties.economy.freeCardIntervalHours), availablePacks)
             is FreeCardAttempt.Claimed -> {
-                gameMetrics.cardOpened(result.card.rarity.name, "free")
-                gameMetrics.freeCardClaimed()
                 sendCardReveal(chatId, user.id, result.card, result.isNew, locale,
                     if (availablePacks > 0) openPackKeyboard(locale, availablePacks) else null, logContext = "free card")
                 sendCollectionCompletionRewards(chatId, user, result.completedCollections)

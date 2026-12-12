@@ -107,7 +107,7 @@ class PackOpeningPostgresIntegrationTest {
         collectionService = CollectionService(catalog)
         packOpeningService = PackOpeningService(catalog)
         userRepository = UserRepository(jdbc)
-        userCardRepository = UserCardRepository(jdbc)
+        userCardRepository = UserCardRepository(jdbc, mock(GameMetrics::class.java))
         packLedgerRepository = PackLedgerRepository(jdbc)
         packOpeningReceiptRepository = PackOpeningReceiptRepository(jdbc)
         deliveries = PackDeliveryRepository(jdbc)

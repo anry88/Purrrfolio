@@ -25,6 +25,7 @@ import com.anry88.purrrfolio.models.PaymentStatus
 import com.anry88.purrrfolio.models.PaymentSupportStatus
 import com.anry88.purrrfolio.models.User
 import com.anry88.purrrfolio.observability.GameMetrics
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import com.anry88.purrrfolio.telegram.TelegramChatMember
 import com.anry88.purrrfolio.telegram.TelegramChatMemberUser
 import com.anry88.purrrfolio.telegram.TelegramClient
@@ -121,6 +122,7 @@ class MiniAppPostgresIntegrationTest {
     private lateinit var craftService: CraftService
     private lateinit var randomTradeService: RandomTradeService
     private lateinit var marketService: MarketService
+    private lateinit var drawRegistry: SimpleMeterRegistry
     private lateinit var marketMetrics: GameMetrics
     private lateinit var marketExpiry: MarketListingExpiryService
     private lateinit var query: MiniAppQueryService
@@ -157,7 +159,8 @@ class MiniAppPostgresIntegrationTest {
         val collectionService = CollectionService(catalog)
         val packOpeningService = PackOpeningService(catalog)
         userRepository = UserRepository(jdbc)
-        userCardRepository = UserCardRepository(jdbc)
+        drawRegistry = SimpleMeterRegistry()
+        userCardRepository = UserCardRepository(jdbc, GameMetrics(drawRegistry, jdbc))
         packLedgerRepository = PackLedgerRepository(jdbc)
         telegram = mock(TelegramClient::class.java)
         val receipts = PackOpeningReceiptRepository(jdbc)
@@ -509,6 +512,10 @@ class MiniAppPostgresIntegrationTest {
         val first = game.openPack(user, "pack-operation-1")
         val replay = game.openPack(user, "pack-operation-1")
 
+        assertThat(drawRegistry.get("purrrfolio.pack.opened").counter().count()).isEqualTo(1.0)
+        val draws = drawRegistry.get("purrrfolio.card.opened").tag("source", "pack").counters()
+        assertThat(draws.sumOf { it.count() }).isEqualTo(3.0)
+
         assertThat(first.status).isEqualTo("opened")
         assertThat(first.cards).hasSize(3)
         assertThat(replay.cards.map { it.id }).isEqualTo(first.cards.map { it.id })
@@ -575,7 +582,10 @@ class MiniAppPostgresIntegrationTest {
         val user = registrationService.registerIfMissing(9009, "en", "direct").user
 
         val claimed = game.claimFreeCard(user, "free-operation-1")
+        game.claimFreeCard(user, "free-operation-1")
         val immediate = game.claimFreeCard(user, "free-operation-2")
+        assertThat(drawRegistry.get("purrrfolio.card.claimed").counter().count()).isEqualTo(1.0)
+        assertThat(drawRegistry.get("purrrfolio.card.opened").tag("source", "free").counter().count()).isEqualTo(1.0)
         val botAfterCooldown = freeCards.claim(
             user.id,
             OffsetDateTime.now().plusHours(4),

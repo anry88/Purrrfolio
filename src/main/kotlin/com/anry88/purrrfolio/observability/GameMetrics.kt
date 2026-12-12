@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Low-cardinality Micrometer instruments for the Telegram UI plus
+ * Low-cardinality Micrometer instruments for all game clients plus
  * database-backed gauges refreshed once per minute.
  *
  * Mirrors the Frontline Nations operating pattern: event counters describe
@@ -78,7 +78,7 @@ class GameMetrics(
 
     fun craftMelted(rarity: String, points: Int) {
         registry.counter("purrrfolio.craft.melted", "rarity", rarity.lowercase()).increment()
-        registry.counter("purrrfolio.craft.points", "direction", "earned").increment(points.toDouble())
+        registry.counter("purrrfolio.craft.points.earned").increment(points.toDouble())
     }
 
     fun craftPackBuilt(packs: Int) {

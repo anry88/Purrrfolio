@@ -1,6 +1,9 @@
 package com.anry88.purrrfolio.repository
 
 import com.anry88.purrrfolio.models.UserCard
+import com.anry88.purrrfolio.observability.GameMetrics
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import com.anry88.purrrfolio.catalog.CardDefinition
 import com.anry88.purrrfolio.catalog.CardRarity
 import org.springframework.jdbc.core.JdbcTemplate
@@ -15,7 +18,10 @@ import org.springframework.transaction.support.TransactionTemplate
 enum class CardDrawSource { PACK, FREE_CARD }
 
 @Repository
-class UserCardRepository(private val jdbcTemplate: JdbcTemplate) {
+class UserCardRepository(
+    private val jdbcTemplate: JdbcTemplate,
+    private val metrics: GameMetrics,
+) {
     private val transactions = TransactionTemplate(DataSourceTransactionManager(requireNotNull(jdbcTemplate.dataSource)))
 
     private val userCardRowMapper = RowMapper { rs: ResultSet, _: Int ->
@@ -46,8 +52,20 @@ class UserCardRepository(private val jdbcTemplate: JdbcTemplate) {
 
     /** Only fresh draws award XP. The outer opening transaction also commits its receipt and cooldown/debit. */
     fun addDrawnCards(userId: Long, cards: List<CardDefinition>, source: CardDrawSource,
-                      updateId: Long?, receivedAt: OffsetDateTime = OffsetDateTime.now()) =
-        credit(userId, cards.map { it.id }, source.name.lowercase(), cards.associate { it.id to it.rarity }, updateId, receivedAt)
+                      updateId: Long?, receivedAt: OffsetDateTime = OffsetDateTime.now()) {
+        if (cards.isEmpty()) return
+        transactions.executeWithoutResult {
+            credit(userId, cards.map { it.id }, source.name.lowercase(), cards.associate { it.id to it.rarity }, updateId, receivedAt)
+            // All clients share this write. Receipt replays and inventory transfers skip it.
+            TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
+                override fun afterCommit() {
+                    val pack = source == CardDrawSource.PACK
+                    if (pack) metrics.packOpened() else metrics.freeCardClaimed()
+                    cards.forEach { metrics.cardOpened(it.rarity.name, if (pack) "pack" else "free") }
+                }
+            })
+        }
+    }
 
     private fun credit(userId: Long, cardIds: List<String>, source: String, rarities: Map<String, CardRarity>,
                        updateId: Long?, receivedAt: OffsetDateTime) {
