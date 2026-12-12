@@ -39,6 +39,8 @@ const selectedCards = [
   "treasure-hunter.png",
   "worm-friend.png",
   "octopus-puzzle.png",
+  "opera-diva.png",
+  "triangle-player.png",
 ];
 
 const selectedHostFrames = [

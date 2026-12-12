@@ -7705,6 +7705,192 @@
           "published_at": "2026-12-11T21:13:31Z"
         }
       ]
+    },
+    "youtube-short-20261212-saturday-01": {
+      "manifest": {
+        "expected_channel_id": "UCNugnVbVAECNpMc8oWetZOg",
+        "description_policy": "organic_handle_only",
+        "audio_policy": "required_cleared_instrumental",
+        "creative": {
+          "content_type": "short",
+          "concept_family": "choose_your_favorite",
+          "visual_grammar": "theater_double_bill_to_solo_posters_and_encore",
+          "hook_style": "one_open_audition_spot_for_two_performers",
+          "duration_seconds": 27,
+          "card_count": 2,
+          "candidate_count": 4,
+          "cards": [
+            "opera-diva",
+            "triangle-player"
+          ],
+          "theme_id": "music-dance",
+          "editorial": {
+            "topic": "viewer_choice",
+            "premise": "Two cats audition for the last place in an imaginary band. Opera Diva arrives dressed for a sold-out house.",
+            "payoff": "Triangle Player gives a delighted one-note audition. The viewer gets to cast the final spot.",
+            "player_appeal": "Two distinct Music & Dance personalities give viewers an Epic or Common favorite to collect in Telegram."
+          }
+        },
+        "audio": {
+          "track_id": "feel-good-island",
+          "arrangement_id": "feel-good-island",
+          "title": "Feel good island",
+          "artist": "Brandon75689",
+          "source_type": "cc0_curated",
+          "source_reference": "https://opengameart.org/sites/default/files/island_0.ogg",
+          "license": "CC0 1.0 Universal",
+          "license_evidence": "https://opengameart.org/content/feel-good-island",
+          "attribution_required": false,
+          "source_sha256": "e8e5a246faa95cdb7bb86fa7c62edfc4636749cabe83d158f43bd62c366cdc9d",
+          "mood_evidence": "Comical piano and marimba; author describes a soothing comic mood. Avoid passages where percussion competes with speech.",
+          "theme_mood": "playful",
+          "selection_reason": "A lightly comic piano and marimba phrase gives the two auditions a friendly pace, leaving the one-note punchline to the host.",
+          "mood_tags": [
+            "playful"
+          ],
+          "file": "marketing/video/public/audio/generated/youtube-short-20261212-saturday-01-music.wav",
+          "excerpt_start_seconds": 14.0,
+          "excerpt_duration_seconds": 27.0,
+          "target_integrated_lufs": -28.5,
+          "fade_in_seconds": 0.7,
+          "fade_out_seconds": 0.9,
+          "measured_integrated_lufs": -28.5,
+          "measured_true_peak_dbfs": -15.2,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "duck_under_speech_db": 3,
+          "playback_review": "Direct listening was unavailable in the client. Applied the documented November 30 owner direction to validate the verified source, mood and mix with measurements.",
+          "checked_bed_integrated_lufs": -28.68,
+          "checked_bed_true_peak_dbtp": -15.24,
+          "final_integrated_lufs": -18.8,
+          "final_true_peak_dbtp": -4.91,
+          "measured_speech_duck_db_range": [
+            3.0,
+            3.0
+          ],
+          "encoded_voice_bed_correlation_min": 0.9754,
+          "encoded_audio_offset_ms": 42.625
+        },
+        "narration": {
+          "voice": "Purrcy, local Kokoro am_fenrir at speed 0.91",
+          "voice_id": "am_fenrir",
+          "speed": 0.91,
+          "source": "marketing/video/scripts/prepare-kokoro-voice.py, local Kokoro-82M, marketing/runs/youtube-short-20261212-saturday-01/narration.txt",
+          "processing": "+2.2 dB at 180 Hz, -1.4 dB at 3 kHz, gentle 1.8:1 compression, then -18 LUFS / -3 dBTP",
+          "file": "marketing/video/public/audio/generated/youtube-short-20261212-saturday-01-voice.wav",
+          "duration_seconds": 24.2,
+          "start_seconds": 0.2,
+          "timeline_end_seconds": 24.4,
+          "caption_source": "marketing/runs/youtube-short-20261212-saturday-01/captions/en.json",
+          "caption_timestamps_ms": [
+            [
+              425,
+              4413
+            ],
+            [
+              4413,
+              7850
+            ],
+            [
+              8375,
+              13300
+            ],
+            [
+              13300,
+              15975
+            ],
+            [
+              16500,
+              19800
+            ],
+            [
+              19800,
+              21438
+            ],
+            [
+              21438,
+              24300
+            ]
+          ],
+          "measured_integrated_lufs": -18.45,
+          "measured_true_peak_dbfs": -3.0
+        },
+        "thumbnail": {
+          "file": "marketing/video/out/youtube-short-20261212-saturday-01/thumbnail-solo.jpg",
+          "layout": "triangle_player_face_and_instrument_close_up",
+          "hook": "One note?!",
+          "safe_crop": "centered_4_5",
+          "candidates": [
+            "marketing/video/out/youtube-short-20261212-saturday-01/thumbnail-solo.jpg",
+            "marketing/video/out/youtube-short-20261212-saturday-01/thumbnail-pair.jpg"
+          ],
+          "selection_reason": "The close crop keeps Triangle Player’s delighted expression and triangle legible on a phone."
+        },
+        "campaign": {
+          "source": "yt_short_20261212_cat_band_auditions"
+        },
+        "video_file": "marketing/video/out/youtube-short-20261212-saturday-01/video.mp4",
+        "notify_subscribers": true,
+        "snippet": {
+          "title": "Two Cats Audition for My Band | Purrrfolio #Shorts",
+          "description": "Two cat musicians audition in this Music & Dance card story from the Purrrfolio Telegram collectible card game. Would you give the last spot to Opera Diva or Triangle Player?\n\nFind @PurrrfolioBot in Telegram.\n\n#Purrrfolio #CatCards #Shorts",
+          "tags": [
+            "Purrrfolio",
+            "cat cards",
+            "Music & Dance collection",
+            "Opera Diva",
+            "Triangle Player",
+            "Telegram collectible card game",
+            "YouTube Shorts"
+          ],
+          "categoryId": "20",
+          "defaultLanguage": "en"
+        },
+        "status": {
+          "privacyStatus": "public",
+          "embeddable": true,
+          "license": "youtube",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false
+        },
+        "captions": [
+          {
+            "language": "en",
+            "name": "English",
+            "file": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/en.srt"
+          },
+          {
+            "language": "ru",
+            "name": "Русский",
+            "file": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/ru.srt"
+          },
+          {
+            "language": "tr",
+            "name": "Türkçe",
+            "file": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/tr.srt"
+          },
+          {
+            "language": "id",
+            "name": "Bahasa Indonesia",
+            "file": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/id.srt"
+          }
+        ]
+      },
+      "media_sha256": "659e5aa8afa49d4e51781c1420b9b7ccf00e78713969090446c37f0895597497",
+      "events": [
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2026-12-12T15:11:56.865222Z",
+          "note": "Reserved after Saturday preflight and final master verification."
+        },
+        {
+          "platform": "youtube",
+          "status": "failed_before_upload",
+          "recorded_at": "2026-12-12T15:12:53.257540Z",
+          "note": "Google rejected the channel OAuth refresh with HTTP 400 invalid_grant before resumable upload creation. No remote video ID or receipt exists."
+        }
+      ]
     }
   },
   "cleanup_events": [
