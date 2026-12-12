@@ -358,9 +358,21 @@
         else TG.BackButton.show();
     }
 
+    // A wrapped card title and the mobile dock both change the space left for the artwork.
+    function sizeCard() {
+        var view = document.getElementById('view');
+        if (!view) return;
+        var top = view.getBoundingClientRect().top + window.scrollY;
+        var dock = appEl.querySelector('.sc-dock');
+        view.style.setProperty('--card-insets', Math.ceil(top + (dock ? dock.offsetHeight : 0) + 12) + 'px');
+    }
+
+    var cardObserver = window.ResizeObserver && new ResizeObserver(sizeCard);
+
     function renderShell(title, subtitle, options) {
         options = options || {};
         var screen = currentScreen().name;
+        if (cardObserver) cardObserver.disconnect();
         var core = ["home", "pack", "album", "collection"].includes(screen);
         appEl.innerHTML =
             '<header class="sc-header">' +
@@ -374,6 +386,14 @@
                 '<button class="icon-btn" type="button" data-action="refresh" aria-label="' + esc(t('refresh')) + '">⟳</button></div>') +
             '<div class="main" id="view" tabindex="-1"><div class="empty">' + esc(t('loading')) + '</div></div></main>' +
             navHtml('sc-nav sc-dock');
+        if (screen === 'card' || screen === 'freecard') {
+            sizeCard();
+            if (cardObserver) {
+                appEl.querySelectorAll('.sc-header, .sc-section-header, .sc-dock').forEach(function (el) {
+                    cardObserver.observe(el);
+                });
+            }
+        }
         return document.getElementById('view');
     }
 

@@ -259,11 +259,16 @@ button { font: inherit; color: inherit; }
 /* ---- card detail ---- */
 
 .card-hero { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.card-hero img {
-    width: min(72vw, 300px);
+.card-hero > img, .card-hero > .sc-back {
+    --viewport: var(--tg-viewport-height, 100vh);
+    --available: calc(min(100dvh, var(--viewport)) - var(--card-insets, 230px));
+    width: min(100%, 340px, calc(var(--available) * 2 / 3));
+    height: auto;
     aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border-radius: 20px;
+}
+.card-hero img {
+    object-fit: contain;
+    border-radius: 5% / 3.333%;
     border: 1px solid var(--line);
     box-shadow: var(--shadow);
 }
