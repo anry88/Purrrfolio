@@ -83,13 +83,24 @@ class TelegramInitDataTest {
     }
 
     @Test
-    fun `a signature field is ignored when building the data check string`() {
-        val base = initData(42)
-        val withSignature = "$base&signature=ignored"
+    fun `bot token HMAC covers signature and the original extended user JSON`() {
+        val signed = initData(42, signature = "test_-abc")
+        val result = TelegramInitData.validate(signed, botToken, now, 86_400, objectMapper)
 
-        val result = TelegramInitData.validate(withSignature, botToken, now, 86_400, objectMapper)
+        assertThat((result as TelegramInitData.Result.Ok).data.user.id).isEqualTo(42)
+    }
 
-        assertThat(result).isInstanceOf(TelegramInitData.Result.Ok::class.java)
+    @Test
+    fun `changing removing or appending a signature invalidates the hash`() {
+        val signed = initData(42, signature = "test_-abc")
+        for (changed in listOf(
+            signed.replace("test_-abc", "modified"),
+            signed.replace("&signature=test_-abc", ""),
+            initData(42) + "&signature=extra",
+        )) {
+            assertThat(TelegramInitData.validate(changed, botToken, now, 86_400, objectMapper))
+                .isEqualTo(TelegramInitData.Result.Invalid("hash mismatch"))
+        }
     }
 
     private fun initData(
@@ -98,12 +109,14 @@ class TelegramInitDataTest {
         firstName: String = "Tester",
         authDate: OffsetDateTime = now,
         token: String = botToken,
+        signature: String? = null,
     ): String {
         val fields = linkedMapOf(
             "auth_date" to authDate.toEpochSecond().toString(),
             "query_id" to "AAH-test",
-            "user" to """{"id":$userId,"first_name":"$firstName","language_code":"en"}""",
+            "user" to """{"id":$userId,"first_name":"$firstName","language_code":"en","allows_write_to_pm":true,"photo_url":"https://example.org/a.jpg"}""",
         )
+        if (signature != null) fields["signature"] = signature
         if (startParam != null) fields["start_param"] = startParam
         val dataCheckString = fields.toSortedMap().entries.joinToString("\n") { (key, value) -> "$key=$value" }
         val secret = hmac("WebAppData".toByteArray(StandardCharsets.UTF_8), token.toByteArray(StandardCharsets.UTF_8))

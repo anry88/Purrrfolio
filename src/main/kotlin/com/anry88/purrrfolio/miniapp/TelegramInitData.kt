@@ -1,5 +1,6 @@
 package com.anry88.purrrfolio.miniapp
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -59,8 +60,9 @@ object TelegramInitData {
             ?: return Result.Invalid("missing auth_date")
         val userJson = pairs["user"]?.firstOrNull() ?: return Result.Invalid("missing user")
 
+        // Bot-token HMAC covers signature too. Only third-party Ed25519 verification omits it.
         val dataCheckString = pairs
-            .filterKeys { it != "hash" && it != "signature" }
+            .filterKeys { it != "hash" }
             .toSortedMap()
             .entries
             .joinToString("\n") { (key, values) -> "$key=${values.first()}" }
@@ -130,6 +132,7 @@ object TelegramInitData {
 }
 
 /** Jackson DTO for the `user` field; snake_case matches Telegram's payload. */
+@JsonIgnoreProperties(ignoreUnknown = true)
 internal data class TelegramWebAppUser(
     val id: Long = 0,
     val first_name: String? = null,

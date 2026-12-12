@@ -137,8 +137,8 @@
         you: ['вы', 'you'],
         networkError: ['Нет связи. Проверьте соединение.', 'No connection. Check your network.'],
         expiredTitle: ['Сессия истекла', 'Session expired'],
-        expiredText: ['Откройте Purrrfolio заново из Telegram.', 'Reopen Purrrfolio from Telegram.'],
-        reopen: ['Открыть заново', 'Reopen'],
+        signInFailed: ['Не удалось войти', 'Couldn’t sign in'],
+        relaunchText: ['Закройте это окно и снова запустите игру из чата с ботом.', 'Close this window and start the game again from the bot chat.'],
         outsideTitle: ['Откройте в Telegram', 'Open in Telegram'],
         outsideText: ['Purrrfolio работает внутри Telegram: откройте бота и нажмите кнопку приложения.', 'Purrrfolio runs inside Telegram: open the bot and tap the app button.'],
         openBot: ['Открыть бота', 'Open the bot'],
@@ -236,14 +236,11 @@
             headers: headers,
             body: options.body === undefined ? undefined : JSON.stringify(options.body)
         }).then(function (res) {
-            if (res.status === 401) {
-                renderExpired();
-                throw new ApiError(401, 'unauthorized');
-            }
             if (!res.ok) {
                 return res.text().then(function (text) {
                     var message = '';
                     try { message = (JSON.parse(text) || {}).message || ''; } catch (e) { message = ''; }
+                    if (res.status === 401) renderAuthError(message === 'init data expired');
                     throw new ApiError(res.status, message);
                 });
             }
@@ -972,6 +969,9 @@
 
     function handleAction(action, id, element) {
         switch (action) {
+            case 'close-app':
+                TG.close();
+                return;
             case 'back':
                 goBack();
                 return;
@@ -1303,11 +1303,15 @@
         }).catch(function () { /* keep the default link */ });
     }
 
-    function renderExpired() {
-        var bot = 'https://t.me/PurrrfolioBot';
-        appEl.innerHTML = '<div class="screen-message"><div style="font-size:3rem" aria-hidden="true">⏳</div>' +
-            '<h1>' + esc(t('expiredTitle')) + '</h1><p>' + esc(t('expiredText')) + '</p>' +
-            '<a class="btn primary" href="' + bot + '">' + esc(t('reopen')) + '</a></div>';
+    function renderAuthError(expired) {
+        modalEl.hidden = true;
+        appEl.innerHTML = '<div class="screen-message"><div style="font-size:3rem" aria-hidden="true">' +
+            (expired ? '⏳' : '🐾') + '</div><h1>' + esc(t(expired ? 'expiredTitle' : 'signInFailed')) +
+            '</h1><p>' + esc(t('relaunchText')) + '</p>' +
+            (TG && TG.close ? '<button class="btn primary" type="button" data-action="close-app">' +
+                esc(t('close')) + '</button>' : '') + '</div>';
+        if (TG && TG.BackButton) TG.BackButton.hide();
+        if (TG && TG.disableClosingConfirmation) TG.disableClosingConfirmation();
     }
 
     function parseChatId() {
@@ -1329,6 +1333,9 @@
             renderOutside();
             return;
         }
+        // Only choose the boot screen language until the server returns the player profile.
+        var user = TG.initDataUnsafe && TG.initDataUnsafe.user;
+        state.locale = /^ru/i.test((user && user.language_code) || navigator.language) ? 'ru' : 'en';
         applyTheme();
         try {
             TG.ready();

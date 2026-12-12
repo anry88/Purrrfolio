@@ -1468,6 +1468,7 @@ class MiniAppPostgresIntegrationTest {
         val fields = linkedMapOf(
             "auth_date" to authDate.toEpochSecond().toString(),
             "query_id" to "AAH-test",
+            "signature" to "fixture_signature-123",
             "user" to """{"id":$userId,"first_name":"Tester","language_code":"en"}""",
         )
         if (startParam != null) fields["start_param"] = startParam
