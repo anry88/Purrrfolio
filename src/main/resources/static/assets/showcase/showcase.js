@@ -19,6 +19,12 @@
         }
     };
 
+    // The Mini App replaces its header on navigation.
+    document.addEventListener("click", function (event) {
+        var menu = document.querySelector(".sc-menu[open]");
+        if (menu && !menu.contains(event.target)) menu.open = false;
+    }, true);
+
     function element(tag, className, content) {
         var item = document.createElement(tag);
         if (className) item.className = className;
