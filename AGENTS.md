@@ -130,6 +130,10 @@ You usually need to touch:
   secrets, `.env`, or `application-local.yml`.
 - Build Purrrfolio release images on the Mac in local Docker Desktop, targeting `linux/amd64`.
   Send the finished image to HDC with `docker image save` and `docker image load`. Run image builds on the Mac for HDC releases.
+- Stage any release tar on HDC under `D:\Apps\Purrrfolio\releases` and remove it after a verified load.
+  Once the new container is healthy and both clients respond, remove superseded Purrrfolio
+  release tags by name. Preserve the active release, one rollback image and every image referenced
+  by a running or stopped container. Avoid accumulating archives, global prune commands and forced image removal.
 
 ## Update Rules
 
