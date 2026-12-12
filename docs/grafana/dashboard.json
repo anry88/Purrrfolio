@@ -946,7 +946,14 @@
           "legendFormat": "{{method}} {{uri}}",
           "range": true
         }
-      ]
+      ],
+      "options": {
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
       "type": "timeseries",
@@ -976,7 +983,14 @@
           "legendFormat": "{{status}} · {{method}} {{uri}}",
           "range": true
         }
-      ]
+      ],
+      "options": {
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
       "type": "timeseries",
@@ -1006,7 +1020,14 @@
           "legendFormat": "{{method}} {{uri}}",
           "range": true
         }
-      ]
+      ],
+      "options": {
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
       "type": "row",
@@ -1049,7 +1070,14 @@
           "legendFormat": "{{method}} {{uri}}",
           "range": true
         }
-      ]
+      ],
+      "options": {
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
       "type": "timeseries",
@@ -1079,7 +1107,14 @@
           "legendFormat": "{{status}} · {{method}} {{uri}}",
           "range": true
         }
-      ]
+      ],
+      "options": {
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
       "type": "timeseries",
@@ -1109,7 +1144,14 @@
           "legendFormat": "{{method}} {{uri}}",
           "range": true
         }
-      ]
+      ],
+      "options": {
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
 }
