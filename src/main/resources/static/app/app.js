@@ -47,7 +47,7 @@
         points: ['Очки', 'Points'],
         openPack: ['Открыть набор', 'Open pack'],
         openAnother: ['Открыть ещё набор', 'Open another pack'],
-        freeCard: ['Бесплатная карта', 'Free card'],
+        freeCard: ['Бесплатная карточка', 'Free card'],
         craft: ['Крафт', 'Craft'],
         trade: ['Обмен', 'Trade'],
         market: ['Биржа', 'Market'],
@@ -87,7 +87,7 @@
         melted: ['Разобрано', 'Melted'],
         packsBuilt: ['Собрано наборов', 'Packs built'],
         tradePool: ['В общем пуле', 'In the shared pool'],
-        tradeHint: ['Дубликат уходит в общий пул и меняется на карту другого игрока.', 'A duplicate enters the shared pool and swaps with another player.'],
+        tradeHint: ['Дубликат уходит в общий пул и меняется на карточку другого игрока.', 'A duplicate enters the shared pool and swaps with another player.'],
         returnCard: ['Вернуть', 'Return'],
         waiting: ['Ожидает', 'Waiting'],
         matched: ['Обмен состоялся', 'Trade matched'],
@@ -102,7 +102,7 @@
         noListings: ['Лотов нет', 'No listings'],
         noOffers: ['Предложений нет', 'No offers'],
         page: ['Стр.', 'Page'],
-        bundles: ['Наборы карт', 'Pack bundles'],
+        bundles: ['Наборы карточек', 'Pack bundles'],
         buy: ['Купить', 'Buy'],
         stars: ['Stars', 'Stars'],
         paid: ['Оплачено', 'Paid'],
@@ -145,13 +145,13 @@
         saved: ['Сохранено', 'Saved'],
         shareReady: ['Ссылка готова', 'Link ready'],
         notOwned: ['Карточка не в альбоме', 'Card is not in your album'],
-        lockedCard: ['Закрытая карта', 'Hidden card'],
+        lockedCard: ['Закрытая карточка', 'Hidden card'],
         helpText: [
-            'Открывайте наборы, собирайте коллекции и обменивайте дубликаты. XP растёт за каждую полученную карту: обычная 1, необычная 2, редкая 3, эпическая 5, мифическая 8, легендарная 12. Передачи и возвраты XP не дают.',
+            'Открывайте наборы, собирайте коллекции и обменивайте дубликаты. XP растёт за каждую полученную карточку: обычная 1, необычная 2, редкая 3, эпическая 5, мифическая 8, легендарная 12. Передачи и возвраты XP не дают.',
             'Open packs, complete collections and trade duplicates. XP grows with every card you draw: Common 1, Uncommon 2, Rare 3, Epic 5, Mythic 8, Legendary 12. Transfers and returns award no XP.'
         ],
         helpRules: [
-            'Дубликат можно разобрать (каждые 15 очков — набор), отдать в случайный обмен или выставить на биржу. Последняя копия остаётся в альбоме. Special-карты остаются в альбоме после конца сезона.',
+            'Дубликат можно разобрать (каждые 15 очков — набор), отдать в случайный обмен или выставить на биржу. Последняя копия остаётся в альбоме. Карточки из Special-коллекций остаются в альбоме после конца сезона.',
             'A duplicate can be melted (15 points build a pack), offered to a random trade or listed on the market. Your last copy always stays in the album. Special cards stay after their season ends.'
         ]
     };

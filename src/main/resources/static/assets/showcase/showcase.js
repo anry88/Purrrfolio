@@ -14,8 +14,8 @@
             home: "Домой", menu: "Ещё", packTitle: "Откройте набор", myCollection: "Моя коллекция",
             openAlbum: "Посмотреть альбом", album: "Альбом", collections: "Все коллекции",
             opened: "Набор открыт", fresh: "Новая", duplicate: "Дубликат", inAlbum: "Смотреть в альбоме",
-            noPacks: "Наборов пока нет", shop: "Получить наборы", free: "Бесплатная карта", claim: "Забрать", ready: "Можно забрать", next: "До получения",
-            hidden: "Закрытая карта"
+            noPacks: "Наборов пока нет", shop: "Получить наборы", free: "Бесплатная карточка", claim: "Забрать", ready: "Можно забрать", next: "До получения",
+            hidden: "Закрытая карточка"
         }
     };
 
@@ -52,7 +52,7 @@
     }
 
     function cardCount(locale, owned, total) {
-        return locale === "ru" ? owned + " из " + total + " карт" : owned + " of " + total + " cards";
+        return locale === "ru" ? owned + " из " + total + " карточек" : owned + " of " + total + " cards";
     }
 
     function meter(owned, total, label) {
@@ -203,7 +203,7 @@
         });
         var duplicates = cards.length - newCount;
         var summary = locale === "ru"
-            ? count(locale, newCount, "новая карта", "новые карты", "новых карт") + " · " +
+            ? count(locale, newCount, "новая карточка", "новые карточки", "новых карточек") + " · " +
                 count(locale, duplicates, "дубликат", "дубликата", "дубликатов")
             : count(locale, newCount, "new card", "new cards", "new cards") + " · " +
                 count(locale, duplicates, "duplicate", "duplicates", "duplicates");
