@@ -1084,12 +1084,11 @@
             view.appendChild(packOpener(view, data.profile));
             var overview = showcase.collectionPreview(state.lang, data.profile,
                 showcase.action(words.openAlbum, "#/album", true));
-            view.appendChild(overview.section);
-            var free = el("a", {
-                className: "sc-free-link", href: "#/freecard",
-                text: showcase.freeCardText(state.lang, data.freeCard)
+            var free = showcase.freeCardPanel(state.lang, data.freeCard);
+            free.button.addEventListener("click", function () {
+                claimFreeCard(view, free.button, free.status);
             });
-            view.appendChild(el("div", { className: "sc-free-entry" }, [free]));
+            view.append(free.section, overview.section);
             fillShelf(overview.shelf, data.profile);
         }).catch(function (error) {
             if (token !== state.renderToken || error.code === 401) return;
@@ -1547,6 +1546,8 @@
     }
 
     function claimFreeCard(view, button, status) {
+        var token = state.renderToken;
+        var label = button.textContent;
         button.disabled = true;
         button.setAttribute("aria-busy", "true");
         button.textContent = t("claiming");
@@ -1554,8 +1555,9 @@
         api("/api/web/freecard", { method: "POST", body: { operationId: pendingOperation("freecard") } })
             .then(function (result) {
                 clearOperation("freecard");
+                if (token !== state.renderToken) return;
                 if (result.status !== "claimed" || !result.card) {
-                    clear(view);
+                    if (state.route === "home") return renderView();
                     drawFreeCard(view, { freeCard: { available: false, nextAvailableAt: result.nextAvailableAt } });
                     return;
                 }
@@ -1563,12 +1565,19 @@
                 cache.collection = null;
                 cache.collectionId = null;
                 state.profile = null;
+                if (state.route === "home") {
+                    window.history.pushState(null, "", "#/freecard");
+                    readRoute();
+                    renderNav();
+                    view.dataset.screen = state.route;
+                    window.scrollTo(0, 0);
+                }
                 drawFreeCardResult(view, result);
             })
             .catch(function (error) {
                 button.disabled = false;
                 button.removeAttribute("aria-busy");
-                button.textContent = t("claimCard");
+                button.textContent = label;
                 if (error.code === 401) return;
                 status.textContent = errorText(error);
             });

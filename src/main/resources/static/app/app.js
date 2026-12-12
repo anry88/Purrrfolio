@@ -489,11 +489,9 @@
             state.profile = profile;
             var words = showcase.words(state.locale);
             var overview = showcase.collectionPreview(state.locale, profile, screenAction(words.openAlbum, 'album', true));
-            var free = showcase.element('button', 'sc-free-link', showcase.freeCardText(state.locale, profile.freeCard));
-            free.type = 'button';
-            free.dataset.nav = 'freecard';
-            view.replaceChildren(packOpener(profile), overview.section,
-                showcase.element('div', 'sc-free-entry', [free]));
+            var free = showcase.freeCardPanel(state.locale, profile.freeCard);
+            free.button.dataset.action = 'claim-free';
+            view.replaceChildren(packOpener(profile), free.section, overview.section);
             fillShelf(overview.shelf, profile);
         });
     };
@@ -1028,9 +1026,10 @@
                     var op = opId('free');
                     return api('/free-card', { method: 'POST', body: groupBody(op) }).then(function (result) {
                         clearOp('free');
+                        if (!element.isConnected) return;
                         if (result.status === 'claimed' && result.card) {
                             state.freeReveal = result;
-                            route();
+                            if (currentScreen().name === 'freecard') route(); else nav('freecard');
                         } else {
                             toast(t('claimed'));
                             route();

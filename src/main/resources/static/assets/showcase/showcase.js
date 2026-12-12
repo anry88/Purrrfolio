@@ -7,14 +7,14 @@
             home: "Home", menu: "More", packTitle: "Open a pack", myCollection: "My collection",
             openAlbum: "View album", album: "Album", collections: "All collections",
             opened: "Pack opened", fresh: "New", duplicate: "Duplicate", inAlbum: "View in album",
-            noPacks: "No packs left", shop: "Get packs", free: "Free card", claim: "Claim a free card",
+            noPacks: "No packs left", shop: "Get packs", free: "Free card", claim: "Claim", ready: "Ready to claim", next: "Next card in",
             hidden: "Hidden card"
         },
         ru: {
             home: "Домой", menu: "Ещё", packTitle: "Откройте набор", myCollection: "Моя коллекция",
             openAlbum: "Посмотреть альбом", album: "Альбом", collections: "Все коллекции",
             opened: "Набор открыт", fresh: "Новая", duplicate: "Дубликат", inAlbum: "Смотреть в альбоме",
-            noPacks: "Наборов пока нет", shop: "Получить наборы", free: "Бесплатная карта", claim: "Забрать бесплатную карту",
+            noPacks: "Наборов пока нет", shop: "Получить наборы", free: "Бесплатная карта", claim: "Забрать", ready: "Можно забрать", next: "До получения",
             hidden: "Закрытая карта"
         }
     };
@@ -113,14 +113,38 @@
         return { section: section, shelf: shelf };
     }
 
-    function freeCardText(locale, free) {
+    function freeCardPanel(locale, free) {
         var words = TEXT[locale];
-        if (free.available) return words.claim;
-        var minutes = Math.ceil((Date.parse(free.nextAvailableAt) - Date.now()) / 60000);
-        if (!Number.isFinite(minutes) || minutes <= 0) return words.free;
-        var hours = Math.floor(minutes / 60);
-        var time = (hours ? hours + (locale === "ru" ? " ч " : "h ") : "") + minutes % 60 + (locale === "ru" ? " мин" : "m");
-        return words.free + (locale === "ru" ? " · через " : " · in ") + time;
+        var button = action(words.claim);
+        var timer = element("span", "sc-free-time");
+        timer.setAttribute("role", "timer");
+        timer.setAttribute("aria-live", "off");
+        var label = element("p", "sc-subtitle");
+        var status = element("p", "sc-pack-status");
+        status.setAttribute("role", "status");
+        var section = element("section", "sc-free-entry", [
+            back(false),
+            element("div", "sc-free-copy", [element("h2", "sc-display", words.free), label, status]),
+            timer
+        ]);
+        var due = Date.parse(free.nextAvailableAt);
+        function tick() {
+            var seconds = Math.ceil((due - Date.now()) / 1000);
+            if (free.available || seconds <= 0) {
+                label.textContent = words.ready;
+                timer.replaceWith(button);
+                return;
+            }
+            if (!Number.isFinite(seconds)) return;
+            label.textContent = words.next;
+            timer.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+                .map(function (part) { return String(part).padStart(2, "0"); }).join(":");
+            window.setTimeout(function () {
+                if (section.isConnected) tick();
+            }, 1000);
+        }
+        tick();
+        return { section: section, button: button, status: status };
     }
 
     function collectionCard(locale, card, control) {
@@ -210,7 +234,7 @@
     window.PurrrfolioShowcase = {
         words: function (locale) { return TEXT[locale]; },
         element: element, action: action, art: art, back: back,
-        opener: opener, collectionPreview: collectionPreview, freeCardText: freeCardText,
+        opener: opener, collectionPreview: collectionPreview, freeCardPanel: freeCardPanel,
         collectionCard: collectionCard, ownedFirst: ownedFirst, album: album, reveal: reveal
     };
 })();

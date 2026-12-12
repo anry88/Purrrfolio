@@ -254,9 +254,22 @@ button.sc-brand { padding: 0; background: transparent; border: 0; cursor: pointe
 .sc-home-shelf { display: flex; gap: 19px; padding-right: 37px; }
 .sc-card-art { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 8px; }
 .sc-home-shelf .sc-card-art { width: 104px; }
-.sc-free-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-decoration: none; font: 400 14px/1.35 var(--sc-body); }
-button.sc-free-link { border: 0; padding: 0; background: transparent; cursor: pointer; }
-.sc-free-link:hover { color: var(--ink); text-decoration: underline; }
+.sc-free-entry {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    align-items: center;
+    gap: 22px;
+    margin-top: 16px;
+    padding: 18px 7.46%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+.sc-free-entry .sc-back { transform: rotate(-8deg); border-radius: 7px; }
+.sc-free-entry .sc-display { font-size: 23px; }
+.sc-free-entry .sc-subtitle { margin-top: 4px; font-size: 15px; }
+.sc-free-entry .sc-action { min-width: 132px; }
+.sc-free-time { font: 700 23px/1.2 var(--sc-body); font-variant-numeric: tabular-nums; color: var(--link); }
 
 .sc-progress { display: block; width: 100%; height: 5px; border: 0; border-radius: 9px; background: var(--line); accent-color: var(--accent); overflow: hidden; appearance: none; }
 .sc-progress::-webkit-progress-bar { background: var(--line); }
@@ -344,8 +357,11 @@ button.sc-free-link { border: 0; padding: 0; background: transparent; cursor: po
     .sc-home-shelf { padding: 0; }
     .sc-home-shelf .sc-card-art { width: clamp(63px, 21vw, 82px); }
     .sc-home-shelf .sc-card-art + .sc-card-art { display: none; }
-    .sc-free-entry { border-top: 1px solid var(--line); padding-top: 11px; }
-    .sc-free-link { font-size: 13px; }
+    .sc-free-entry { grid-template-columns: 34px 1fr auto; gap: 12px; padding: 15px 14px; border-radius: 15px; }
+    .sc-free-entry .sc-display { font-size: 16px; }
+    .sc-free-entry .sc-subtitle { font-size: 12px; }
+    .sc-free-entry .sc-action { min-width: 0; padding-inline: 12px; }
+    .sc-free-time { font-size: 17px; }
     .sc-album-head { margin-bottom: 20px; }
     .sc-album-head .sc-action { font-size: 12px; padding-inline: 9px; }
     .sc-collection-head { margin-bottom: 16px; }
