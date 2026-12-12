@@ -9,6 +9,14 @@ The game runs on Home Data Center. Use the existing `purrrfolio-prod` Compose pr
 - Set the production bot menu label to **Purrrfolio** with `https://purrrfolio.tg-games.com/app/`. The browser Telegram widget uses the same origin. Link `purrrfolio.tg-games.com` to the production bot in BotFather for the existing login widget.
 - Keep the current webhook, payment payload secret, database, game settings and production bot credentials. Use `MINIAPP_DEV_TELEGRAM_ID=0` on HDC.
 
+### Browser sign-in reports `Bot domain invalid`
+
+The browser uses the [Telegram Login Widget](https://core.telegram.org/widgets/login-legacy#linking-your-domain-to-the-bot) for sign-in and account linking. The Mini App menu has its own URL setting.
+
+1. In BotFather, send `/setdomain`, select `@PurrrfolioBot` and enter the bare hostname `purrrfolio.tg-games.com`.
+2. Open the Telegram login button from `/web/`. The authorization page should name the host and `@PurrrfolioBot`. Check the Russian and English flows.
+3. After authorization, verify the existing player's album. For a password account, use the Telegram connection action in settings and confirm that it keeps the same player ID.
+
 ## Rollout on HDC
 
 1. Back up PostgreSQL with `pg_dump -Fc` and record the current app image, Compose file and `prod.env` in a private backup folder. Check the dump with `pg_restore --list`.
