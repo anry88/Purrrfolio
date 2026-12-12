@@ -348,6 +348,7 @@ class MiniAppPostgresIntegrationTest {
         val password = "test1234"
         val requestBody = objectMapper.writeValueAsString(mapOf("login" to login.uppercase(), "password" to password))
         val signUp = post("/api/web/account")
+            .cookie(Cookie("purrrfolio_ref", "tg-games"))
             .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
             .contentType(MediaType.APPLICATION_JSON).content(requestBody)
         browser.perform(post("/api/web/account").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
@@ -370,6 +371,7 @@ class MiniAppPostgresIntegrationTest {
         val account = checkNotNull(WebPasswordRepository(jdbc).find(login))
 
         assertThat(userRepository.findById(account.userId)?.telegramUserId).isNull()
+        assertThat(userRepository.findById(account.userId)?.registrationSource).isEqualTo("tg-games")
         assertThat(account.hash).hasSize(32)
         assertThat(account.salt).hasSize(16)
         assertThat(NotificationRepository(jdbc).candidates(OffsetDateTime.now(), 3, null, 10)).isEmpty()
@@ -401,12 +403,20 @@ class MiniAppPostgresIntegrationTest {
     fun `password player can attach a new Telegram account while a linked identity stays with its owner`() {
         val browser = browserMvc()
         val owner = registrationService.registerIfMissing(9001, "en", "direct").user
+        val ref = "ref_${owner.id}"
         val created = browser.perform(post("/api/web/account").header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+            .cookie(Cookie("purrrfolio_ref", ref))
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"login":"cat_whiskers","password":"a long password for testing"}"""))
             .andExpect(status().isSeeOther).andReturn()
         val session = browserCookie(created, WebAuthService.COOKIE_NAME)
         val csrf = browserCookie(created, WebAuthService.CSRF_COOKIE_NAME)
+        val account = checkNotNull(WebPasswordRepository(jdbc).find("cat_whiskers"))
+        assertThat(packLedgerRepository.getTotalAvailablePacks(account.userId)).isEqualTo(1)
+        assertThat(packLedgerRepository.getTotalAvailablePacks(owner.id)).isEqualTo(1)
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM referral_rewards", Int::class.java)).isZero()
+        assertThat(userRepository.findById(account.userId)?.registrationSource).isEqualTo("direct")
+        verify(marketMetrics).registration("direct")
 
         for ((telegramId, expectedStatus) in listOf(9001L to 409, 9002L to 200)) {
             val link = post("/api/web/me/telegram")
@@ -417,10 +427,40 @@ class MiniAppPostgresIntegrationTest {
             browser.perform(link).andExpect(status().`is`(expectedStatus))
         }
 
-        val account = checkNotNull(WebPasswordRepository(jdbc).find("cat_whiskers"))
         assertThat(auth.authenticate(initData(9001)).user.id).isEqualTo(owner.id)
-        assertThat(auth.authenticate(initData(9002)).user.id).isEqualTo(account.userId)
+        assertThat(auth.authenticate(initData(9002, startParam = ref)).user.id).isEqualTo(account.userId)
         assertThat(packLedgerRepository.getTotalAvailablePacks(account.userId)).isEqualTo(1)
+        assertThat(packLedgerRepository.getTotalAvailablePacks(owner.id)).isEqualTo(1)
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM referral_rewards", Int::class.java)).isZero()
+    }
+
+    @Test
+    fun `only a new verified Telegram login earns a browser referral and only once`() {
+        val browser = browserMvc()
+        val owner = registrationService.registerIfMissing(9001, "en", "direct").user
+        val ref = "ref_${owner.id}"
+        fun login(breakHash: Boolean) {
+            val request = post("/api/web/session")
+                .header(HttpHeaders.ORIGIN, properties.publicBaseUrl)
+                .cookie(Cookie("purrrfolio_ref", ref))
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            WebLoginTestData.params(id = 9002, botToken = botToken, breakHash = breakHash)
+                .forEach { (key, value) -> request.param(key, value) }
+            browser.perform(request).andExpect(if (breakHash) status().isUnauthorized else status().isSeeOther)
+        }
+
+        login(breakHash = true)
+        assertThat(userRepository.findByTelegramUserId(9002)).isNull()
+        assertThat(packLedgerRepository.getTotalAvailablePacks(owner.id)).isEqualTo(1)
+        login(breakHash = false)
+        login(breakHash = false)
+        val joined = checkNotNull(userRepository.findByTelegramUserId(9002))
+        assertThat(joined.registrationSource).isEqualTo(ref)
+        val expected = properties.economy.starterPacks + properties.economy.referralBonusPacks
+        assertThat(packLedgerRepository.getTotalAvailablePacks(owner.id)).isEqualTo(expected)
+        assertThat(packLedgerRepository.getTotalAvailablePacks(joined.id)).isEqualTo(expected)
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM referral_rewards", Int::class.java)).isEqualTo(1)
+        verify(marketMetrics).registration(ref)
     }
 
     private fun browserMvc(): MockMvc {

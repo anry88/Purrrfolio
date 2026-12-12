@@ -32,7 +32,8 @@ class WebPasswordService(
         requireEnabled()
         if (password.length !in PASSWORD_LENGTH) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid password length")
         val locale = GameLocale.fromCode(language ?: "en")
-        val source = GameMetrics.normalizeRegistrationSource(webRegistrationSource(ref))
+        // Password signups can count towards campaigns, but never towards Telegram referrals.
+        val source = GameMetrics.normalizeRegistrationSource(webRegistrationSource(ref)?.takeUnless(PLAYER_REFERRAL::matches))
         val salt = ByteArray(16).also(random::nextBytes)
         val hash = derive(password, salt, ITERATIONS)
         val session = checkNotNull(transactions.execute {
@@ -76,6 +77,7 @@ class WebPasswordService(
     }
 
     private companion object {
+        val PLAYER_REFERRAL = Regex("ref_[0-9]+")
         val PASSWORD_LENGTH = 8..128
         const val ITERATIONS = 600_000
         val DUMMY_SALT = ByteArray(16)
