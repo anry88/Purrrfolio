@@ -220,7 +220,6 @@
             settingsSince: "In the game since",
             settingsLanguage: "Language",
             settingsLanguageNote: "Changes the game language for the bot, the Mini App and the browser.",
-            settingsSessions: "Signing out closes this browser session.",
             reminders: "Telegram reminders",
             inAppReminders: "Ready to collect",
             remindersOn: "On",
@@ -238,7 +237,6 @@
             sourceTrade: "Trade",
             sourceMarket: "Marketplace",
             sourceInventory: "Inventory credit",
-            logoutNote: "You can sign in again at any time with Telegram.",
             groupsTitle: "Group play stays in Telegram",
             groupsText: "Chat ranking, Friends-only drops and group raffles need a verified Telegram chat member, so they are not available in the browser. Your personal album, packs, XP and trades are the same account.",
             helpTitle: "How Purrrfolio works",
@@ -482,7 +480,6 @@
             settingsSince: "В игре с",
             settingsLanguage: "Язык",
             settingsLanguageNote: "Меняет язык игры для бота, Mini App и браузера.",
-            settingsSessions: "Выход завершает сессию в этом браузере.",
             reminders: "Напоминания в Telegram",
             inAppReminders: "Можно забрать",
             remindersOn: "Включить",
@@ -500,7 +497,6 @@
             sourceTrade: "Обмен",
             sourceMarket: "Биржа",
             sourceInventory: "Зачисление в альбом",
-            logoutNote: "Вы можете снова войти через Telegram в любой момент.",
             groupsTitle: "Групповые сценарии остаются в Telegram",
             groupsText: "Рейтинг чата, дропы Friends и розыгрыши групп требуют подтверждённого участника Telegram-чата, поэтому в браузере их нет. Личный альбом, наборы, XP и обмен — тот же аккаунт.",
             helpTitle: "Как устроен Purrrfolio",
@@ -716,6 +712,8 @@
 
     function signedOut() {
         state.sessionEpoch++;
+        state.renderToken++;
+        document.querySelector(".sc-menu").open = false;
         state.auth = "anonymous";
         state.profile = null;
         state.packResult = null;
@@ -737,6 +735,10 @@
         var theme = document.getElementById("theme");
         theme.textContent = state.theme === "dark" ? "☾" : "☀";
         theme.setAttribute("aria-label", t("theme"));
+
+        var exit = document.getElementById("logout");
+        exit.textContent = t("signOut");
+        exit.hidden = state.auth !== "ready";
 
         renderNav();
     }
@@ -2566,12 +2568,6 @@
                 { id: "off", label: t("remindersOff") }
             ], profile.notifications.mode, updateReminders, false)
         ]));
-        view.appendChild(card([
-            el("p", { className: "muted small", text: t("settingsSessions") }),
-            el("button", { type: "button", className: "action danger", text: t("signOut"), children: [] , attrs: { id: "logout" } })
-        ]));
-        view.appendChild(el("p", { className: "muted small", text: t("logoutNote") }));
-        document.getElementById("logout").addEventListener("click", logout);
     }
 
     function updateReminders(mode, group) {
@@ -2695,6 +2691,8 @@
     }
 
     function logout() {
+        var button = document.getElementById("logout");
+        button.disabled = true;
         api("/api/web/session", { method: "DELETE" }).then(function () {
             signedOut();
             state.route = "home";
@@ -2704,6 +2702,8 @@
             setStatus(t("signedOut"));
         }).catch(function (error) {
             setStatus(errorText(error));
+        }).finally(function () {
+            button.disabled = false;
         });
     }
 
@@ -2803,6 +2803,7 @@
         renderChrome();
     });
 
+    document.getElementById("logout").addEventListener("click", logout);
     window.addEventListener("hashchange", onRouteChange);
 
     rememberRef();
