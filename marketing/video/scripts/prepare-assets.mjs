@@ -41,6 +41,7 @@ const selectedCards = [
   "octopus-puzzle.png",
   "opera-diva.png",
   "triangle-player.png",
+  "christmas-new-year-sooty-pawprints.png",
 ];
 
 const selectedHostFrames = [

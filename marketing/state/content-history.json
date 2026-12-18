@@ -1521,6 +1521,43 @@
       "video_sha256": "659e5aa8afa49d4e51781c1420b9b7ccf00e78713969090446c37f0895597497",
       "music_track_id": "feel-good-island",
       "music_arrangement_id": "feel-good-island"
+    },
+    {
+      "run_id": "youtube-short-20261218-friday-01",
+      "video_id": "DhTS5iqIz58",
+      "campaign_source": "yt_short_20261218_paw_inspection",
+      "title": "The Kitten Who Closed His Own Case | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=DhTS5iqIz58",
+      "content_type": "short",
+      "theme_id": "christmas-new-year",
+      "cards": [
+        "christmas-new-year-sooty-pawprints"
+      ],
+      "concept_family": "card_micro_story",
+      "visual_grammar": "circular_magnifier_tracking_soot_to_a_case_closed_stamp",
+      "editorial": {
+        "topic": "seasonal_story",
+        "premise": "A kitten follows sooty footprints across the floor to the Christmas presents. Could Santa have paws?",
+        "payoff": "The detective drops the case as soon as someone asks to inspect his own paw.",
+        "player_appeal": "Collect the little investigator caught in the act on Sooty Pawprints, an Uncommon Christmas & New Year card available December 16, 2026 through January 15, 2027."
+      },
+      "duration_seconds": 29,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_warm_piano_flute_strings",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-18T21:11:02.385679Z",
+      "published_at": "2026-12-18T21:11:30Z",
+      "video_sha256": "96943ae88ccb8599a1a984adc8d8d41297169a6090aaacc2aa54649b07d1f3c1",
+      "music_track_id": "home",
+      "music_arrangement_id": "home"
     }
   ],
   "pending_runs": [],

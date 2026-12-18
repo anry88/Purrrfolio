@@ -7912,6 +7912,204 @@
           "published_at": "2026-12-12T15:35:37Z"
         }
       ]
+    },
+    "youtube-short-20261218-friday-01": {
+      "manifest": {
+        "expected_channel_id": "UCNugnVbVAECNpMc8oWetZOg",
+        "description_policy": "organic_handle_only",
+        "audio_policy": "required_cleared_instrumental",
+        "creative": {
+          "content_type": "short",
+          "concept_family": "card_micro_story",
+          "visual_grammar": "circular_magnifier_tracking_soot_to_a_case_closed_stamp",
+          "hook_style": "santa_paw_mystery",
+          "duration_seconds": 29,
+          "card_count": 1,
+          "candidate_count": 4,
+          "cards": [
+            "christmas-new-year-sooty-pawprints"
+          ],
+          "theme_id": "christmas-new-year",
+          "editorial": {
+            "topic": "seasonal_story",
+            "premise": "A kitten follows sooty footprints across the floor to the Christmas presents. Could Santa have paws?",
+            "payoff": "The detective drops the case as soon as someone asks to inspect his own paw.",
+            "player_appeal": "Collect the little investigator caught in the act on Sooty Pawprints, an Uncommon Christmas & New Year card available December 16, 2026 through January 15, 2027."
+          }
+        },
+        "audio": {
+          "track_id": "home",
+          "arrangement_id": "home",
+          "title": "Children's Game Music 3 - Home",
+          "artist": "heartade",
+          "source_type": "cc0_curated",
+          "source_reference": "https://opengameart.org/sites/default/files/children_soundtrack_3.wav",
+          "license": "CC0 1.0 Universal",
+          "license_evidence": "https://opengameart.org/content/childrens-game-music-3-home",
+          "attribution_required": false,
+          "source_sha256": "454bdfb568427867405bdcfa3969b39b5be92e885bbf7383c353c13586fbbd9b",
+          "mood_evidence": "Warm peaceful indoor piano, flute and strings. Check the chosen passage is friendly rather than toy-like.",
+          "theme_mood": "playful",
+          "selection_reason": "The soft piano and woodwind suit a kitten tiptoeing through a warm room. The quiet phrasing leaves space for the pause before the detective gives up.",
+          "mood_tags": [
+            "playful"
+          ],
+          "file": "marketing/video/public/audio/generated/youtube-short-20261218-friday-01-music.wav",
+          "excerpt_start_seconds": 8.0,
+          "excerpt_duration_seconds": 29.0,
+          "target_integrated_lufs": -28.5,
+          "fade_in_seconds": 0.7,
+          "fade_out_seconds": 0.9,
+          "measured_integrated_lufs": -28.5,
+          "measured_true_peak_dbfs": -15.2,
+          "duck_under_speech_db": 3,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "checked_bed_integrated_lufs": -28.54,
+          "checked_bed_true_peak_dbtp": -15.25,
+          "playback_review": "The client omitted the audio sample. Used the November 30 owner direction for measured review of both stems and the encoded mix.",
+          "final_integrated_lufs": -18.9,
+          "final_true_peak_dbtp": -5.31,
+          "measured_speech_duck_db_range": [
+            2.997,
+            3.021
+          ],
+          "encoded_voice_bed_correlation_min": 0.99989,
+          "encoded_audio_offset_ms": 42.67
+        },
+        "narration": {
+          "voice": "Purrcy, local Kokoro am_fenrir at speed 0.91",
+          "voice_id": "am_fenrir",
+          "speed": 0.91,
+          "source": "marketing/video/scripts/prepare-kokoro-voice.py, local Kokoro-82M, marketing/runs/youtube-short-20261218-friday-01/narration.txt",
+          "processing": "+2.2 dB at 180 Hz, -1.4 dB at 3 kHz, gentle 1.8:1 compression, then -18 LUFS / -3 dBTP",
+          "file": "marketing/video/public/audio/generated/youtube-short-20261218-friday-01-voice.wav",
+          "duration_seconds": 26.65,
+          "start_seconds": 0.2,
+          "timeline_end_seconds": 26.85,
+          "caption_source": "marketing/runs/youtube-short-20261218-friday-01/captions/en.json",
+          "caption_timestamps_ms": [
+            [
+              425,
+              2375
+            ],
+            [
+              2375,
+              5600
+            ],
+            [
+              6250,
+              9712
+            ],
+            [
+              9712,
+              12325
+            ],
+            [
+              13000,
+              15350
+            ],
+            [
+              16050,
+              19538
+            ],
+            [
+              19538,
+              23700
+            ],
+            [
+              23700,
+              26750
+            ]
+          ],
+          "measured_integrated_lufs": -18.5,
+          "measured_true_peak_dbfs": -3
+        },
+        "thumbnail": {
+          "file": "marketing/video/out/youtube-short-20261218-friday-01/thumbnail-close.jpg",
+          "layout": "arched_close_up",
+          "hook": "Santa has paws?",
+          "safe_crop": "centered_4_5",
+          "candidates": [
+            "marketing/video/out/youtube-short-20261218-friday-01/thumbnail-close.jpg",
+            "marketing/video/out/youtube-short-20261218-friday-01/thumbnail-card.jpg"
+          ],
+          "selection_reason": "The close view puts the big sooty print beside the kitten’s clean-looking paw. Both stay legible in a phone crop."
+        },
+        "campaign": {
+          "source": "yt_short_20261218_paw_inspection"
+        },
+        "video_file": "marketing/video/out/youtube-short-20261218-friday-01/video.mp4",
+        "notify_subscribers": true,
+        "snippet": {
+          "title": "The Kitten Who Closed His Own Case | Purrrfolio #Shorts",
+          "description": "A kitten follows a trail of soot in this Christmas cat card mystery from Purrrfolio. Look for Sooty Pawprints, an Uncommon card in the Christmas & New Year collection. It can drop from December 16, 2026 through January 15, 2027.\n\nFind @PurrrfolioBot in Telegram.\n\n#Purrrfolio #CatCards #Shorts",
+          "tags": [
+            "Purrrfolio",
+            "cat cards",
+            "Sooty Pawprints",
+            "Christmas & New Year",
+            "kitten mystery",
+            "Telegram collectible card game",
+            "YouTube Shorts"
+          ],
+          "categoryId": "20",
+          "defaultLanguage": "en"
+        },
+        "status": {
+          "privacyStatus": "public",
+          "embeddable": true,
+          "license": "youtube",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false
+        },
+        "captions": [
+          {
+            "language": "en",
+            "name": "English",
+            "file": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/en.srt"
+          },
+          {
+            "language": "ru",
+            "name": "Русский",
+            "file": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/ru.srt"
+          },
+          {
+            "language": "tr",
+            "name": "Türkçe",
+            "file": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/tr.srt"
+          },
+          {
+            "language": "id",
+            "name": "Bahasa Indonesia",
+            "file": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/id.srt"
+          }
+        ]
+      },
+      "media_sha256": "96943ae88ccb8599a1a984adc8d8d41297169a6090aaacc2aa54649b07d1f3c1",
+      "events": [
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2026-12-18T21:10:47.813083Z",
+          "note": "Reserved after Friday preflight and final master verification."
+        },
+        {
+          "platform": "youtube",
+          "status": "submitted",
+          "recorded_at": "2026-12-18T21:11:02.385679Z",
+          "note": "Logged immediately after the private upload receipt was written.",
+          "url": "https://www.youtube.com/watch?v=DhTS5iqIz58"
+        },
+        {
+          "platform": "youtube",
+          "status": "public",
+          "recorded_at": "2026-12-18T21:12:01.644491Z",
+          "note": "Remote verification confirmed the public video on Purrrfolio, exact metadata, custom thumbnail and serving EN/RU/TR/ID subtitles. Publication time refreshed after propagation.",
+          "url": "https://www.youtube.com/watch?v=DhTS5iqIz58",
+          "published_at": "2026-12-18T21:11:30Z"
+        }
+      ]
     }
   },
   "cleanup_events": [
