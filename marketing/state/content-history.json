@@ -1558,6 +1558,46 @@
       "video_sha256": "96943ae88ccb8599a1a984adc8d8d41297169a6090aaacc2aa54649b07d1f3c1",
       "music_track_id": "home",
       "music_arrangement_id": "home"
+    },
+    {
+      "run_id": "youtube-short-20261226-saturday-01",
+      "video_id": "xaedy4iwxuw",
+      "campaign_source": "yt_short_20261226_bedtime_loophole",
+      "title": "How a Kitten Outsmarted Bedtime | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=xaedy4iwxuw",
+      "content_type": "short",
+      "theme_id": "christmas-new-year",
+      "cards": [
+        "christmas-new-year-christmas-story",
+        "christmas-new-year-storybook-comes-alive"
+      ],
+      "concept_family": "collection_adventure",
+      "visual_grammar": "clothbound_book_page_turn_with_window_counter_reset",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "Grandma lets a kitten stay up until he counts the windows on the last page. She turns to a whole village.",
+        "payoff": "He gets to seventeen and loses count on purpose to start all over again.",
+        "player_appeal": "Collect Christmas Story and Storybook Comes Alive together to keep both the bedtime bargain and the world inside the book."
+      },
+      "source_episode_run_id": null,
+      "source_excerpt_id": null,
+      "duration_seconds": 27.5,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_hopeful_piano_strings",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-26T21:28:33.706404Z",
+      "published_at": "2026-12-26T21:29:03Z",
+      "video_sha256": "4984ba4284b419eeab2588b8e27f37687c140ef6aab3fa27d93fc27b0b1bcbc3",
+      "music_track_id": "happy-moments",
+      "music_arrangement_id": "happy-moments"
     }
   ],
   "pending_runs": [],

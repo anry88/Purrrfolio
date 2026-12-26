@@ -8294,6 +8294,27 @@
           "status": "failed_before_upload",
           "recorded_at": "2026-12-26T15:06:32.452121Z",
           "note": "OAuth preflight returned HTTP 400 invalid_grant. Channel lookup stopped before creating an upload session. No upload, URL or receipt. Resume this master after renewed channel authorization."
+        },
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2026-12-26T21:28:09.616640Z",
+          "note": "OAuth renewed and channel verified. Resuming the original December 26 master after a pre-upload failure."
+        },
+        {
+          "platform": "youtube",
+          "status": "submitted",
+          "recorded_at": "2026-12-26T21:28:33.706404Z",
+          "note": "",
+          "url": "https://www.youtube.com/watch?v=xaedy4iwxuw"
+        },
+        {
+          "platform": "youtube",
+          "status": "public",
+          "recorded_at": "2026-12-26T21:29:38.520500Z",
+          "note": "Verified public on Purrrfolio with exact metadata, selected thumbnail and four serving tracks. Synthetic disclosure sent false, omitted from API readback.",
+          "url": "https://www.youtube.com/watch?v=xaedy4iwxuw",
+          "published_at": "2026-12-26T21:29:03Z"
         }
       ]
     }

@@ -31,6 +31,6 @@ Use index.tsx as the standalone Remotion entry with Bedtime, ClosePoster and Car
 
 Asset preparation, lint, TypeScript, 21 tests, four aligned caption JSON sources and SRT/WebVTT exports, 14 storyboard frames, both posters, render, ffprobe, audio review and publisher dry run passed. Master SHA-256 4984ba4284b419eeab2588b8e27f37687c140ef6aab3fa27d93fc27b0b1bcbc3.
 
-## Release checkpoint
+## Publication
 
-The authenticated channel check failed before upload with HTTP 400 invalid_grant. No video ID or receipt exists at this checkpoint. After Google consent, verify channel ownership, recheck the ledger and receipt, reserve the attempt and stage the same master. Record the submitted URL immediately and verify the public video before updating content history.
+Google initially returned invalid_grant before upload. After the owner renewed access, the channel and all four grants were checked. A single private upload passed thumbnail and subtitle verification. [How a Kitten Outsmarted Bedtime](https://www.youtube.com/shorts/xaedy4iwxuw) went public on December 26, 2026 at 22:29:03 in Belgrade. Independent readback confirmed the channel, metadata, public status, custom thumbnail and serving EN/RU/TR/ID captions. The synthetic media declaration was sent as false and omitted from the API response.
