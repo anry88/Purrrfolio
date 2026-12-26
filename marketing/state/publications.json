@@ -8110,6 +8110,192 @@
           "published_at": "2026-12-18T21:11:30Z"
         }
       ]
+    },
+    "youtube-short-20261226-saturday-01": {
+      "manifest": {
+        "expected_channel_id": "UCNugnVbVAECNpMc8oWetZOg",
+        "description_policy": "organic_handle_only",
+        "audio_policy": "required_cleared_instrumental",
+        "creative": {
+          "content_type": "short",
+          "concept_family": "collection_adventure",
+          "visual_grammar": "clothbound_book_page_turn_with_window_counter_reset",
+          "hook_style": "bedtime_loophole",
+          "duration_seconds": 27.5,
+          "card_count": 2,
+          "candidate_count": 4,
+          "cards": [
+            "christmas-new-year-christmas-story",
+            "christmas-new-year-storybook-comes-alive"
+          ],
+          "theme_id": "christmas-new-year",
+          "source_episode_run_id": null,
+          "source_excerpt_id": null,
+          "editorial": {
+            "topic": "cat_comedy",
+            "premise": "Grandma lets a kitten stay up until he counts the windows on the last page. She turns to a whole village.",
+            "payoff": "He gets to seventeen and loses count on purpose to start all over again.",
+            "player_appeal": "Collect Christmas Story and Storybook Comes Alive together to keep both the bedtime bargain and the world inside the book."
+          }
+        },
+        "audio": {
+          "track_id": "happy-moments",
+          "arrangement_id": "happy-moments",
+          "title": "Happy moments (1.4)",
+          "artist": "Centurion_of_war",
+          "source_type": "cc0_curated",
+          "source_reference": "https://opengameart.org/sites/default/files/piano1.4_0.ogg",
+          "license": "CC0 1.0 Universal",
+          "license_evidence": "https://opengameart.org/content/happy-moments",
+          "attribution_required": false,
+          "source_sha256": "c8a94e9bc928e6701784c6533a467392f7fee7490c53c65766401a71e5d5b496",
+          "mood_evidence": "Hopeful piano with orchestral development; source tags happy, upbeat and hopeful.",
+          "theme_mood": "cozy",
+          "selection_reason": "The hopeful piano gives Grandma’s reading a gentle pulse. The developing orchestral backing suits the surprise of a whole snowy village on one page.",
+          "mood_tags": [
+            "cozy"
+          ],
+          "file": "marketing/video/public/audio/generated/youtube-short-20261226-saturday-01-music.wav",
+          "excerpt_start_seconds": 0.0,
+          "excerpt_duration_seconds": 27.5,
+          "target_integrated_lufs": -28.5,
+          "fade_in_seconds": 0.7,
+          "fade_out_seconds": 0.9,
+          "measured_integrated_lufs": -28.5,
+          "measured_true_peak_dbfs": -14.9,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "checked_bed_integrated_lufs": -28.54,
+          "checked_bed_true_peak_dbtp": -14.9,
+          "duck_under_speech_db": 3,
+          "playback_review": "Listened to the full encoded mix. The gentle piano and sustained strings come through in the pauses, with space for the count and the quiet punchline. The handle is clear. No persistent beat or shrill lead.",
+          "final_integrated_lufs": -18.96,
+          "final_true_peak_dbtp": -5.0,
+          "measured_speech_duck_db_range": [
+            3.0,
+            3.0
+          ],
+          "encoded_voice_bed_correlation_min": 0.999929,
+          "encoded_audio_offset_ms": 42.67
+        },
+        "narration": {
+          "voice": "Purrcy, local Kokoro am_fenrir at speed 0.91",
+          "voice_id": "am_fenrir",
+          "speed": 0.91,
+          "source": "marketing/video/scripts/prepare-kokoro-voice.py, local Kokoro-82M, marketing/runs/youtube-short-20261226-saturday-01/narration.txt",
+          "processing": "+2.2 dB at 180 Hz, -1.4 dB at 3 kHz, gentle 1.8:1 compression, then -18 LUFS / -3 dBTP",
+          "file": "marketing/video/public/audio/generated/youtube-short-20261226-saturday-01-voice.wav",
+          "duration_seconds": 25.24,
+          "start_seconds": 0.2,
+          "timeline_end_seconds": 25.44,
+          "caption_source": "marketing/runs/youtube-short-20261226-saturday-01/captions/en.json",
+          "caption_timestamps_ms": [
+            [
+              425,
+              3212
+            ],
+            [
+              3212,
+              8325
+            ],
+            [
+              9055,
+              11780
+            ],
+            [
+              11780,
+              14130
+            ],
+            [
+              14810,
+              15710
+            ],
+            [
+              15710,
+              16985
+            ],
+            [
+              17690,
+              22390
+            ],
+            [
+              22390,
+              25340
+            ]
+          ],
+          "measured_integrated_lufs": -18.34,
+          "measured_true_peak_dbfs": -3
+        },
+        "thumbnail": {
+          "file": "marketing/video/out/youtube-short-20261226-saturday-01/thumbnail-close.jpg",
+          "layout": "storybook_close_up",
+          "hook": "One more page?",
+          "safe_crop": "centered_4_5",
+          "candidates": [
+            "marketing/video/out/youtube-short-20261226-saturday-01/thumbnail-close.jpg",
+            "marketing/video/out/youtube-short-20261226-saturday-01/thumbnail-card.jpg"
+          ],
+          "selection_reason": "The kitten and the village appear together under a single question."
+        },
+        "campaign": {
+          "source": "yt_short_20261226_bedtime_loophole"
+        },
+        "video_file": "marketing/video/out/youtube-short-20261226-saturday-01/video.mp4",
+        "notify_subscribers": true,
+        "snippet": {
+          "title": "How a Kitten Outsmarted Bedtime | Purrrfolio #Shorts",
+          "description": "Grandma turns the page on a bedtime deal in this Christmas cat card story from Purrrfolio. Can you spot all the windows? Look for Christmas Story (Uncommon) and Storybook Comes Alive (Mythic) in the Christmas & New Year collection. Both can drop from December 16, 2026 through January 15, 2027.\n\nFind @PurrrfolioBot in Telegram.\n\n#Purrrfolio #CatCards #Shorts",
+          "tags": [
+            "Purrrfolio",
+            "Christmas cat cards",
+            "Christmas Story",
+            "Storybook Comes Alive",
+            "bedtime story",
+            "Telegram collectible card game",
+            "YouTube Shorts"
+          ],
+          "categoryId": "20",
+          "defaultLanguage": "en"
+        },
+        "status": {
+          "privacyStatus": "public",
+          "embeddable": true,
+          "license": "youtube",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false
+        },
+        "captions": [
+          {
+            "language": "en",
+            "name": "English",
+            "file": "marketing/runs/youtube-short-20261226-saturday-01/captions/exported/en.srt"
+          },
+          {
+            "language": "ru",
+            "name": "Русский",
+            "file": "marketing/runs/youtube-short-20261226-saturday-01/captions/exported/ru.srt"
+          },
+          {
+            "language": "tr",
+            "name": "Türkçe",
+            "file": "marketing/runs/youtube-short-20261226-saturday-01/captions/exported/tr.srt"
+          },
+          {
+            "language": "id",
+            "name": "Bahasa Indonesia",
+            "file": "marketing/runs/youtube-short-20261226-saturday-01/captions/exported/id.srt"
+          }
+        ]
+      },
+      "media_sha256": "4984ba4284b419eeab2588b8e27f37687c140ef6aab3fa27d93fc27b0b1bcbc3",
+      "events": [
+        {
+          "platform": "youtube",
+          "status": "failed_before_upload",
+          "recorded_at": "2026-12-26T15:06:32.452121Z",
+          "note": "OAuth preflight returned HTTP 400 invalid_grant. Channel lookup stopped before creating an upload session. No upload, URL or receipt. Resume this master after renewed channel authorization."
+        }
+      ]
     }
   },
   "cleanup_events": [

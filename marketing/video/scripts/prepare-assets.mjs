@@ -42,6 +42,8 @@ const selectedCards = [
   "opera-diva.png",
   "triangle-player.png",
   "christmas-new-year-sooty-pawprints.png",
+  "christmas-new-year-christmas-story.png",
+  "christmas-new-year-storybook-comes-alive.png",
 ];
 
 const selectedHostFrames = [
