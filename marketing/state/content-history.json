@@ -1598,6 +1598,70 @@
       "video_sha256": "4984ba4284b419eeab2588b8e27f37687c140ef6aab3fa27d93fc27b0b1bcbc3",
       "music_track_id": "happy-moments",
       "music_arrangement_id": "happy-moments"
+    },
+    {
+      "run_id": "youtube-full-20261227-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "christmas-new-year",
+      "catalog_fingerprint": "a006a72b23e9e450eb71a3374c33f354fa44be9c5ba67bf20c2fa1e5cf2fc690",
+      "video_id": "a-O7Xz0y1qI",
+      "campaign_source": "yt_full_20261227_midnight_wish",
+      "published_at": "2026-12-27T21:12:01Z",
+      "event_key": "seasonal-pack-launch:christmas-new-year:2026",
+      "season_key": "2026",
+      "title": "What Did the Kitten Wish for at Midnight? | Sunday Pawcast",
+      "youtube_url": "https://www.youtube.com/watch?v=a-O7Xz0y1qI",
+      "content_type": "full_episode",
+      "cards": [
+        "christmas-new-year-gift-ribbon",
+        "christmas-new-year-doorstep-gift",
+        "christmas-new-year-wish-envelope",
+        "christmas-new-year-rooftop-wish",
+        "christmas-new-year-ornament-box",
+        "christmas-new-year-first-string-of-lights",
+        "christmas-new-year-paper-snowflakes",
+        "christmas-new-year-treetop-star",
+        "christmas-new-year-fireplace-stocking",
+        "christmas-new-year-sooty-pawprints",
+        "christmas-new-year-christmas-story",
+        "christmas-new-year-storybook-comes-alive",
+        "christmas-new-year-tree-train",
+        "christmas-new-year-gift-sleigh",
+        "christmas-new-year-behind-the-christmas-curtain",
+        "christmas-new-year-midnight-table",
+        "christmas-new-year-snowbound-choir",
+        "christmas-new-year-ten-seconds",
+        "christmas-new-year-twelfth-chime",
+        "christmas-new-year-first-dance-of-the-year"
+      ],
+      "concept_family": "seasonal_story",
+      "visual_grammar": "midnight_wish_illustrated_gallery",
+      "editorial": {
+        "topic": "seasonal_story",
+        "premise": "A ginger kitten has a secret wish. Purrcy thinks the answer wears a scarf and invites us to watch the foot of the ladder.",
+        "payoff": "The gray kitten helping at the ladder becomes the ginger kitten’s dance partner at midnight.",
+        "player_appeal": "Pair Treetop Star with First Dance of the Year to keep both ends of a friendship story in your collection."
+      },
+      "duration_seconds": 86,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_festive",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2026-12-27T21:11:23.284326Z",
+      "video_sha256": "6df93607ebc62e653e967dd93cba10aff58115b701fc46d8e1d8104de84418e4",
+      "derived_short_ideas": [
+        "ladder-to-dance",
+        "round-trip-delivery"
+      ],
+      "music_track_id": "bright-song",
+      "music_arrangement_id": "bright-song"
     }
   ],
   "pending_runs": [],
@@ -1635,6 +1699,17 @@
       "run_id": "youtube-short-20261201-calendar-rollover-01",
       "video_id": "BqvDE-EP5Kc",
       "published_at": "2026-12-02"
+    },
+    {
+      "run_id": "youtube-full-20261227-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "christmas-new-year",
+      "catalog_fingerprint": "a006a72b23e9e450eb71a3374c33f354fa44be9c5ba67bf20c2fa1e5cf2fc690",
+      "video_id": "a-O7Xz0y1qI",
+      "campaign_source": "yt_full_20261227_midnight_wish",
+      "published_at": "2026-12-27T21:12:01Z",
+      "event_key": "seasonal-pack-launch:christmas-new-year:2026",
+      "season_key": "2026"
     }
   ],
   "long_form_reviews": [
@@ -1702,6 +1777,17 @@
       "video_id": "rq3In_oWA4o",
       "campaign_source": "yt_full_20261129_transport_two_blocks",
       "published_at": "2026-11-30T03:33:32.982100Z"
+    },
+    {
+      "run_id": "youtube-full-20261227-sunday-01",
+      "review_entity_type": "theme",
+      "review_entity_id": "christmas-new-year",
+      "catalog_fingerprint": "a006a72b23e9e450eb71a3374c33f354fa44be9c5ba67bf20c2fa1e5cf2fc690",
+      "video_id": "a-O7Xz0y1qI",
+      "campaign_source": "yt_full_20261227_midnight_wish",
+      "published_at": "2026-12-27T21:12:01Z",
+      "event_key": "seasonal-pack-launch:christmas-new-year:2026",
+      "season_key": "2026"
     }
   ],
   "editorial_feedback": [

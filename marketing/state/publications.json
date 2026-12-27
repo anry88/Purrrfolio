@@ -8317,6 +8317,196 @@
           "published_at": "2026-12-26T21:29:03Z"
         }
       ]
+    },
+    "youtube-full-20261227-sunday-01": {
+      "manifest": {
+        "expected_channel_id": "UCNugnVbVAECNpMc8oWetZOg",
+        "description_policy": "full_episode_tracked_link",
+        "audio_policy": "required_cleared_instrumental",
+        "review_entity_type": "theme",
+        "review_entity_id": "christmas-new-year",
+        "catalog_fingerprint": "a006a72b23e9e450eb71a3374c33f354fa44be9c5ba67bf20c2fa1e5cf2fc690",
+        "creative": {
+          "content_type": "full_episode",
+          "concept_family": "seasonal_story",
+          "visual_grammar": "midnight_wish_illustrated_gallery",
+          "hook_style": "scarf_clue",
+          "duration_seconds": 86,
+          "card_count": 20,
+          "candidate_count": 4,
+          "cards": [
+            "christmas-new-year-gift-ribbon",
+            "christmas-new-year-doorstep-gift",
+            "christmas-new-year-wish-envelope",
+            "christmas-new-year-rooftop-wish",
+            "christmas-new-year-ornament-box",
+            "christmas-new-year-first-string-of-lights",
+            "christmas-new-year-paper-snowflakes",
+            "christmas-new-year-treetop-star",
+            "christmas-new-year-fireplace-stocking",
+            "christmas-new-year-sooty-pawprints",
+            "christmas-new-year-christmas-story",
+            "christmas-new-year-storybook-comes-alive",
+            "christmas-new-year-tree-train",
+            "christmas-new-year-gift-sleigh",
+            "christmas-new-year-behind-the-christmas-curtain",
+            "christmas-new-year-midnight-table",
+            "christmas-new-year-snowbound-choir",
+            "christmas-new-year-ten-seconds",
+            "christmas-new-year-twelfth-chime",
+            "christmas-new-year-first-dance-of-the-year"
+          ],
+          "editorial": {
+            "topic": "seasonal_story",
+            "premise": "A ginger kitten has a secret wish. Purrcy thinks the answer wears a scarf and invites us to watch the foot of the ladder.",
+            "payoff": "The gray kitten helping at the ladder becomes the ginger kitten’s dance partner at midnight.",
+            "player_appeal": "Pair Treetop Star with First Dance of the Year to keep both ends of a friendship story in your collection."
+          }
+        },
+        "audio": {
+          "track_id": "bright-song",
+          "arrangement_id": "bright-song",
+          "title": "bright song",
+          "artist": "haruta",
+          "source_type": "cc0_curated",
+          "source_reference": "https://opengameart.org/sites/default/files/bright_song.mp3",
+          "license": "CC0 1.0 Universal",
+          "license_evidence": "https://opengameart.org/content/bright-song",
+          "attribution_required": false,
+          "source_sha256": "140e129dff20b97bea7ac36b37224f8ee4e36500a29c082446524a3c290d7723",
+          "mood_evidence": "The author describes a bright melody. Previously used successfully on September 26; check the new excerpt against the story.",
+          "theme_mood": "festive",
+          "selection_reason": "The bright melody carries the kitten from a quiet rooftop wish to the fireworks and the first dance. A gentle level leaves the small clues in Purrcy’s voice easy to follow.",
+          "mood_tags": [
+            "festive"
+          ],
+          "file": "marketing/video/public/audio/generated/youtube-full-20261227-sunday-01-music.wav",
+          "excerpt_start_seconds": 0.0,
+          "excerpt_duration_seconds": 86.0,
+          "target_integrated_lufs": -28.5,
+          "fade_in_seconds": 0.7,
+          "fade_out_seconds": 0.9,
+          "measured_integrated_lufs": -28.5,
+          "measured_true_peak_dbfs": -14.2,
+          "duck_under_speech_db": 3,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        "narration": {
+          "voice": "Purrcy — Kokoro am_fenrir with canonical warm processing",
+          "source": "Local Kokoro-82M via marketing/video/scripts/prepare-kokoro-voice.py; no paid API",
+          "license": "Apache-2.0 model and inference library",
+          "processing": "+2.2 dB at 180 Hz, -1.4 dB at 3 kHz, 1.8:1 compression, normalized to -18 LUFS / -3 dBTP",
+          "duration_seconds": 82.75,
+          "start_seconds": 0.4,
+          "voice_id": "am_fenrir",
+          "speed": 0.91,
+          "file": "marketing/video/public/audio/generated/youtube-full-20261227-sunday-01-voice.wav"
+        },
+        "thumbnail": {
+          "file": "marketing/video/out/youtube-full-20261227-sunday-01/thumbnail-wish.jpg",
+          "candidates": [
+            "marketing/video/out/youtube-full-20261227-sunday-01/thumbnail-wish.jpg",
+            "marketing/video/out/youtube-full-20261227-sunday-01/thumbnail-pair.jpg"
+          ],
+          "layout": "fireplace_and_rooftop",
+          "hook": "One secret wish",
+          "safe_crop": "16_9",
+          "selection_reason": "Purrcy and the rooftop kitten each hold an envelope. The hook leaves the answer hidden."
+        },
+        "campaign": {
+          "source": "yt_full_20261227_midnight_wish",
+          "url": "https://t.me/PurrrfolioBot?start=yt_full_20261227_midnight_wish"
+        },
+        "video_file": "marketing/video/out/youtube-full-20261227-sunday-01/video.mp4",
+        "notify_subscribers": true,
+        "snippet": {
+          "title": "What Did the Kitten Wish for at Midnight? | Sunday Pawcast",
+          "description": "A kitten in a red scarf hides a wish among 20 Christmas & New Year cat cards in Purrrfolio, a Telegram collectible card game. Look at the foot of the ladder and see if you can guess the ending before the fireworks.\n\nThese cards can appear in random draws from December 16, 2026 through January 15, 2027, inclusive. Complete this version of the collection to earn five free packs once.\n\nPlay Purrrfolio in Telegram: https://t.me/PurrrfolioBot?start=yt_full_20261227_midnight_wish\n\n#Purrrfolio #CatCards #SundayPawcast",
+          "tags": [
+            "Purrrfolio",
+            "Christmas & New Year",
+            "cat cards",
+            "Telegram collectible card game",
+            "Sunday Pawcast"
+          ],
+          "categoryId": "20",
+          "defaultLanguage": "en"
+        },
+        "status": {
+          "privacyStatus": "public",
+          "embeddable": true,
+          "license": "youtube",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false
+        },
+        "captions": [
+          {
+            "language": "en",
+            "name": "English",
+            "file": "marketing/runs/youtube-full-20261227-sunday-01/captions/exported/en.srt"
+          },
+          {
+            "language": "ru",
+            "name": "Русский",
+            "file": "marketing/runs/youtube-full-20261227-sunday-01/captions/exported/ru.srt"
+          },
+          {
+            "language": "tr",
+            "name": "Türkçe",
+            "file": "marketing/runs/youtube-full-20261227-sunday-01/captions/exported/tr.srt"
+          },
+          {
+            "language": "id",
+            "name": "Bahasa Indonesia",
+            "file": "marketing/runs/youtube-full-20261227-sunday-01/captions/exported/id.srt"
+          }
+        ],
+        "excerpt_ideas": [
+          {
+            "id": "ladder-to-dance",
+            "cards": [
+              "christmas-new-year-treetop-star",
+              "christmas-new-year-first-dance-of-the-year"
+            ],
+            "hook": "Remember the kitten holding the ladder? Look who’s dancing at midnight."
+          },
+          {
+            "id": "round-trip-delivery",
+            "cards": [
+              "christmas-new-year-tree-train",
+              "christmas-new-year-gift-sleigh"
+            ],
+            "hook": "The train keeps circling the tree. Who can get the presents down the street?"
+          }
+        ],
+        "event_key": "seasonal-pack-launch:christmas-new-year:2026",
+        "season_key": "2026"
+      },
+      "media_sha256": "6df93607ebc62e653e967dd93cba10aff58115b701fc46d8e1d8104de84418e4",
+      "events": [
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2026-12-27T21:10:32.745011Z",
+          "note": "Reserved after Sunday preflight and final master verification."
+        },
+        {
+          "platform": "youtube",
+          "status": "submitted",
+          "recorded_at": "2026-12-27T21:11:23.284326Z",
+          "note": "Logged immediately after the private upload receipt was written.",
+          "url": "https://www.youtube.com/watch?v=a-O7Xz0y1qI"
+        },
+        {
+          "platform": "youtube",
+          "status": "public",
+          "recorded_at": "2026-12-27T21:12:17.414882Z",
+          "note": "Independent YouTube readback verified the channel, public metadata, audience, custom thumbnail and four serving caption tracks. Synthetic disclosure sent false and omitted in readback.",
+          "url": "https://www.youtube.com/watch?v=a-O7Xz0y1qI",
+          "published_at": "2026-12-27T21:12:01Z"
+        }
+      ]
     }
   },
   "cleanup_events": [
@@ -12502,6 +12692,1300 @@
       "path": "marketing/runs/youtube-short-20261121-saturday-01/captions/exported/id.vtt",
       "bytes": 595,
       "run_id": "youtube-short-20261121-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-full-20261122-sunday-01-thumbnail-dinner.jpg",
+      "bytes": 178503,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-full-20261122-sunday-01.mp4",
+      "bytes": 11122102,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-full-20261122-sunday-01-thumbnail-spoonful.jpg",
+      "bytes": 129264,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-full-20261122-sunday-01-music.wav",
+      "bytes": 16128078,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-full-20261122-sunday-01-narration.wav",
+      "bytes": 30921702,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/tr.srt",
+      "bytes": 1950,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/en.vtt",
+      "bytes": 1875,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/ru.vtt",
+      "bytes": 2431,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/en.srt",
+      "bytes": 1927,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/tr.vtt",
+      "bytes": 1898,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/ru.srt",
+      "bytes": 2483,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/id.srt",
+      "bytes": 1985,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261122-sunday-01/captions/exported/id.vtt",
+      "bytes": 1933,
+      "run_id": "youtube-full-20261122-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261123-monday-01",
+      "bytes": 44165475,
+      "run_id": "youtube-short-20261123-monday-01",
+      "kind": "directory",
+      "file_count": 11,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261123-monday-01-music.wav",
+      "bytes": 4492878,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261123-monday-01-voice.wav",
+      "bytes": 6892902,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/tr.srt",
+      "bytes": 431,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/en.vtt",
+      "bytes": 429,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/ru.vtt",
+      "bytes": 488,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/en.srt",
+      "bytes": 433,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/tr.vtt",
+      "bytes": 427,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/ru.srt",
+      "bytes": 492,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/id.srt",
+      "bytes": 423,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261123-monday-01/captions/exported/id.vtt",
+      "bytes": 419,
+      "run_id": "youtube-short-20261123-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261125-wednesday-01",
+      "bytes": 8052964,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "kind": "directory",
+      "file_count": 11,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261125-wednesday-01-voice.wav",
+      "bytes": 7282662,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261125-wednesday-01-music.wav",
+      "bytes": 4800078,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/tr.srt",
+      "bytes": 525,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/en.vtt",
+      "bytes": 494,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/ru.vtt",
+      "bytes": 637,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/en.srt",
+      "bytes": 500,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/tr.vtt",
+      "bytes": 519,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/ru.srt",
+      "bytes": 643,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/id.srt",
+      "bytes": 503,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261125-wednesday-01/captions/exported/id.vtt",
+      "bytes": 497,
+      "run_id": "youtube-short-20261125-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261127-friday-01-music.wav",
+      "bytes": 5184078,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261127-friday-01-voice.wav",
+      "bytes": 7958502,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/tr.srt",
+      "bytes": 532,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/en.vtt",
+      "bytes": 507,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/ru.vtt",
+      "bytes": 609,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/en.srt",
+      "bytes": 513,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/tr.vtt",
+      "bytes": 526,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/ru.srt",
+      "bytes": 615,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/id.srt",
+      "bytes": 513,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261127-friday-01/captions/exported/id.vtt",
+      "bytes": 507,
+      "run_id": "youtube-short-20261127-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261128-saturday-01",
+      "bytes": 16147049,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "kind": "directory",
+      "file_count": 12,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261128-saturday-01-music.wav",
+      "bytes": 4896078,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261128-saturday-01-voice.wav",
+      "bytes": 7987302,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/tr.srt",
+      "bytes": 511,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/en.vtt",
+      "bytes": 495,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/ru.vtt",
+      "bytes": 656,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/en.srt",
+      "bytes": 499,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/tr.vtt",
+      "bytes": 507,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/ru.srt",
+      "bytes": 660,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/id.srt",
+      "bytes": 491,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261128-saturday-01/captions/exported/id.vtt",
+      "bytes": 487,
+      "run_id": "youtube-short-20261128-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-full-20261129-sunday-01",
+      "bytes": 13394507,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "kind": "directory",
+      "file_count": 11,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-full-20261129-sunday-01-music.wav",
+      "bytes": 16896078,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-full-20261129-sunday-01-voice.wav",
+      "bytes": 32344422,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/tr.srt",
+      "bytes": 1998,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/en.vtt",
+      "bytes": 1935,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/ru.vtt",
+      "bytes": 2506,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/en.srt",
+      "bytes": 1990,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/tr.vtt",
+      "bytes": 1943,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/ru.srt",
+      "bytes": 2561,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/id.srt",
+      "bytes": 1978,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-full-20261129-sunday-01/captions/exported/id.vtt",
+      "bytes": 1923,
+      "run_id": "youtube-full-20261129-sunday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261130-monday-01",
+      "bytes": 24495577,
+      "run_id": "youtube-short-20261130-monday-01",
+      "kind": "directory",
+      "file_count": 13,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261130-monday-01-music.wav",
+      "bytes": 4800078,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261130-monday-01-voice.wav",
+      "bytes": 8106342,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/tr.srt",
+      "bytes": 525,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/en.vtt",
+      "bytes": 517,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/ru.vtt",
+      "bytes": 689,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/en.srt",
+      "bytes": 523,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/tr.vtt",
+      "bytes": 519,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/ru.srt",
+      "bytes": 695,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/id.srt",
+      "bytes": 496,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261130-monday-01/captions/exported/id.vtt",
+      "bytes": 490,
+      "run_id": "youtube-short-20261130-monday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261201-calendar-rollover-01",
+      "bytes": 36972370,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "kind": "directory",
+      "file_count": 5,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261201-calendar-rollover-01-music.wav",
+      "bytes": 6144078,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261201-calendar-rollover-01-voice.wav",
+      "bytes": 10450662,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/tr.srt",
+      "bytes": 666,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/en.vtt",
+      "bytes": 648,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/ru.vtt",
+      "bytes": 848,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/en.srt",
+      "bytes": 658,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/tr.vtt",
+      "bytes": 656,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/ru.srt",
+      "bytes": 858,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/id.srt",
+      "bytes": 671,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261201-calendar-rollover-01/captions/exported/id.vtt",
+      "bytes": 661,
+      "run_id": "youtube-short-20261201-calendar-rollover-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261202-wednesday-01",
+      "bytes": 24455950,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "kind": "directory",
+      "file_count": 12,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261202-wednesday-01-voice.wav",
+      "bytes": 7789542,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261202-wednesday-01-music.wav",
+      "bytes": 4608078,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/tr.srt",
+      "bytes": 575,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/en.vtt",
+      "bytes": 534,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/ru.vtt",
+      "bytes": 679,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/en.srt",
+      "bytes": 542,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/tr.vtt",
+      "bytes": 567,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/ru.srt",
+      "bytes": 687,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/id.srt",
+      "bytes": 558,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261202-wednesday-01/captions/exported/id.vtt",
+      "bytes": 550,
+      "run_id": "youtube-short-20261202-wednesday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261204-friday-01",
+      "bytes": 10652020,
+      "run_id": "youtube-short-20261204-friday-01",
+      "kind": "directory",
+      "file_count": 13,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261204-friday-01-music.wav",
+      "bytes": 4224078,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261204-friday-01-ducked.wav",
+      "bytes": 6336044,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261204-friday-01-voice.wav",
+      "bytes": 6756582,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/tr.srt",
+      "bytes": 491,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/en.vtt",
+      "bytes": 458,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/ru.vtt",
+      "bytes": 654,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/en.srt",
+      "bytes": 464,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/tr.vtt",
+      "bytes": 485,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/ru.srt",
+      "bytes": 660,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/id.srt",
+      "bytes": 487,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261204-friday-01/captions/exported/id.vtt",
+      "bytes": 481,
+      "run_id": "youtube-short-20261204-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261205-saturday-01",
+      "bytes": 4088677,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "kind": "directory",
+      "file_count": 5,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261205-saturday-01-voice.wav",
+      "bytes": 6768102,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261205-saturday-01-ducked.wav",
+      "bytes": 6624102,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261205-saturday-01-music.wav",
+      "bytes": 4416078,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/tr.srt",
+      "bytes": 479,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/en.vtt",
+      "bytes": 471,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/ru.vtt",
+      "bytes": 603,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/en.srt",
+      "bytes": 477,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/tr.vtt",
+      "bytes": 473,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/ru.srt",
+      "bytes": 609,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/id.srt",
+      "bytes": 477,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261205-saturday-01/captions/exported/id.vtt",
+      "bytes": 471,
+      "run_id": "youtube-short-20261205-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261211-friday-01",
+      "bytes": 18101160,
+      "run_id": "youtube-short-20261211-friday-01",
+      "kind": "directory",
+      "file_count": 14,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261211-friday-01-music.wav",
+      "bytes": 4800078,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261211-friday-01-voice.wav",
+      "bytes": 8196582,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261211-friday-01-ducked.wav",
+      "bytes": 7200044,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/tr.srt",
+      "bytes": 578,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/en.vtt",
+      "bytes": 550,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/ru.vtt",
+      "bytes": 739,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/en.srt",
+      "bytes": 558,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/tr.vtt",
+      "bytes": 570,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/ru.srt",
+      "bytes": 747,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/id.srt",
+      "bytes": 577,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261211-friday-01/captions/exported/id.vtt",
+      "bytes": 569,
+      "run_id": "youtube-short-20261211-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261212-saturday-01-music.wav",
+      "bytes": 5184078,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261212-saturday-01-voice.wav",
+      "bytes": 9292902,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261212-saturday-01-ducked.wav",
+      "bytes": 7776044,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/tr.srt",
+      "bytes": 565,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/en.vtt",
+      "bytes": 554,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/ru.vtt",
+      "bytes": 759,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/en.srt",
+      "bytes": 560,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/tr.vtt",
+      "bytes": 559,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/ru.srt",
+      "bytes": 765,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/id.srt",
+      "bytes": 559,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261212-saturday-01/captions/exported/id.vtt",
+      "bytes": 553,
+      "run_id": "youtube-short-20261212-saturday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/out/youtube-short-20261218-friday-01",
+      "bytes": 28422817,
+      "run_id": "youtube-short-20261218-friday-01",
+      "kind": "directory",
+      "file_count": 22,
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261218-friday-01-music.wav",
+      "bytes": 5568078,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261218-friday-01-ducked.wav",
+      "bytes": 5568044,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/video/public/audio/generated/youtube-short-20261218-friday-01-voice.wav",
+      "bytes": 10233702,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/tr.srt",
+      "bytes": 647,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/en.vtt",
+      "bytes": 621,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/ru.vtt",
+      "bytes": 820,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/en.srt",
+      "bytes": 629,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/tr.vtt",
+      "bytes": 639,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/ru.srt",
+      "bytes": 828,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/id.srt",
+      "bytes": 625,
+      "run_id": "youtube-short-20261218-friday-01",
+      "action": "deleted"
+    },
+    {
+      "at": "2026-12-27T21:12:32.677849Z",
+      "trigger_run": "youtube-full-20261227-sunday-01",
+      "path": "marketing/runs/youtube-short-20261218-friday-01/captions/exported/id.vtt",
+      "bytes": 617,
+      "run_id": "youtube-short-20261218-friday-01",
       "action": "deleted"
     }
   ]

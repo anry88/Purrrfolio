@@ -1,0 +1,85 @@
+[
+  {
+    "start": 0,
+    "end": 233,
+    "title": "A midnight wish",
+    "cards": []
+  },
+  {
+    "start": 233,
+    "end": 547,
+    "title": "A secret on the roof",
+    "cards": [
+      "christmas-new-year-gift-ribbon",
+      "christmas-new-year-doorstep-gift",
+      "christmas-new-year-wish-envelope",
+      "christmas-new-year-rooftop-wish"
+    ]
+  },
+  {
+    "start": 547,
+    "end": 783,
+    "title": "Look down the ladder",
+    "cards": [
+      "christmas-new-year-ornament-box",
+      "christmas-new-year-first-string-of-lights",
+      "christmas-new-year-paper-snowflakes",
+      "christmas-new-year-treetop-star"
+    ]
+  },
+  {
+    "start": 783,
+    "end": 1125,
+    "title": "Grandma’s alibi",
+    "cards": [
+      "christmas-new-year-fireplace-stocking",
+      "christmas-new-year-sooty-pawprints",
+      "christmas-new-year-christmas-story",
+      "christmas-new-year-storybook-comes-alive"
+    ]
+  },
+  {
+    "start": 1125,
+    "end": 1362,
+    "title": "A helping paw",
+    "cards": [
+      "christmas-new-year-tree-train",
+      "christmas-new-year-gift-sleigh",
+      "christmas-new-year-behind-the-christmas-curtain"
+    ]
+  },
+  {
+    "start": 1362,
+    "end": 1591,
+    "title": "Ten seconds left",
+    "cards": [
+      "christmas-new-year-midnight-table",
+      "christmas-new-year-snowbound-choir",
+      "christmas-new-year-ten-seconds"
+    ]
+  },
+  {
+    "start": 1591,
+    "end": 1821,
+    "title": "The first dance",
+    "cards": [
+      "christmas-new-year-twelfth-chime",
+      "christmas-new-year-first-dance-of-the-year"
+    ]
+  },
+  {
+    "start": 1821,
+    "end": 2262,
+    "title": "Christmas & New Year",
+    "cards": []
+  },
+  {
+    "start": 2262,
+    "end": 2580,
+    "title": "Which pair would you keep?",
+    "cards": [
+      "christmas-new-year-treetop-star",
+      "christmas-new-year-first-dance-of-the-year"
+    ]
+  }
+]
