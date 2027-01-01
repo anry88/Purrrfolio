@@ -1662,6 +1662,45 @@
       ],
       "music_track_id": "bright-song",
       "music_arrangement_id": "bright-song"
+    },
+    {
+      "run_id": "youtube-short-20270101-calendar-rollover-01",
+      "video_id": "Q73lJrUoIdM",
+      "campaign_source": "yt_short_20270101_sill_resolution",
+      "title": "My Cat’s New Year’s Resolution Lasted One Windowsill | Purrrfolio #Shorts",
+      "youtube_url": "https://www.youtube.com/watch?v=Q73lJrUoIdM",
+      "content_type": "short",
+      "theme_id": "calendar-cycle",
+      "cards": [
+        "december",
+        "january",
+        "season-winter"
+      ],
+      "concept_family": "cat_resolution",
+      "visual_grammar": "rising_window_sash_to_paired_snow_views",
+      "editorial": {
+        "topic": "cat_comedy",
+        "premise": "While December decorates the tree, a cat makes a New Year's resolution to spend more time outdoors.",
+        "payoff": "January gets as far as the windowsill. Winter brings a whole snowy world indoors in a globe.",
+        "player_appeal": "Choose between two ways to keep your paws warm. Look for January this month or collect Winter through February."
+      },
+      "duration_seconds": 30,
+      "master_language": "en",
+      "caption_languages": [
+        "en",
+        "ru",
+        "tr",
+        "id"
+      ],
+      "music_style": "cc0_curated_easygoing_guitar",
+      "narration_voice": "kokoro_am_fenrir_warm",
+      "custom_thumbnail": true,
+      "remote_status": "public",
+      "uploaded_at": "2027-01-01T18:50:03.094659Z",
+      "published_at": "2027-01-01T18:50:28Z",
+      "video_sha256": "828a01953bba34388df3d39694ae7056fd2c7bd9be98e32230de8e8df34a4094",
+      "music_track_id": "one-step-at-a-time",
+      "music_arrangement_id": "one-step-at-a-time"
     }
   ],
   "pending_runs": [],
@@ -1710,6 +1749,12 @@
       "published_at": "2026-12-27T21:12:01Z",
       "event_key": "seasonal-pack-launch:christmas-new-year:2026",
       "season_key": "2026"
+    },
+    {
+      "event_key": "calendar-rollover-2027-01",
+      "run_id": "youtube-short-20270101-calendar-rollover-01",
+      "video_id": "Q73lJrUoIdM",
+      "published_at": "2027-01-01T18:50:28Z"
     }
   ],
   "long_form_reviews": [

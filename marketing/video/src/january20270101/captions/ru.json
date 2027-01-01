@@ -1,0 +1,58 @@
+[
+  {
+    "text": "Мой кот дал себе новогоднее обещание.",
+    "startMs": 550,
+    "endMs": 3338,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Пока December наряжал ёлку, мой кот обещал чаще гулять.",
+    "startMs": 3338,
+    "endMs": 8600,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Пришёл черёд January.",
+    "startMs": 9320,
+    "endMs": 11045,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Он добрался аж до подоконника.",
+    "startMs": 11045,
+    "endMs": 13420,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "А Winter придумал ещё кое-что.",
+    "startMs": 14165,
+    "endMs": 16540,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Он принёс весь снежный мир домой.",
+    "startMs": 16540,
+    "endMs": 19415,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "January может выпасть в январе, а Winter — до конца февраля.",
+    "startMs": 20160,
+    "endMs": 24035,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Кого первым возьмёте в коллекцию?",
+    "startMs": 24035,
+    "endMs": 26735,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

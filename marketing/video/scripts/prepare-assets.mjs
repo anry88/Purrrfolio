@@ -10,6 +10,9 @@ const targetDirectory = resolve(videoDirectory, "public/cards");
 const hostSourceDirectory = resolve(repositoryRoot, "assets/marketing/host");
 const hostTargetDirectory = resolve(videoDirectory, "public/host");
 const selectedCards = [
+  "december.png",
+  "january.png",
+  "season-winter.png",
   "sleepy.png",
   "tiny-gardener.png",
   "boxie.png",

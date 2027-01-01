@@ -1,0 +1,58 @@
+[
+  {
+    "text": "Kedim yeni yıl için bir karar aldı.",
+    "startMs": 550,
+    "endMs": 3338,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "December ağacı süslerken kedim daha sık dışarı çıkmaya söz verdi.",
+    "startMs": 3338,
+    "endMs": 8600,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Sıra January’ye geldi.",
+    "startMs": 9320,
+    "endMs": 11045,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Ta pencere pervazına kadar gitti.",
+    "startMs": 11045,
+    "endMs": 13420,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Winter daha iyi bir yol buldu.",
+    "startMs": 14165,
+    "endMs": 16540,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Karlı dünyayı içeri getirdi.",
+    "startMs": 16540,
+    "endMs": 19415,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Bu ay January, şubat sonuna kadar da Winter çıkabilir.",
+    "startMs": 20160,
+    "endMs": 24035,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Önce hangi kediyi toplardın?",
+    "startMs": 24035,
+    "endMs": 26735,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

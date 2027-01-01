@@ -1,0 +1,58 @@
+[
+  {
+    "text": "My cat made a New Year's resolution.",
+    "startMs": 550,
+    "endMs": 3338,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Even as December decorated the tree, he promised to spend more time outside.",
+    "startMs": 3338,
+    "endMs": 8600,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Then January took over.",
+    "startMs": 9320,
+    "endMs": 11045,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "He made it all the way to the windowsill.",
+    "startMs": 11045,
+    "endMs": 13420,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Winter found an even better loophole.",
+    "startMs": 14165,
+    "endMs": 16540,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "He brought the whole snowy world inside.",
+    "startMs": 16540,
+    "endMs": 19415,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "You can pull January this month, and Winter through February.",
+    "startMs": 20160,
+    "endMs": 24035,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "Which cozy cat would you collect first?",
+    "startMs": 24035,
+    "endMs": 26735,
+    "timestampMs": null,
+    "confidence": null
+  }
+]

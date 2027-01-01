@@ -8507,6 +8507,215 @@
           "published_at": "2026-12-27T21:12:01Z"
         }
       ]
+    },
+    "youtube-short-20270101-calendar-rollover-01": {
+      "manifest": {
+        "expected_channel_id": "UCNugnVbVAECNpMc8oWetZOg",
+        "description_policy": "organic_handle_only",
+        "audio_policy": "required_cleared_instrumental",
+        "creative": {
+          "content_type": "short",
+          "concept_family": "cat_resolution",
+          "visual_grammar": "rising_window_sash_to_paired_snow_views",
+          "hook_style": "ambitious_outdoor_promise",
+          "duration_seconds": 30,
+          "card_count": 3,
+          "candidate_count": 4,
+          "cards": [
+            "december",
+            "january",
+            "season-winter"
+          ],
+          "theme_id": "calendar-cycle",
+          "calendar_rollover": {
+            "previous_month": "2026-12",
+            "current_month": "2027-01",
+            "timezone": "Europe/Belgrade",
+            "monthly_before": "december",
+            "monthly_after": "january",
+            "season_before": "season-winter",
+            "season_after": "season-winter"
+          },
+          "editorial": {
+            "topic": "cat_comedy",
+            "premise": "While December decorates the tree, a cat makes a New Year's resolution to spend more time outdoors.",
+            "payoff": "January gets as far as the windowsill. Winter brings a whole snowy world indoors in a globe.",
+            "player_appeal": "Choose between two ways to keep your paws warm. Look for January this month or collect Winter through February."
+          }
+        },
+        "audio": {
+          "track_id": "one-step-at-a-time",
+          "arrangement_id": "one-step-at-a-time",
+          "title": "One Step at a time",
+          "artist": "Alex McCulloch / Pro Sensory",
+          "source_type": "cc0_curated",
+          "source_reference": "https://opengameart.org/sites/default/files/OneStepAtATIme.wav",
+          "license": "CC0 1.0 Universal",
+          "license_evidence": "https://opengameart.org/content/one-step-at-a-time",
+          "attribution_required": false,
+          "source_sha256": "351f4c04d435090d50c1a2c33de2e82a9ebea70242aa6a763486ae485d239daf",
+          "mood_evidence": "Steel and jazz guitar with a gentle jazzy direction; the author explicitly says attribution is appreciated but not required. Use for an easygoing character story or small discovery.",
+          "theme_mood": "playful",
+          "selection_reason": "The easygoing guitar gives the grand outdoor plan a spring in its step, then leaves room for the windowsill punchline and the snow globe.",
+          "mood_tags": [
+            "playful"
+          ],
+          "file": "marketing/video/public/audio/generated/youtube-short-20270101-calendar-rollover-01-music.wav",
+          "excerpt_start_seconds": 0.0,
+          "excerpt_duration_seconds": 30.0,
+          "target_integrated_lufs": -28.5,
+          "fade_in_seconds": 0.7,
+          "fade_out_seconds": 0.9,
+          "measured_integrated_lufs": -28.5,
+          "measured_true_peak_dbfs": -14.1,
+          "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "duck_under_speech_db": 3,
+          "final_integrated_lufs": -18.53,
+          "final_true_peak_dbtp": -4.84,
+          "encoded_speech_duck_db_range": [
+            2.997,
+            3.014
+          ],
+          "minimum_encoded_speech_correlation": 0.999881,
+          "playback_review": "Listened to the full encoded master. The quiet guitar leaves the words clear and plays a brief flourish under the farewell."
+        },
+        "narration": {
+          "voice": "Purrcy, local Kokoro am_fenrir at speed 0.91",
+          "voice_id": "am_fenrir",
+          "speed": 0.91,
+          "source": "marketing/video/scripts/prepare-kokoro-voice.py, local Kokoro-82M, marketing/runs/youtube-short-20270101-calendar-rollover-01/narration.txt",
+          "processing": "+2.2 dB at 180 Hz, -1.4 dB at 3 kHz, gentle 1.8:1 compression, then -18 LUFS / -3 dBTP",
+          "file": "marketing/video/public/audio/generated/youtube-short-20270101-calendar-rollover-01-voice.wav",
+          "duration_seconds": 26.535,
+          "start_seconds": 0.3,
+          "timeline_end_seconds": 26.835,
+          "measured_integrated_lufs": -18.08,
+          "measured_true_peak_dbfs": -3.06,
+          "caption_source": "marketing/runs/youtube-short-20270101-calendar-rollover-01/captions/en.json",
+          "caption_timestamps_ms": [
+            [
+              550,
+              3338
+            ],
+            [
+              3338,
+              8600
+            ],
+            [
+              9320,
+              11045
+            ],
+            [
+              11045,
+              13420
+            ],
+            [
+              14165,
+              16540
+            ],
+            [
+              16540,
+              19415
+            ],
+            [
+              20160,
+              24035
+            ],
+            [
+              24035,
+              26735
+            ]
+          ],
+          "level_trim": "After canonical Kokoro processing, +0.59 dB with 0.703 ceiling and latency compensation."
+        },
+        "thumbnail": {
+          "file": "marketing/video/out/youtube-short-20270101-calendar-rollover-01/thumbnail-Window.jpg",
+          "layout": "arched_window_portrait",
+          "hook": "Outside enough?",
+          "safe_crop": "centered_4_5",
+          "candidates": [
+            "marketing/video/out/youtube-short-20270101-calendar-rollover-01/thumbnail-Window.jpg",
+            "marketing/video/out/youtube-short-20270101-calendar-rollover-01/thumbnail-Pair.jpg"
+          ],
+          "selection_reason": "The close view of January keeps the eyes, paws and snowy view legible in a small crop. The two-card fan gives away the globe."
+        },
+        "campaign": {
+          "source": "yt_short_20270101_sill_resolution"
+        },
+        "video_file": "marketing/video/out/youtube-short-20270101-calendar-rollover-01/video.mp4",
+        "notify_subscribers": true,
+        "snippet": {
+          "title": "My Cat’s New Year’s Resolution Lasted One Windowsill | Purrrfolio #Shorts",
+          "description": "Two cozy cat cards show how to enjoy the snow without getting your paws wet in this Telegram collectible card game. December has finished decorating. January can drop in January only, and Winter can drop from December through February. Which cat would you collect first?\n\nFind @PurrrfolioBot in Telegram.\n\n#Purrrfolio #CatCards #Shorts",
+          "tags": [
+            "Purrrfolio",
+            "cozy cat cards",
+            "Calendar Cats",
+            "January cat card",
+            "Winter cat card",
+            "Telegram collectible card game",
+            "YouTube Shorts"
+          ],
+          "categoryId": "20",
+          "defaultLanguage": "en"
+        },
+        "status": {
+          "privacyStatus": "public",
+          "embeddable": true,
+          "license": "youtube",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false
+        },
+        "captions": [
+          {
+            "language": "en",
+            "name": "English",
+            "file": "marketing/runs/youtube-short-20270101-calendar-rollover-01/captions/exported/en.srt"
+          },
+          {
+            "language": "ru",
+            "name": "Русский",
+            "file": "marketing/runs/youtube-short-20270101-calendar-rollover-01/captions/exported/ru.srt"
+          },
+          {
+            "language": "tr",
+            "name": "Türkçe",
+            "file": "marketing/runs/youtube-short-20270101-calendar-rollover-01/captions/exported/tr.srt"
+          },
+          {
+            "language": "id",
+            "name": "Bahasa Indonesia",
+            "file": "marketing/runs/youtube-short-20270101-calendar-rollover-01/captions/exported/id.srt"
+          }
+        ],
+        "event_key": "calendar-rollover-2027-01",
+        "video_sha256": "828a01953bba34388df3d39694ae7056fd2c7bd9be98e32230de8e8df34a4094"
+      },
+      "media_sha256": "828a01953bba34388df3d39694ae7056fd2c7bd9be98e32230de8e8df34a4094",
+      "events": [
+        {
+          "platform": "youtube",
+          "status": "started",
+          "recorded_at": "2027-01-01T18:49:39.809880Z",
+          "note": "PUR-88 calendar-rollover-2027-01. Dry-run, rendered mix, private upload prerequisites and duplicate checks passed."
+        },
+        {
+          "platform": "youtube",
+          "status": "submitted",
+          "recorded_at": "2027-01-01T18:50:03.094659Z",
+          "note": "Video ID from private upload receipt.",
+          "url": "https://www.youtube.com/watch?v=Q73lJrUoIdM"
+        },
+        {
+          "platform": "youtube",
+          "status": "public",
+          "recorded_at": "2027-01-01T18:51:08.472643Z",
+          "note": "Verified channel, public status, full metadata, custom thumbnail and EN/RU/TR/ID serving captions.",
+          "url": "https://www.youtube.com/watch?v=Q73lJrUoIdM",
+          "published_at": "2027-01-01T18:50:28Z"
+        }
+      ]
     }
   },
   "cleanup_events": [
